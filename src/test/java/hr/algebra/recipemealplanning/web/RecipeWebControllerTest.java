@@ -105,7 +105,8 @@ class RecipeWebControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(view().name("recipes/list"))
                     .andExpect(model().attributeExists("recipesPage"))
-                    .andExpect(model().attributeExists("recipes"));
+                    .andExpect(model().attributeExists("recipes"))
+                    .andExpect(model().attribute("activeNav", "recipes"));
         }
 
         @Test

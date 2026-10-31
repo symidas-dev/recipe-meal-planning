@@ -33,9 +33,9 @@
             <!-- Action Link -->
             <div class="mt-4 flex items-center justify-between text-xs">
                 <span class="text-slate-400 font-mono text-[11px]" th:text="${#lists.size(recipe.ingredients)} + ' items'">3 items</span>
-                <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="text-emerald-600 hover:text-emerald-700 font-semibold inline-flex items-center space-x-1">
-                    <span>Technical Sheet</span>
-                    <span>→</span>
+                <a th:href="@{/recipes/{id}(id=${recipe.id})}"
+                   class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:border-emerald-600 hover:text-emerald-700 font-medium transition">
+                    Technical Sheet
                 </a>
             </div>
         </div>

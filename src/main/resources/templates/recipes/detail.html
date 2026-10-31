@@ -14,7 +14,7 @@
                 <div>
                     <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-2">
                         <span>FORMULA ID #<span th:text="${recipe.id}">1</span></span>
-                        <span>•</span>
+                        <span class="h-3 w-px bg-slate-200"></span>
                         <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">ACTIVE SPECIFICATION</span>
                     </div>
                     <h1 class="text-3xl font-bold tracking-tight text-slate-900" th:text="${recipe.title}">
@@ -55,7 +55,7 @@
                         <h3 class="text-sm font-bold text-slate-900">Headcount Continuous Scaling Engine</h3>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Adjust servings in real-time. Quantities scale linearly while cook times scale non-linearly (Fourier $t \propto V^{2/3}$).
+                        Adjust servings in real-time. Quantities scale linearly while cook times scale non-linearly (Fourier thermal law: <code class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">t ∝ V²ᐟ³</code>).
                     </p>
                 </div>
 

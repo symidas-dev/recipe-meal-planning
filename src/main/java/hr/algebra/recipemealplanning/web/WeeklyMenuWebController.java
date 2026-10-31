@@ -11,6 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +35,11 @@ public class WeeklyMenuWebController {
             RecipeService recipeService) {
         this.weeklyMenuService = Objects.requireNonNull(weeklyMenuService, "weeklyMenuService must not be null");
         this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
+    }
+
+    @ModelAttribute("activeNav")
+    public String activeNav() {
+        return "menu";
     }
 
     @GetMapping

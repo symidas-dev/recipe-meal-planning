@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.web.bind.annotation.ModelAttribute;
 @Controller
 @RequestMapping("/pantry")
 public class PantryWebController {
@@ -20,6 +21,11 @@ public class PantryWebController {
 
     public PantryWebController(RawIngredientRepository rawIngredientRepository) {
         this.rawIngredientRepository = Objects.requireNonNull(rawIngredientRepository, "rawIngredientRepository must not be null");
+    }
+
+    @ModelAttribute("activeNav")
+    public String activeNav() {
+        return "pantry";
     }
 
     @GetMapping

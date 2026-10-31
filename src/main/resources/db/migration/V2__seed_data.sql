@@ -43,8 +43,14 @@ INSERT INTO recipes (
     id, title, instructions, reference_servings, prep_time_minutes, cook_time_minutes,
     nominal_calories, nominal_protein, nominal_carbs, nominal_fat, is_archived, version
 ) VALUES
-(1, 'Tortilla de patatas tradicional', 'Pelar y cortar las patatas y la cebolla en láminas finas. Pochar a fuego medio en aceite de oliva hasta que estén tiernas pero no doradas. Batir los huevos en un bol grande con un toque de sal. Escurrir las patatas y la cebolla y mezclar con el huevo batido durante 5 minutos para que se integren. Cuajar en sartén antiadherente a fuego medio-alto durante 2 minutos por lado dejando el centro jugoso.', 4, 20, 25, 1216.20, 51.45, 118.35, 59.25, FALSE, 0),
-(2, 'Pechuga de pollo con arroz basmati y verduras', 'Enjuagar el arroz basmati bajo agua fría y cocerlo en agua con sal durante 12 minutos. Cortar la pechuga de pollo en dados uniformes y saltear a fuego vivo en sartén con una cucharada de aceite de oliva virgen extra hasta que adquiera un tono dorado. Añadir la zanahoria rallada o en bastones finos en los últimos 3 minutos de salteado. Servir sobre la cama de arroz basmati caliente.', 2, 15, 20, 1216.10, 104.55, 129.60, 27.35, FALSE, 0);
+(1, 'Tortilla de patatas tradicional', '1. **Pelar y cortar las patatas** y la cebolla en láminas finas y uniformes.
+2. **Pochar a fuego medio** en aceite de oliva virgen extra hasta que queden tiernas y melosas, sin dorar en exceso.
+3. **Batir los huevos** en un bol grande con sal marina y reposar con las patatas escurridas durante `5 min` para homogeneizar la temperatura.
+4. **Cuajar en sartén** antiadherente bien caliente a fuego vivo durante `2 min` por cada lado, preservando el núcleo jugoso.', 4, 20, 25, 1216.20, 51.45, 118.35, 59.25, FALSE, 0),
+(2, 'Pechuga de pollo con arroz basmati y verduras', '1. **Enjuagar el arroz basmati** bajo agua fría para eliminar almidón y cocer en agua salada hirviendo durante `12 min`.
+2. **Cortar la pechuga de pollo** en dados uniformes de 2 cm y saltear a fuego vivo con una cucharada de AOVE hasta dorar la superficie.
+3. **Incorporar la zanahoria** en bastones finos durante los últimos `3 min` de salteado para preservar textura crujiente.
+4. **Emplatar** colocando el pollo y verduras salteadas sobre la base de arroz basmati caliente recién escurrido.', 2, 15, 20, 1216.10, 104.55, 129.60, 27.35, FALSE, 0);
 
 SELECT setval('recipes_id_seq', (SELECT MAX(id) FROM recipes));
 

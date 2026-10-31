@@ -44,6 +44,11 @@ public class RecipeWebController {
         this.markdownRenderer = Objects.requireNonNull(markdownRenderer, "markdownRenderer must not be null");
     }
 
+    @ModelAttribute("activeNav")
+    public String activeNav() {
+        return "recipes";
+    }
+
     @GetMapping("/")
     public String rootRedirect() {
         return "redirect:/recipes";
