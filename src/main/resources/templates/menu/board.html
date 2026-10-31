@@ -1,5 +1,272 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Weekly Menu Board</title></head>
-<body><h1>Weekly Menu Board</h1></body>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fridge Weekly Board - Culinary Precision Engine</title>
+    <!-- Inter Font & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; } .tabular-nums { font-variant-numeric: tabular-nums; }</style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">P20</div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a th:href="@{/recipes}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>Cookbook</span>
+                    </a>
+                    <a th:href="@{/menu}" class="bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a th:href="@{/pantry}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a th:href="@{/recipes/new}" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+                    <span>New Recipe</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="p-3.5 mb-6 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-sm flex items-center justify-between">
+            <span th:text="${successMessage}"></span>
+            <button onclick="this.parentElement.remove()" class="text-xs font-bold text-emerald-700">✕</button>
+        </div>
+
+        <!-- Fridge Board Header & Controls -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-1">
+                        <span>WEEKLY BOARD #<span th:text="${menu.id}">1</span></span>
+                        <span>•</span>
+                        <span th:if="${!menu.isClosed}" class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">OPEN (MUTABLE)</span>
+                        <span th:if="${menu.isClosed}" class="text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-medium">CLOSED (IMMUTABLE RECORD)</span>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                        Fridge Meal Planner: Week of <span th:text="${menu.weekStartDate}">2026-11-02</span>
+                    </h1>
+                </div>
+
+                <!-- Date Picker & Week Actions -->
+                <div class="flex items-center space-x-3">
+                    <form th:action="@{/menu}" method="get" class="flex items-center space-x-2">
+                        <input type="date" name="date" th:value="${menu.weekStartDate}"
+                               class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                            Go
+                        </button>
+                    </form>
+
+                    <!-- Close Week Button -->
+                    <form th:if="${!menu.isClosed}" th:action="@{/menu/{id}/close(id=${menu.id})}" method="post" onsubmit="return confirm('Close this weekly board? It will become immutable.')">
+                        <button type="submit" class="text-xs text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 font-semibold px-3 py-1.5 rounded-lg transition">
+                            Close Week
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Accumulated Week Nutrition Summary Banner -->
+            <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-2 md:grid-cols-4 gap-4 font-mono">
+                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold block">Total Week Energy</span>
+                    <span class="text-lg font-bold text-amber-950 tabular-nums block mt-0.5" th:text="${menu.totalWeekNutritionActual.calories}">2100.00</span>
+                    <span class="text-[10px] text-amber-800">kcal planned</span>
+                </div>
+                <div class="bg-sky-50/60 border border-sky-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold block">Total Protein</span>
+                    <span class="text-lg font-bold text-sky-950 tabular-nums block mt-0.5" th:text="${menu.totalWeekNutritionActual.protein} + 'g'">95.00g</span>
+                    <span class="text-[10px] text-sky-800">structural nitrogen</span>
+                </div>
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold block">Total Carbs</span>
+                    <span class="text-lg font-bold text-emerald-950 tabular-nums block mt-0.5" th:text="${menu.totalWeekNutritionActual.carbohydrates} + 'g'">230.00g</span>
+                    <span class="text-[10px] text-emerald-800">complex fuel</span>
+                </div>
+                <div class="bg-rose-50/60 border border-rose-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold block">Total Lipids</span>
+                    <span class="text-lg font-bold text-rose-950 tabular-nums block mt-0.5" th:text="${menu.totalWeekNutritionActual.fat} + 'g'">70.00g</span>
+                    <span class="text-[10px] text-rose-800">healthy fats</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7 Days x 5 Meals Fridge Whiteboard Matrix Grid -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+            <table class="w-full border-collapse min-w-[900px]">
+                <thead>
+                    <tr class="border-b border-slate-200 font-mono text-[11px] text-slate-500 uppercase">
+                        <th class="py-3 px-3 text-left w-28 bg-slate-50/50">Time Slot</th>
+                        <th th:each="day : ${daysOfWeek}" class="py-3 px-3 text-center" th:text="${day}">MONDAY</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    <tr th:each="mealTime : ${mealTimes}">
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top" th:text="${mealTime}">
+                            LUNCH
+                        </td>
+
+                        <!-- Day Cells -->
+                        <td th:each="day : ${daysOfWeek}" class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div th:with="matchingSlots=${menu.slots.?[dayOfWeek == #root.day and mealTime == #root.mealTime]}" class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                <div th:if="${not #lists.isEmpty(matchingSlots)}" class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-2.5 h-full flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-mono font-bold text-emerald-800 uppercase" th:text="${matchingSlots[0].servings} + ' serv'">2 serv</span>
+                                            <!-- Clear Slot Button (Only if not closed) -->
+                                            <form th:if="${!menu.isClosed}" th:action="@{/menu/{id}/slot/clear(id=${menu.id})}" method="post">
+                                                <input type="hidden" name="dayOfWeek" th:value="${day}">
+                                                <input type="hidden" name="mealTime" th:value="${mealTime}">
+                                                <button type="submit" class="text-slate-400 hover:text-rose-600 text-xs leading-none font-bold">✕</button>
+                                            </form>
+                                        </div>
+                                        <a th:href="@{/recipes/{id}(id=${matchingSlots[0].recipeId})}"
+                                           class="mt-1 block font-semibold text-slate-900 hover:text-emerald-700 leading-tight line-clamp-2 text-xs"
+                                           th:text="${matchingSlots[0].recipeTitle}">
+                                            Tortilla de patatas
+                                        </a>
+                                    </div>
+
+                                    <div class="mt-2 pt-2 border-t border-emerald-100 font-mono text-[10px] flex items-center justify-between text-slate-600">
+                                        <span class="text-amber-700 font-bold tabular-nums" th:text="${matchingSlots[0].actualNutrition.calories} + ' kcal'">850 kcal</span>
+                                        <span class="text-sky-700 tabular-nums" th:text="${matchingSlots[0].actualNutrition.protein} + 'g P'">28g P</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div th:if="${#lists.isEmpty(matchingSlots) and !menu.isClosed}" class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            th:data-day="${day}"
+                                            th:data-time="${mealTime}"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                <div th:if="${#lists.isEmpty(matchingSlots) and menu.isClosed}" class="h-full flex items-center justify-center text-slate-300 font-mono text-[10px]">
+                                    Unassigned
+                                </div>
+
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Quick Slot Assignment Modal -->
+    <div id="slot-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Assign Meal to Fridge Slot</h3>
+                <button type="button" onclick="closeSlotModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form th:action="@{/menu/{id}/slot(id=${menu.id})}" method="post" class="space-y-4">
+                <input type="hidden" id="modal-dayOfWeek" name="dayOfWeek">
+                <input type="hidden" id="modal-mealTime" name="mealTime">
+
+                <div>
+                    <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Slot</label>
+                    <div id="modal-slot-display" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg font-mono">
+                        MONDAY • LUNCH
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Select Formulation <span class="text-rose-500">*</span></label>
+                    <select name="recipeId" required class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                        <option value="">-- Choose Recipe from Catalog --</option>
+                        <option th:each="r : ${availableRecipes}" th:value="${r.id}" th:text="${r.title} + ' (' + ${r.nominalNutrition.calories} + ' kcal)'">
+                            Tortilla de patatas
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Headcount (Servings)</label>
+                    <input type="number" name="servings" value="2" min="1" max="50" required
+                           class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeSlotModal()" class="text-xs text-slate-500 hover:text-slate-800 font-medium px-3 py-2">Cancel</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                        Assign to Slot
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Logic Script -->
+    <script>
+        function openSlotModal(day, time) {
+            document.getElementById('modal-dayOfWeek').value = day;
+            document.getElementById('modal-mealTime').value = time;
+            document.getElementById('modal-slot-display').textContent = day + ' • ' + time;
+            document.getElementById('slot-modal').classList.remove('hidden');
+        }
+        function closeSlotModal() {
+            document.getElementById('slot-modal').classList.add('hidden');
+        }
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="font-mono">P20 Culinary Precision Engine • Server-Driven UI</div>
+            <div class="text-[11px] text-slate-400">7-Day Multi-Slot Fridge Board Projection</div>
+        </div>
+    </footer>
+
+</body>
 </html>
