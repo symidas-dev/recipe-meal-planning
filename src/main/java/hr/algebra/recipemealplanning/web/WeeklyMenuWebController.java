@@ -1,9 +1,108 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
+import hr.algebra.recipemealplanning.domain.enums.MealTime;
+import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
+import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
+import hr.algebra.recipemealplanning.service.RecipeService;
+import hr.algebra.recipemealplanning.service.WeeklyMenuService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/menu")
 public class WeeklyMenuWebController {
+
+    private final WeeklyMenuService weeklyMenuService;
+    private final RecipeService recipeService;
+
+    public WeeklyMenuWebController(
+            WeeklyMenuService weeklyMenuService,
+            RecipeService recipeService) {
+        this.weeklyMenuService = Objects.requireNonNull(weeklyMenuService, "weeklyMenuService must not be null");
+        this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
+    }
+
+    @GetMapping
+    public String showFridgeBoard(
+            @RequestParam(name = "date", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            Model model) {
+
+        LocalDate targetDate = (date != null) ? date : LocalDate.now();
+        WeeklyMenuResponseDTO menu = weeklyMenuService.findWeeklyBoardByDate(targetDate)
+                .orElseGet(() -> weeklyMenuService.createWeeklyBoardForWeek(targetDate));
+
+        List<RecipeResponseDTO> availableRecipes = recipeService
+                .listActiveCookbook(PageRequest.of(0, 100))
+                .getContent();
+
+        model.addAttribute("menu", menu);
+        model.addAttribute("targetDate", targetDate);
+        model.addAttribute("availableRecipes", availableRecipes);
+        model.addAttribute("daysOfWeek", DayOfWeek.values());
+        model.addAttribute("mealTimes", MealTime.values());
+        return "menu/board";
+    }
+
+    @PostMapping("/create")
+    public String createBoardForDate(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            RedirectAttributes redirectAttributes) {
+
+        WeeklyMenuResponseDTO created = weeklyMenuService.createWeeklyBoardForWeek(date);
+        redirectAttributes.addFlashAttribute("successMessage", "Weekly board created for week of " + created.weekStartDate());
+        return "redirect:/menu?date=" + created.weekStartDate();
+    }
+
+    @PostMapping("/{id}/slot")
+    public String assignSlot(
+            @PathVariable("id") Long id,
+            @RequestParam("dayOfWeek") DayOfWeek dayOfWeek,
+            @RequestParam("mealTime") MealTime mealTime,
+            @RequestParam("recipeId") Long recipeId,
+            @RequestParam(name = "servings", defaultValue = "2") int servings,
+            RedirectAttributes redirectAttributes) {
+
+        WeeklyMenuResponseDTO updated = weeklyMenuService.assignMealToSlot(id, dayOfWeek, mealTime, recipeId, servings);
+        redirectAttributes.addFlashAttribute("successMessage", "Meal assigned to " + dayOfWeek + " " + mealTime);
+        return "redirect:/menu?date=" + updated.weekStartDate();
+    }
+
+    @PostMapping("/{id}/slot/clear")
+    public String clearSlot(
+            @PathVariable("id") Long id,
+            @RequestParam("dayOfWeek") DayOfWeek dayOfWeek,
+            @RequestParam("mealTime") MealTime mealTime,
+            RedirectAttributes redirectAttributes) {
+
+        WeeklyMenuResponseDTO menu = weeklyMenuService.getWeeklyBoardById(id);
+        weeklyMenuService.clearMealSlot(id, dayOfWeek, mealTime);
+        redirectAttributes.addFlashAttribute("successMessage", "Meal cleared from " + dayOfWeek + " " + mealTime);
+        return "redirect:/menu?date=" + menu.weekStartDate();
+    }
+
+    @PostMapping("/{id}/close")
+    public String closeBoard(
+            @PathVariable("id") Long id,
+            RedirectAttributes redirectAttributes) {
+
+        WeeklyMenuResponseDTO menu = weeklyMenuService.getWeeklyBoardById(id);
+        weeklyMenuService.closeWeeklyBoard(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Weekly board closed successfully.");
+        return "redirect:/menu?date=" + menu.weekStartDate();
+    }
 }
