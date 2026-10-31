@@ -1,5 +1,310 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Recipe Detail</title></head>
-<body><h1>Recipe Detail</h1></body>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${recipe.title} + ' - Culinary Technical Sheet'">Recipe Detail - Culinary Engine</title>
+    <!-- Inter Font & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; } .tabular-nums { font-variant-numeric: tabular-nums; }</style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">P20</div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a th:href="@{/recipes}" class="bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>Cookbook</span>
+                    </a>
+                    <a th:href="@{/menu}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a th:href="@{/pantry}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a th:href="@{/recipes}" class="text-xs text-slate-600 hover:text-slate-900 font-medium px-3 py-2">
+                    ← Back to Catalog
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="p-3.5 mb-6 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-sm flex items-center justify-between">
+            <span th:text="${successMessage}"></span>
+            <button onclick="this.parentElement.remove()" class="text-xs font-bold text-emerald-700">✕</button>
+        </div>
+
+        <!-- Recipe Header & Title Panel -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-2">
+                        <span>FORMULA ID #<span th:text="${recipe.id}">1</span></span>
+                        <span>•</span>
+                        <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">ACTIVE SPECIFICATION</span>
+                    </div>
+                    <h1 class="text-3xl font-bold tracking-tight text-slate-900" th:text="${recipe.title}">
+                        Tortilla de patatas tradicional
+                    </h1>
+                    <div class="flex flex-wrap items-center gap-6 mt-4 text-xs font-medium text-slate-600">
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Prep Time: <strong class="text-slate-900 font-mono" th:text="${recipe.prepTimeMinutes} + 'm'">20m</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+                            <span>Cook Time: <strong class="text-slate-900 font-mono" th:text="${recipe.cookTimeMinutes} + 'm'">15m</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Reference Servings: <strong class="text-slate-900 font-mono" th:text="${recipe.referenceServings}">4</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Archive Action Form -->
+                <div class="flex items-center space-x-3">
+                    <form th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe from active cookbook?')">
+                        <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <span>Archive Recipe</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Headcount Continuous Scaling Engine Interactive Control -->
+            <div class="mt-8 pt-6 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 p-6 rounded-b-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="text-sm font-bold text-slate-900">Headcount Continuous Scaling Engine</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Adjust servings in real-time. Quantities scale linearly while cook times scale non-linearly (Fourier $t \propto V^{2/3}$).
+                    </p>
+                </div>
+
+                <!-- Scaler Interactive Counter -->
+                <div class="flex items-center space-x-3">
+                    <label class="text-xs font-mono font-medium text-slate-600 uppercase tracking-wider">Target Servings:</label>
+                    <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden shadow-sm">
+                        <button type="button" id="btn-decrement" onclick="adjustServings(-1)"
+                                class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
+                            −
+                        </button>
+                        <span id="target-servings-display" class="px-4 py-1.5 font-mono font-bold text-slate-900 text-sm tabular-nums min-w-[3rem] text-center"
+                              th:text="${servings}">4</span>
+                        <button type="button" id="btn-increment" onclick="adjustServings(1)"
+                                class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
+                            +
+                        </button>
+                    </div>
+
+                    <!-- Server Sync Link -->
+                    <a id="server-sync-link" th:href="@{/recipes/{id}(id=${recipe.id}, servings=${servings})}"
+                       class="text-xs font-mono text-emerald-600 hover:text-emerald-700 underline pl-2">
+                        Sync Server
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Nutritional Profile Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 font-mono">
+            <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+                <span class="text-[10px] font-semibold text-amber-700 tracking-wider uppercase block">Total Energy</span>
+                <div class="mt-1 flex items-baseline space-x-1">
+                    <span id="macro-calories" class="text-2xl font-bold text-amber-950 tabular-nums"
+                          th:text="${scaledRecipe != null ? scaledRecipe.scaledNutrition.calories : recipe.nominalNutrition.calories}">850.00</span>
+                    <span class="text-xs font-semibold text-amber-800">kcal</span>
+                </div>
+                <span class="text-[11px] text-amber-600/90 block mt-1">Precomputed nominal</span>
+            </div>
+
+            <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-4">
+                <span class="text-[10px] font-semibold text-sky-700 tracking-wider uppercase block">Protein</span>
+                <div class="mt-1 flex items-baseline space-x-1">
+                    <span id="macro-protein" class="text-2xl font-bold text-sky-950 tabular-nums"
+                          th:text="${scaledRecipe != null ? scaledRecipe.scaledNutrition.protein : recipe.nominalNutrition.protein}">28.00</span>
+                    <span class="text-xs font-semibold text-sky-800">g</span>
+                </div>
+                <span class="text-[11px] text-sky-600/90 block mt-1">Lean mass synthesis</span>
+            </div>
+
+            <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+                <span class="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase block">Carbohydrates</span>
+                <div class="mt-1 flex items-baseline space-x-1">
+                    <span id="macro-carbs" class="text-2xl font-bold text-emerald-950 tabular-nums"
+                          th:text="${scaledRecipe != null ? scaledRecipe.scaledNutrition.carbohydrates : recipe.nominalNutrition.carbohydrates}">60.00</span>
+                    <span class="text-xs font-semibold text-emerald-800">g</span>
+                </div>
+                <span class="text-[11px] text-emerald-600/90 block mt-1">Glycogen recharge</span>
+            </div>
+
+            <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4">
+                <span class="text-[10px] font-semibold text-rose-700 tracking-wider uppercase block">Lipids (Fat)</span>
+                <div class="mt-1 flex items-baseline space-x-1">
+                    <span id="macro-fat" class="text-2xl font-bold text-rose-950 tabular-nums"
+                          th:text="${scaledRecipe != null ? scaledRecipe.scaledNutrition.fat : recipe.nominalNutrition.fat}">55.00</span>
+                    <span class="text-xs font-semibold text-rose-800">g</span>
+                </div>
+                <span class="text-[11px] text-rose-600/90 block mt-1">Essential fatty acids</span>
+            </div>
+        </div>
+
+        <!-- Technical Specification: Ingredients Table & Culinary Instructions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Ingredients Table -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        <span>Formula Line Items</span>
+                    </h2>
+                    <span class="text-xs font-mono text-slate-400" th:text="${#lists.size(recipe.ingredients)} + ' items listed'">1 item</span>
+                </div>
+
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 font-mono uppercase text-[10px]">
+                                <th class="pb-2.5 font-semibold">Component</th>
+                                <th class="pb-2.5 font-semibold text-right">Scaled Amount</th>
+                                <th class="pb-2.5 font-semibold text-right">Unit</th>
+                                <th class="pb-2.5 font-semibold text-right">Mass (Grams)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-mono">
+                            <tr th:each="item : ${recipe.ingredients}" class="ingredient-row group hover:bg-slate-50/50"
+                                th:data-base-amount="${item.displayAmount}"
+                                th:data-base-grams="${item.canonicalGrams}">
+                                <td class="py-3 font-sans font-medium text-slate-900">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
+                                        <span th:text="${item.displayName}">Patata agria</span>
+                                        <span th:if="${item.subRecipeId != null}" class="text-[10px] bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded font-mono">Sub-Recipe</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 text-right font-bold text-slate-900 tabular-nums row-amount" th:text="${item.displayAmount}">500.00</td>
+                                <td class="py-3 text-right text-slate-500" th:text="${item.displayUnit}">GRAM</td>
+                                <td class="py-3 text-right text-slate-600 tabular-nums row-grams" th:text="${item.canonicalGrams} + ' g'">500.00 g</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Culinary Instructions -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 pb-4 border-b border-slate-100 flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Preparation Instructions</span>
+                    </h2>
+                    <div class="mt-4 text-xs text-slate-700 leading-relaxed whitespace-pre-line font-sans" th:text="${recipe.instructions}">
+                        1. Pelar y cortar las patatas en láminas finas.
+                        2. Pochar a fuego medio-bajo con abundante aceite.
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-mono">
+                    <span>THERMODYNAMIC SCALING</span>
+                    <span class="text-emerald-700 font-semibold">ISO METRIC COMPLIANT</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Client-Side Continuous Headcount Dynamic Scaling Script -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const baseServings = /*[[${recipe.referenceServings}]]*/ 4;
+        let currentServings = /*[[${servings}]]*/ 4;
+        const recipeId = /*[[${recipe.id}]]*/ 1;
+
+        const baseCalories = parseFloat(/*[[${recipe.nominalNutrition.calories}]]*/ 850.00);
+        const baseProtein = parseFloat(/*[[${recipe.nominalNutrition.protein}]]*/ 28.00);
+        const baseCarbs = parseFloat(/*[[${recipe.nominalNutrition.carbohydrates}]]*/ 60.00);
+        const baseFat = parseFloat(/*[[${recipe.nominalNutrition.fat}]]*/ 55.00);
+
+        function adjustServings(delta) {
+            const next = currentServings + delta;
+            if (next < 1 || next > 100) return;
+            currentServings = next;
+            updateScalingUI();
+        }
+
+        function updateScalingUI() {
+            document.getElementById('target-servings-display').textContent = currentServings;
+            document.getElementById('server-sync-link').href = '/recipes/' + recipeId + '?servings=' + currentServings;
+
+            const factor = currentServings / baseServings;
+
+            // Recalculate Nutritional Pills
+            document.getElementById('macro-calories').textContent = (baseCalories * factor).toFixed(2);
+            document.getElementById('macro-protein').textContent = (baseProtein * factor).toFixed(2);
+            document.getElementById('macro-carbs').textContent = (baseCarbs * factor).toFixed(2);
+            document.getElementById('macro-fat').textContent = (baseFat * factor).toFixed(2);
+
+            // Recalculate Table Rows
+            document.querySelectorAll('.ingredient-row').forEach(row => {
+                const baseAmount = parseFloat(row.getAttribute('data-base-amount')) || 0;
+                const baseGrams = parseFloat(row.getAttribute('data-base-grams')) || 0;
+                
+                row.querySelector('.row-amount').textContent = (baseAmount * factor).toFixed(2);
+                row.querySelector('.row-grams').textContent = (baseGrams * factor).toFixed(2) + ' g';
+            });
+        }
+        /*]]>*/
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="font-mono">P20 Culinary Precision Engine • Server-Driven UI</div>
+            <div class="text-[11px] text-slate-400">Strict Non-Mutating Client Projections</div>
+        </div>
+    </footer>
+
+</body>
 </html>
