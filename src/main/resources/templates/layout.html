@@ -1,29 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="h-full bg-slate-950">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Culinary Precision Engine</title>
-    <title id="defaultTitle">Culinary Precision Engine - Recipe & Meal Planning</title>
+    <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Culinary Precision OS</title>
+    <title id="defaultTitle">Culinary Precision OS - High-Performance Kitchen & Nutrition Platform</title>
 
-    <!-- Inter Font & JetBrains Mono -->
+    <!-- Typography: Plus Jakarta Sans for UI + JetBrains Mono for Technical & Nutritional Data -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN with Forms & Typography Plugins -->
+    <!-- Tailwind CSS with Official Plugins -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
-                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        surface: {
+                            base: '#020617',    // slate-950
+                            panel: '#090d1f',   // elevated linear panel
+                            card: '#0f172a',    // slate-900
+                            cardHover: '#1e293b', // slate-800
+                            subtle: '#1e293b',
+                            border: '#1e293b',
+                            borderSubtle: '#334155',
+                        }
+                    },
+                    boxShadow: {
+                        'glow-emerald': '0 0 24px -4px rgba(16, 185, 129, 0.25)',
+                        'glow-card': '0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+                        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.4)',
                     }
                 }
             }
@@ -38,47 +63,251 @@
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
     <style>
-        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
-        .tabular-nums { font-variant-numeric: tabular-nums; }
         [x-cloak] { display: none !important; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+
+        /* Smooth modern scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
         @media print {
             .no-print { display: none !important; }
             body { background: #ffffff !important; color: #000000 !important; }
-            .print-full-width { width: 100% !important; max-width: 100% !important; }
+            .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
         }
     </style>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if (window.lucide) {
-                window.lucide.createIcons();
-            }
+            if (window.lucide) window.lucide.createIcons();
+        });
+        document.addEventListener('alpine:initialized', function () {
+            if (window.lucide) window.lucide.createIcons();
         });
     </script>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+</head>
+<body x-data="{ mobileNavOpen: false }" class="h-full bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-300 flex overflow-hidden">
 
-    <!-- Modular Top Navigation Bar Component -->
-    <div th:replace="~{components/navbar :: navbar}"></div>
+    <!-- Modern App Sidebar (Desktop) - Linear / Raycast Style -->
+    <aside class="no-print hidden lg:flex lg:flex-col w-64 bg-slate-950 border-r border-slate-800/80 flex-shrink-0 select-none">
+        <!-- Brand Header -->
+        <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800/60">
+            <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white flex items-center justify-center font-mono font-extrabold text-sm shadow-glow-emerald">
+                    P
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-sm font-bold tracking-tight text-white group-hover:text-emerald-400 transition-colors">CulinaryOS</span>
+                    <span class="text-[10px] font-mono tracking-wider uppercase text-emerald-400 font-medium">Precision Engine</span>
+                </div>
+            </a>
+            <span class="text-[9px] font-mono uppercase tracking-widest text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">v2.4</span>
+        </div>
 
-    <!-- Global Alert Notifications (Flash Messages Component) -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
-        <div th:replace="~{components/alerts :: flash-alerts}"></div>
+        <!-- Navigation Section -->
+        <div class="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+            <div>
+                <span class="px-3 text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-300">Kitchen Operations</span>
+                <nav class="mt-2 space-y-1">
+                    <a th:href="@{/recipes}"
+                       th:classappend="${activeNav == 'recipes'} ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40 font-medium shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border-transparent'"
+                       class="flex items-center justify-between px-3 py-2 text-xs rounded-lg border transition group">
+                        <div class="flex items-center space-x-2.5">
+                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Cookbook</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 group-hover:text-slate-300">⌘1</span>
+                    </a>
+
+                    <a th:href="@{/menu}"
+                       th:classappend="${activeNav == 'menu'} ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40 font-medium shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border-transparent'"
+                       class="flex items-center justify-between px-3 py-2 text-xs rounded-lg border transition group">
+                        <div class="flex items-center space-x-2.5">
+                            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-400"></i>
+                            <span>Weekly Planner</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 group-hover:text-slate-300">⌘2</span>
+                    </a>
+
+                    <a th:href="@{/pantry}"
+                       th:classappend="${activeNav == 'pantry'} ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40 font-medium shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border-transparent'"
+                       class="flex items-center justify-between px-3 py-2 text-xs rounded-lg border transition group">
+                        <div class="flex items-center space-x-2.5">
+                            <i data-lucide="boxes" class="w-4 h-4 text-amber-400"></i>
+                            <span>FIFO Pantry</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 group-hover:text-slate-300">⌘3</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Quick Action Block -->
+            <div>
+                <span class="px-3 text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-300">Fast Creation</span>
+                <div class="mt-2 px-1">
+                    <a th:href="@{/recipes/new}"
+                       class="w-full flex items-center justify-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold py-2 px-3 rounded-lg shadow-glow-emerald transition-all active:scale-[0.98]">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>New Formulation</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Precision Spec Details -->
+            <div class="pt-4 border-t border-slate-800/60 px-3">
+                <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-300 block mb-2">Engine Invariants</span>
+                <div class="space-y-2 text-[11px] font-mono text-slate-400">
+                    <div class="flex items-center justify-between">
+                        <span>Nominal Nutrition</span>
+                        <span class="text-emerald-400 font-semibold">O(1) Precomputed</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Thermodynamics</span>
+                        <span class="text-sky-400 font-semibold">Fourier V²ᐟ³</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Pantry Routing</span>
+                        <span class="text-amber-400 font-semibold">FIFO Mod-10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer Status -->
+        <div class="p-3 border-t border-slate-800/80 bg-slate-900/40">
+            <div class="flex items-center justify-between px-2 py-1.5 rounded-md bg-slate-900/60 border border-slate-800 text-[11px] font-mono">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-slate-300">Database Healthy</span>
+                </div>
+                <span class="text-slate-400">PostgreSQL</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- App Shell Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-slate-950">
+
+        <!-- Top Global Navigation Header -->
+        <header class="no-print h-16 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between flex-shrink-0 z-30">
+            <!-- Mobile Menu Toggle Button -->
+            <div class="flex items-center space-x-3 lg:hidden">
+                <button @click="mobileNavOpen = true" type="button" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-md bg-emerald-500 text-slate-950 flex items-center justify-center font-mono font-bold text-xs">P</div>
+                    <span class="font-bold text-sm tracking-tight text-white">CulinaryOS</span>
+                </div>
+            </div>
+
+            <!-- Desktop Breadcrumbs / Status Title -->
+            <div class="hidden lg:flex items-center space-x-3 text-xs font-mono text-slate-400">
+                <span class="flex items-center space-x-1.5 text-slate-200">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span class="font-semibold text-white">Culinary Precision Engine</span>
+                </span>
+                <span class="text-slate-600">/</span>
+                <span class="text-slate-300 uppercase tracking-wider" th:text="${activeNav ?: 'recipes'}">recipes</span>
+            </div>
+
+            <!-- Top Header Actions -->
+            <div class="flex items-center space-x-3">
+                <div class="hidden sm:flex items-center space-x-1.5 text-[11px] font-mono text-slate-400 bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>Spring Boot 4.1</span>
+                    <span class="text-slate-600">|</span>
+                    <span>Java 21</span>
+                </div>
+
+                <a th:href="@{/recipes/new}"
+                   class="lg:hidden inline-flex items-center space-x-1.5 bg-emerald-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>New</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Mobile Drawer Navigation Overlay -->
+        <div x-show="mobileNavOpen"
+             x-cloak
+             @keydown.window.escape="mobileNavOpen = false"
+             class="no-print relative z-50 lg:hidden">
+            <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" @click="mobileNavOpen = false"></div>
+            <div class="fixed inset-y-0 left-0 w-72 bg-slate-950 border-r border-slate-800 p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-mono font-extrabold text-sm">P</div>
+                            <span class="font-bold text-white tracking-tight">CulinaryOS</span>
+                        </div>
+                        <button @click="mobileNavOpen = false" type="button" class="text-slate-400 hover:text-white p-1">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <nav class="space-y-1 text-sm font-medium">
+                        <a th:href="@{/recipes}"
+                           th:classappend="${activeNav == 'recipes'} ? 'bg-emerald-500/10 text-emerald-300 font-semibold' : 'text-slate-400 hover:bg-slate-900 hover:text-white'"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition">
+                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Master Cookbook</span>
+                        </a>
+                        <a th:href="@{/menu}"
+                           th:classappend="${activeNav == 'menu'} ? 'bg-emerald-500/10 text-emerald-300 font-semibold' : 'text-slate-400 hover:bg-slate-900 hover:text-white'"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition">
+                            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-400"></i>
+                            <span>Weekly Fridge Board</span>
+                        </a>
+                        <a th:href="@{/pantry}"
+                           th:classappend="${activeNav == 'pantry'} ? 'bg-emerald-500/10 text-emerald-300 font-semibold' : 'text-slate-400 hover:bg-slate-900 hover:text-white'"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition">
+                            <i data-lucide="boxes" class="w-4 h-4 text-amber-400"></i>
+                            <span>FIFO Pantry Inventory</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800">
+                    <a th:href="@{/recipes/new}"
+                       class="w-full flex items-center justify-center space-x-2 bg-emerald-500 text-slate-950 font-bold text-xs py-2.5 rounded-lg shadow-glow-emerald">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Register Formulation</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scrollable Dynamic Viewport Area -->
+        <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 max-w-7xl w-full mx-auto">
+            <!-- Flash Message Notifications -->
+            <div class="mb-6">
+                <div th:replace="~{components/alerts :: flash-alerts}"></div>
+            </div>
+
+            <!-- Page Injected Content -->
+            <div th:replace="${content}">
+                <!-- Page body template replaces this block -->
+            </div>
+        </main>
+
+        <!-- Subtle Technical Footer -->
+        <footer class="no-print border-t border-slate-900 bg-slate-950/90 px-4 sm:px-8 py-3 text-[11px] font-mono text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 flex-shrink-0">
+            <div class="flex items-center space-x-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Culinary Precision Engine • Continuous Thermodynamic & FIFO Scaling</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-slate-400">Calories</span></span>
+                <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-slate-400">Protein</span></span>
+                <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-slate-400">Carbs</span></span>
+                <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-slate-400">Fat</span></span>
+            </div>
+        </footer>
+
     </div>
 
-    <!-- Main Dynamic Content Container -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
-        <div th:replace="${content}">
-            <!-- Page specific content replaces this block -->
-        </div>
-    </main>
-
-    <!-- Modular Footer Component -->
-    <div th:replace="~{components/footer :: footer}"></div>
-
-    <script>
-        document.addEventListener('alpine:initialized', function () {
-            if (window.lucide) {
-                window.lucide.createIcons();
-            }
-        });
-    </script>
+</body>
 </html>

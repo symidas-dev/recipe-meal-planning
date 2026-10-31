@@ -3,26 +3,30 @@
 <head><title>Alerts Component</title></head>
 <body>
 
-    <!-- Reusable Flash Alerts Component -->
-    <div th:fragment="flash-alerts" class="w-full">
+    <!-- Modern Dark Alert Notifications -->
+    <div th:fragment="flash-alerts" class="w-full space-y-3 font-sans">
         <!-- Success Flash Alert -->
         <div th:if="${successMessage}"
-             class="flex items-center justify-between p-3.5 mb-6 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-sm shadow-sm" role="alert">
+             class="flex items-center justify-between p-3.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-emerald-200 text-xs shadow-glow-emerald backdrop-blur-sm" role="alert">
             <div class="flex items-center space-x-2.5">
-                <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
                 <span th:text="${successMessage}" class="font-medium">Operation completed successfully.</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 text-xs font-semibold">✕</button>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-400 hover:text-white p-1 transition-colors">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
         </div>
 
         <!-- Error Alert -->
         <div th:if="${errorMessage}"
-             class="flex items-center justify-between p-3.5 mb-6 bg-rose-50 border border-rose-200 rounded-lg text-rose-900 text-sm shadow-sm" role="alert">
+             class="flex items-center justify-between p-3.5 bg-rose-950/60 border border-rose-500/40 rounded-xl text-rose-200 text-xs shadow-lg backdrop-blur-sm" role="alert">
             <div class="flex items-center space-x-2.5">
-                <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 flex-shrink-0"></i>
                 <span th:text="${errorMessage}" class="font-medium">An error occurred.</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-rose-700 hover:text-rose-900 text-xs font-semibold">✕</button>
+            <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-white p-1 transition-colors">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
         </div>
     </div>
 

@@ -3,84 +3,131 @@
 <head><title>Macro Pills Component</title></head>
 <body>
 
-    <!-- 4-Column Compact Macro Pills Grid for Cards -->
-    <div th:fragment="macro-grid(nutrition)" class="grid grid-cols-4 gap-1.5 text-center font-mono">
-        <div class="bg-amber-50 border border-amber-100 rounded py-1 px-1.5">
-            <div class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold">Calories</div>
-            <div class="text-xs font-bold text-amber-900 tabular-nums" th:text="${nutrition != null ? nutrition.calories : '0'}">850</div>
+    <!-- 4-Column Compact Macro Pills Grid for Cards (Linear Dark Style) -->
+    <div th:fragment="macro-grid(nutrition)" class="grid grid-cols-4 gap-2 text-center font-mono">
+        <div class="bg-slate-950/70 border border-amber-500/20 rounded-lg py-1.5 px-1 hover:border-amber-500/40 transition">
+            <div class="text-[9px] uppercase tracking-wider text-amber-400/80 font-semibold flex items-center justify-center space-x-1">
+                <i data-lucide="flame" class="w-2.5 h-2.5 text-amber-400"></i>
+                <span>Cal</span>
+            </div>
+            <div class="text-xs font-bold text-amber-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.calories : '0'}">850</div>
         </div>
-        <div class="bg-sky-50 border border-sky-100 rounded py-1 px-1.5">
-            <div class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold">Prot</div>
-            <div class="text-xs font-bold text-sky-900 tabular-nums" th:text="${nutrition != null ? nutrition.protein + 'g' : '0g'}">28g</div>
+        <div class="bg-slate-950/70 border border-sky-500/20 rounded-lg py-1.5 px-1 hover:border-sky-500/40 transition">
+            <div class="text-[9px] uppercase tracking-wider text-sky-400/80 font-semibold flex items-center justify-center space-x-1">
+                <i data-lucide="dumbbell" class="w-2.5 h-2.5 text-sky-400"></i>
+                <span>Prot</span>
+            </div>
+            <div class="text-xs font-bold text-sky-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.protein + 'g' : '0g'}">28g</div>
         </div>
-        <div class="bg-emerald-50 border border-emerald-100 rounded py-1 px-1.5">
-            <div class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold">Carbs</div>
-            <div class="text-xs font-bold text-emerald-900 tabular-nums" th:text="${nutrition != null ? nutrition.carbohydrates + 'g' : '0g'}">60g</div>
+        <div class="bg-slate-950/70 border border-emerald-500/20 rounded-lg py-1.5 px-1 hover:border-emerald-500/40 transition">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-400/80 font-semibold flex items-center justify-center space-x-1">
+                <i data-lucide="wheat" class="w-2.5 h-2.5 text-emerald-400"></i>
+                <span>Carb</span>
+            </div>
+            <div class="text-xs font-bold text-emerald-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.carbohydrates + 'g' : '0g'}">60g</div>
         </div>
-        <div class="bg-rose-50 border border-rose-100 rounded py-1 px-1.5">
-            <div class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold">Fat</div>
-            <div class="text-xs font-bold text-rose-900 tabular-nums" th:text="${nutrition != null ? nutrition.fat + 'g' : '0g'}">55g</div>
+        <div class="bg-slate-950/70 border border-rose-500/20 rounded-lg py-1.5 px-1 hover:border-rose-500/40 transition">
+            <div class="text-[9px] uppercase tracking-wider text-rose-400/80 font-semibold flex items-center justify-center space-x-1">
+                <i data-lucide="droplet" class="w-2.5 h-2.5 text-rose-400"></i>
+                <span>Fat</span>
+            </div>
+            <div class="text-xs font-bold text-rose-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.fat + 'g' : '0g'}">55g</div>
         </div>
     </div>
 
-    <!-- 4-Column Large Technical Macro Dashboard Cards with Energy Distribution Bar -->
-    <div th:fragment="macro-dashboard(nutrition)" class="space-y-3 font-mono">
+    <!-- 4-Column Large Technical Macro Dashboard Cards with Real-Time Energy Bar -->
+    <div th:fragment="macro-dashboard(nutrition)" class="space-y-4 font-mono">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4">
-                <span class="text-[10px] font-semibold text-amber-700 tracking-wider uppercase block">Total Energy</span>
-                <div class="mt-1 flex items-baseline space-x-1">
-                    <span id="macro-calories" class="text-2xl font-bold text-amber-950 tabular-nums"
+            <!-- Total Energy -->
+            <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-amber-400 tracking-wider uppercase flex items-center space-x-1.5">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Total Energy</span>
+                    </span>
+                    <span class="text-[9px] text-amber-300/60 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">kcal</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-1.5">
+                    <span id="macro-calories" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
                           th:text="${nutrition != null ? nutrition.calories : '0'}">850.00</span>
-                    <span class="text-xs font-semibold text-amber-800">kcal</span>
+                    <span class="text-xs font-semibold text-amber-400">kcal</span>
                 </div>
-                <span class="text-[11px] text-amber-600/90 block mt-1">Precomputed nominal</span>
+                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Precomputed nominal O(1)</span>
             </div>
 
-            <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-4">
-                <span class="text-[10px] font-semibold text-sky-700 tracking-wider uppercase block">Protein</span>
-                <div class="mt-1 flex items-baseline space-x-1">
-                    <span id="macro-protein" class="text-2xl font-bold text-sky-950 tabular-nums"
+            <!-- Protein -->
+            <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition-all"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-sky-400 tracking-wider uppercase flex items-center space-x-1.5">
+                        <i data-lucide="dumbbell" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span>Protein</span>
+                    </span>
+                    <span class="text-[9px] text-sky-300/60 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">4 kcal/g</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-1.5">
+                    <span id="macro-protein" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
                           th:text="${nutrition != null ? nutrition.protein : '0'}">28.00</span>
-                    <span class="text-xs font-semibold text-sky-800">g</span>
+                    <span class="text-xs font-semibold text-sky-400">g</span>
                 </div>
-                <span class="text-[11px] text-sky-600/90 block mt-1">Lean mass synthesis</span>
+                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Lean mass synthesis</span>
             </div>
 
-            <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
-                <span class="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase block">Carbohydrates</span>
-                <div class="mt-1 flex items-baseline space-x-1">
-                    <span id="macro-carbs" class="text-2xl font-bold text-emerald-950 tabular-nums"
+            <!-- Carbohydrates -->
+            <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-emerald-400 tracking-wider uppercase flex items-center space-x-1.5">
+                        <i data-lucide="wheat" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Carbohydrates</span>
+                    </span>
+                    <span class="text-[9px] text-emerald-300/60 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">4 kcal/g</span>
+                </div>
+                <div class="mt-3 flex items-baseline space-x-1.5">
+                    <span id="macro-carbs" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
                           th:text="${nutrition != null ? nutrition.carbohydrates : '0'}">60.00</span>
-                    <span class="text-xs font-semibold text-emerald-800">g</span>
+                    <span class="text-xs font-semibold text-emerald-400">g</span>
                 </div>
-                <span class="text-[11px] text-emerald-600/90 block mt-1">Glycogen recharge</span>
+                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Glycogen recharge</span>
             </div>
 
-            <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4">
-                <span class="text-[10px] font-semibold text-rose-700 tracking-wider uppercase block">Lipids (Fat)</span>
-                <div class="mt-1 flex items-baseline space-x-1">
-                    <span id="macro-fat" class="text-2xl font-bold text-rose-950 tabular-nums"
-                          th:text="${nutrition != null ? nutrition.fat : '0'}">55.00</span>
-                    <span class="text-xs font-semibold text-rose-800">g</span>
+            <!-- Lipids (Fat) -->
+            <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-rose-500/10 rounded-full blur-xl group-hover:bg-rose-500/20 transition-all"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-rose-400 tracking-wider uppercase flex items-center space-x-1.5">
+                        <i data-lucide="droplet" class="w-3.5 h-3.5 text-rose-400"></i>
+                        <span>Lipids (Fat)</span>
+                    </span>
+                    <span class="text-[9px] text-rose-300/60 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">9 kcal/g</span>
                 </div>
-                <span class="text-[11px] text-rose-600/90 block mt-1">Essential fatty acids</span>
+                <div class="mt-3 flex items-baseline space-x-1.5">
+                    <span id="macro-fat" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
+                          th:text="${nutrition != null ? nutrition.fat : '0'}">55.00</span>
+                    <span class="text-xs font-semibold text-rose-400">g</span>
+                </div>
+                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Essential fatty acids</span>
             </div>
         </div>
 
-        <!-- Competitor Benchmark: Multi-Segment Caloric Energy Distribution Bar (Protein 4 kcal, Carbs 4 kcal, Fat 9 kcal) -->
-        <div class="bg-white border border-slate-200 rounded-lg p-3">
-            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
-                <span class="font-semibold text-slate-700">Caloric Energy Contribution Ratio</span>
-                <div class="flex items-center space-x-3 text-[10px]">
-                    <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (4 kcal/g)</span></span>
-                    <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (4 kcal/g)</span></span>
-                    <span class="flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (9 kcal/g)</span></span>
+        <!-- Modern Macro Ratio Contribution Bar -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                <span class="font-semibold text-slate-300 flex items-center space-x-1.5">
+                    <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Energy Ratio Breakdown</span>
+                </span>
+                <div class="flex items-center space-x-4 text-[10px]">
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-slate-300">Protein (4 kcal/g)</span></span>
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-slate-300">Carbs (4 kcal/g)</span></span>
+                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-slate-300">Fat (9 kcal/g)</span></span>
                 </div>
             </div>
-            <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
-                <div id="bar-protein" class="bg-sky-500 h-full transition-all duration-300" style="width: 25%"></div>
-                <div id="bar-carbs" class="bg-emerald-500 h-full transition-all duration-300" style="width: 45%"></div>
-                <div id="bar-fat" class="bg-rose-500 h-full transition-all duration-300" style="width: 30%"></div>
+            <div class="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden flex p-0.5 border border-slate-800">
+                <div id="bar-protein" class="bg-gradient-to-r from-sky-500 to-sky-400 h-full rounded-l-full transition-all duration-300" style="width: 25%"></div>
+                <div id="bar-carbs" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all duration-300" style="width: 45%"></div>
+                <div id="bar-fat" class="bg-gradient-to-r from-rose-500 to-rose-400 h-full rounded-r-full transition-all duration-300" style="width: 30%"></div>
             </div>
         </div>
     </div>

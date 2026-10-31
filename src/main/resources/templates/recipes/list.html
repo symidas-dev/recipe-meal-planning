@@ -2,68 +2,85 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title>Master Cookbook - Culinary Precision Engine</title>
+    <title>Master Cookbook - CulinaryOS</title>
 </head>
 <body>
 
-    <div id="page-content" x-data="{ searchQuery: '', maxKcalFilter: 0 }">
+    <div id="page-content" x-data="{ searchQuery: '', activeFilter: 'all' }" class="space-y-8">
 
-        <!-- Section Header with Caloric Filter Toolbar & Instant Search -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
+        <!-- Top Header & Action Toolbar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Master Cookbook</h1>
-                <p class="text-sm text-slate-500 mt-1">Calibrated formulations with precomputed O(1) nominal nutritional profiles.</p>
+                <div class="flex items-center space-x-2 text-[11px] font-mono text-emerald-400 font-semibold mb-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>CALIBRATED FORMULATIONS</span>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-white">Master Cookbook</h1>
+                <p class="text-xs text-slate-400 mt-1 max-w-xl">
+                    High-precision culinary catalog with deterministic nutritional profiles and instant thermodynamic scaling.
+                </p>
             </div>
 
-            <!-- Instant Search & Caloric Filter Form -->
+            <!-- Action Controls: Instant Search & Caloric Filter -->
             <div class="flex flex-wrap items-center gap-3">
-                <!-- Instant Client-Side Title Filter Input -->
+                <!-- Client-Side Realtime Search -->
                 <div class="relative">
-                    <input type="text" x-model="searchQuery" placeholder="Quick search recipe..."
-                           class="w-48 pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-sans">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" x-model="searchQuery" placeholder="Search formulations..."
+                           class="w-56 pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 font-sans shadow-inner transition">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
                 </div>
 
-                <!-- Server-Side Caloric Filter Form -->
+                <!-- Server Caloric Limit Filter -->
                 <form th:action="@{/recipes}" method="get" class="flex items-center space-x-2">
                     <div class="relative">
                         <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max kcal..."
-                               class="w-32 pl-3 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                               class="w-32 pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 font-mono shadow-inner transition">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500/80 absolute left-2.5 top-2.5"></i>
                     </div>
-                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                    <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/80 transition shadow-sm">
                         Filter
                     </button>
-                    <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-slate-500 hover:text-slate-800 font-medium">Clear</a>
+                    <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-slate-400 hover:text-white font-medium pl-1">Reset</a>
                 </form>
+
+                <!-- New Formulation Primary Button -->
+                <a th:href="@{/recipes/new}"
+                   class="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-glow-emerald transition active:scale-[0.98]">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>New Recipe</span>
+                </a>
             </div>
         </div>
 
-        <!-- Recipe Cards Grid using Reusable Recipe-Card Component with Alpine Search Filtering -->
-        <div th:if="${recipes != null and not #lists.isEmpty(recipes)}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Recipe Cards Grid -->
+        <div th:if="${recipes != null and not #lists.isEmpty(recipes)}"
+             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div th:each="recipe : ${recipes}"
                  th:data-title="${#strings.toLowerCase(recipe.title)}"
-                 th:data-calories="${recipe.nominalNutrition != null ? recipe.nominalNutrition.calories : 0}"
                  x-show="(!searchQuery || $el.getAttribute('data-title').includes(searchQuery.toLowerCase()))">
                 <div th:replace="~{components/recipe-card :: recipe-card(${recipe})}"></div>
             </div>
         </div>
 
-        <!-- Empty State Container Component -->
-        <div th:if="${recipes == null or #lists.isEmpty(recipes)}" class="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center max-w-lg mx-auto my-12">
-            <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <!-- Empty State Container -->
+        <div th:if="${recipes == null or #lists.isEmpty(recipes)}"
+             class="bg-slate-900/40 rounded-2xl border border-dashed border-slate-800 p-12 text-center max-w-md mx-auto my-12">
+            <div class="w-12 h-12 bg-slate-800/80 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-700/60 shadow-glow-emerald">
+                <i data-lucide="utensils" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-semibold text-slate-900">No recipes found</h3>
-            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                No active recipes match the selected caloric criteria. Register a new formula or clear your filters to inspect the catalog.
+            <h3 class="text-base font-bold text-white tracking-tight">No active formulations found</h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                No recipes match the selected criteria. Clear your search or caloric filters to inspect the catalog.
             </p>
             <div class="mt-6">
-                <a th:href="@{/recipes/new}" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Register New Recipe</span>
+                <a th:href="@{/recipes/new}"
+                   class="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow-glow-emerald transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Register New Formulation</span>
                 </a>
             </div>
         </div>
+
     </div>
 
 </body>
