@@ -7,12 +7,22 @@
 
 ---
 
-## 1. Declarative Statement of AI Assistance
+## 1. Declarative Statement of AI Assistance: "Controlled Vibecoding" Methodology
 
 In compliance with Algebra Bernays University's academic integrity regulations and software engineering best practices, this document formalizes the deliberate, transparent, and structured utilization of Artificial Intelligence coding assistants during the architecture, modeling, testing, and implementation phases of Project P20.
 
-All conceptual decisions, domain boundaries, database constraints, business invariants, and final implementations were directed, verified, and audited by the student.
+The development paradigm strictly rejects autonomous, unconstrained code generation ("blind vibecoding" / "AI slop"). Instead, the engineering workflow adopts a rigorous **Controlled Vibecoding** methodology grounded in the software design principles taught by **Luis Fernández Muñoz (EscuelaIT)**:
 
+1. **Pre-Implementation Architectural Analysis & ADR Governance**: Every technical challenge or data modeling dilemma was debated and documented in conceptual Markdown analysis notes prior to touching production code. Crucial architectural trade-offs are codified as formal **Architecture Decision Records (ADRs)** with pure PlantUML diagrams.
+2. **Strict Bottom-Up Construction**: Implementation proceeded methodically from foundational mathematical primitives toward higher levels of abstraction:
+   - **Level 1 (Foundations):** Immutable Domain Primitives, Value Objects (`records`), physical units, and constructors enforcing business invariants.
+   - **Level 2 (Persistence & Schema):** Explicit DDL migrations via Flyway (`V1`, `V2`) and JPA aggregate root entities adhering to the *Tell, Don't Ask* principle.
+   - **Level 3 (Persistence Interfaces):** Domain-driven repository interfaces with zero static code smell warnings.
+   - **Level 4 (Domain Engines):** Pure calculation algorithms (`RecipeScalingEngine`, `NominalNutritionCalculator`, `SubRecipeCycleDetector`).
+   - **Level 5 (Application Services):** Transactional orchestrators and bounded DTO records.
+   - **Level 6 (Presentation & Interfaces):** Server-driven UI controllers, REST endpoints, and Thymeleaf templates.
+3. **Stacked Atomic Commits & Visual Inspection in Ephemeral Branches (`review/*`)**: AI was never permitted to perform bulk commits directly to `main`. Work was isolated in ephemeral feature branches (`review/<feature>`) decomposed into cohesive, atomic commits with multiline contextual rationales (what, why, invariants, side effects), visually audited commit-by-commit in VSCodium (Git Graph) before fast-forward merges.
+4. **Test-Driven Development (TDD) with Real PostgreSQL**: Strict Red-Green-Refactor cycles using **Testcontainers** against real PostgreSQL engines, ensuring zero false positives and zero mock leaks on database boundaries.
 ---
 
 ## 2. Tools and Models Utilized
@@ -40,8 +50,8 @@ All conceptual decisions, domain boundaries, database constraints, business inva
 
 ---
 
-## 4. Verification and Anti-Hallucination Policy
+## 5. Verification and Anti-Hallucination Policy
 
-1. **Compilation Guarantee:** No AI-generated code is merged without passing a clean Maven build (`./mvnw clean test-compile`) on Java 21 LTS.
+1. **Compilation Guarantee:** No AI-assisted code is merged without passing a clean Maven build (`./mvnw clean test-compile`) on Java 21 LTS.
 2. **Deterministic Database Verification:** Every database schema modification is managed exclusively through deterministic Flyway migrations (`V1__init_schema.sql`, `V2__seed_data.sql`) and verified against PostgreSQL 18 in Testcontainers.
-3. **Zero Blind Trust:** AI outputs were treated as tentative drafts; all code was subject to strict adherence to the project's ubiquitous domain language.
+3. **Zero Blind Trust & Human Accountability:** AI models served exclusively as high-speed implementation copilots for human-designed architectural plans. All domain modeling, class hierarchies, and algorithmic bounds were directed, verified, and audited by the student.
