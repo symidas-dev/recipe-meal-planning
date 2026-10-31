@@ -1,0 +1,267 @@
+package hr.algebra.recipemealplanning.web;
+
+import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
+import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
+import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
+import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
+import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
+import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
+import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
+import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.RecipeService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@WebMvcTest(RecipeWebController.class)
+@Import(SecurityConfiguration.class)
+class RecipeWebControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private RecipeService recipeService;
+
+    @MockitoBean
+    private TheoreticalIngredientRepository theoreticalIngredientRepository;
+
+    private RecipeResponseDTO sampleRecipeResponse() {
+        return new RecipeResponseDTO(
+                1L,
+                "Tortilla de patatas tradicional",
+                "Cortar patatas y cebolla, pochar a fuego lento y cuajar con huevo.",
+                4,
+                20,
+                15,
+                new NutritionalInformation(
+                        new BigDecimal("850.00"),
+                        new BigDecimal("28.00"),
+                        new BigDecimal("60.00"),
+                        new BigDecimal("55.00")
+                ),
+                false,
+                List.of(
+                        new RecipeIngredientResponseDTO(
+                                10L,
+                                "Patata agria",
+                                new BigDecimal("500.00"),
+                                MeasurementUnit.GRAM,
+                                new BigDecimal("500.00"),
+                                1L,
+                                null
+                        )
+                )
+        );
+    }
+
+    @Nested
+    @DisplayName("GET / y GET /recipes - Catálogo de Recetas")
+    class CatalogTests {
+
+        @Test
+        @DisplayName("GET / redirige a /recipes")
+        void shouldRedirectRootToRecipes() throws Exception {
+            mockMvc.perform(get("/"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/recipes"));
+        }
+
+        @Test
+        @DisplayName("GET /recipes lista recetas activas paginadas")
+        void shouldListRecipes() throws Exception {
+            RecipeResponseDTO recipe = sampleRecipeResponse();
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(recipe)));
+
+            mockMvc.perform(get("/recipes"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/list"))
+                    .andExpect(model().attributeExists("recipesPage"))
+                    .andExpect(model().attributeExists("recipes"));
+        }
+
+        @Test
+        @DisplayName("GET /recipes muestra estado vacío cuando no hay recetas")
+        void shouldHandleEmptyCookbook() throws Exception {
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            mockMvc.perform(get("/recipes"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/list"))
+                    .andExpect(model().attribute("recipes", List.of()));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /recipes/{id} - Ficha Técnica y Escalado")
+    class TechnicalSheetTests {
+
+        @Test
+        @DisplayName("GET /recipes/{id} muestra ficha técnica base")
+        void shouldShowTechnicalSheet() throws Exception {
+            RecipeResponseDTO recipe = sampleRecipeResponse();
+            when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(recipe);
+
+            mockMvc.perform(get("/recipes/1"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/detail"))
+                    .andExpect(model().attribute("recipe", recipe))
+                    .andExpect(model().attribute("servings", 4));
+        }
+
+        @Test
+        @DisplayName("GET /recipes/{id}?servings=8 escala dinámicamente en servidor")
+        void shouldShowScaledRecipe() throws Exception {
+            RecipeResponseDTO recipe = sampleRecipeResponse();
+            ScaledRecipeDTO scaled = new ScaledRecipeDTO(
+                    1L,
+                    "Tortilla de patatas tradicional",
+                    4,
+                    8,
+                    new BigDecimal("2.0000"),
+                    20,
+                    15,
+                    new NutritionalInformation(
+                            new BigDecimal("1700.00"),
+                            new BigDecimal("56.00"),
+                            new BigDecimal("120.00"),
+                            new BigDecimal("110.00")
+                    ),
+                    List.of()
+            );
+
+            when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(recipe);
+            when(recipeService.scaleRecipeForHeadcount(1L, 8)).thenReturn(scaled);
+
+            mockMvc.perform(get("/recipes/1").param("servings", "8"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/detail"))
+                    .andExpect(model().attribute("recipe", recipe))
+                    .andExpect(model().attribute("scaledRecipe", scaled))
+                    .andExpect(model().attribute("servings", 8));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /recipes/new y POST /recipes - Formulario y Creación")
+    class CreateRecipeTests {
+
+        @Test
+        @DisplayName("GET /recipes/new carga formulario vacío con catálogo de ingredientes")
+        void shouldLoadNewRecipeForm() throws Exception {
+            when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            mockMvc.perform(get("/recipes/new"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/form"))
+                    .andExpect(model().attributeExists("recipeForm"))
+                    .andExpect(model().attributeExists("availableIngredients"))
+                    .andExpect(model().attributeExists("availableSubRecipes"));
+        }
+
+        @Test
+        @DisplayName("POST /recipes con datos válidos registra y redirige con Flash Message (POST-Redirect-GET)")
+        void shouldCreateRecipeSuccessfully() throws Exception {
+            RecipeResponseDTO created = sampleRecipeResponse();
+            when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class))).thenReturn(created);
+
+            mockMvc.perform(post("/recipes")
+                            .param("title", "Tortilla de patatas tradicional")
+                            .param("instructions", "Cortar patatas y pochar")
+                            .param("referenceServings", "4")
+                            .param("prepTimeMinutes", "20")
+                            .param("cookTimeMinutes", "15")
+                            .param("items[0].theoreticalIngredientId", "1")
+                            .param("items[0].displayAmount", "500.00")
+                            .param("items[0].displayUnit", "GRAM"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/recipes/1"))
+                    .andExpect(flash().attributeExists("successMessage"));
+        }
+
+        @Test
+        @DisplayName("POST /recipes con errores de Bean Validation re-renderiza formulario con 200 OK")
+        void shouldRejectInvalidRecipeSubmission() throws Exception {
+            when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            mockMvc.perform(post("/recipes")
+                            .param("title", "") // blank error
+                            .param("referenceServings", "0"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/form"))
+                    .andExpect(model().hasErrors());
+        }
+
+        @Test
+        @DisplayName("POST /recipes con dependencia circular captura CircularDependencyException y muestra error")
+        void shouldCatchCircularDependencyException() throws Exception {
+            when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class)))
+                    .thenThrow(new CircularDependencyException("Ciclo detectado en subreceta"));
+
+            mockMvc.perform(post("/recipes")
+                            .param("title", "Receta con Ciclo")
+                            .param("instructions", "Instrucciones")
+                            .param("referenceServings", "2")
+                            .param("prepTimeMinutes", "10")
+                            .param("cookTimeMinutes", "10")
+                            .param("items[0].subRecipeId", "5")
+                            .param("items[0].displayAmount", "100.00")
+                            .param("items[0].displayUnit", "GRAM"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/form"))
+                    .andExpect(model().attributeExists("errorMessage"));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /recipes/{id}/archive - Baja Lógica")
+    class ArchiveRecipeTests {
+
+        @Test
+        @DisplayName("POST /recipes/{id}/archive archiva la receta y redirige a /recipes con flash message")
+        void shouldArchiveRecipe() throws Exception {
+            doNothing().when(recipeService).archiveRecipeFromCookbook(1L);
+
+            mockMvc.perform(post("/recipes/1/archive"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/recipes"))
+                    .andExpect(flash().attributeExists("successMessage"));
+
+            verify(recipeService).archiveRecipeFromCookbook(1L);
+        }
+    }
+}
