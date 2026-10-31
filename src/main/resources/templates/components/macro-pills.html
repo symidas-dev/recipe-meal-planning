@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Macro Pills Component</title></head>
+<body>
+
+    <!-- 4-Column Compact Macro Pills Grid for Cards -->
+    <div th:fragment="macro-grid(nutrition)" class="grid grid-cols-4 gap-1.5 text-center font-mono">
+        <div class="bg-amber-50 border border-amber-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold">Calories</div>
+            <div class="text-xs font-bold text-amber-900 tabular-nums" th:text="${nutrition != null ? nutrition.calories : '0'}">850</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold">Prot</div>
+            <div class="text-xs font-bold text-sky-900 tabular-nums" th:text="${nutrition != null ? nutrition.protein + 'g' : '0g'}">28g</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold">Carbs</div>
+            <div class="text-xs font-bold text-emerald-900 tabular-nums" th:text="${nutrition != null ? nutrition.carbohydrates + 'g' : '0g'}">60g</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold">Fat</div>
+            <div class="text-xs font-bold text-rose-900 tabular-nums" th:text="${nutrition != null ? nutrition.fat + 'g' : '0g'}">55g</div>
+        </div>
+    </div>
+
+    <!-- 4-Column Large Technical Macro Dashboard Cards -->
+    <div th:fragment="macro-dashboard(nutrition)" class="grid grid-cols-2 md:grid-cols-4 gap-4 font-mono">
+        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-amber-700 tracking-wider uppercase block">Total Energy</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-calories" class="text-2xl font-bold text-amber-950 tabular-nums"
+                      th:text="${nutrition != null ? nutrition.calories : '0'}">850.00</span>
+                <span class="text-xs font-semibold text-amber-800">kcal</span>
+            </div>
+            <span class="text-[11px] text-amber-600/90 block mt-1">Precomputed nominal</span>
+        </div>
+
+        <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-sky-700 tracking-wider uppercase block">Protein</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-protein" class="text-2xl font-bold text-sky-950 tabular-nums"
+                      th:text="${nutrition != null ? nutrition.protein : '0'}">28.00</span>
+                <span class="text-xs font-semibold text-sky-800">g</span>
+            </div>
+            <span class="text-[11px] text-sky-600/90 block mt-1">Lean mass synthesis</span>
+        </div>
+
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase block">Carbohydrates</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-carbs" class="text-2xl font-bold text-emerald-950 tabular-nums"
+                      th:text="${nutrition != null ? nutrition.carbohydrates : '0'}">60.00</span>
+                <span class="text-xs font-semibold text-emerald-800">g</span>
+            </div>
+            <span class="text-[11px] text-emerald-600/90 block mt-1">Glycogen recharge</span>
+        </div>
+
+        <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-rose-700 tracking-wider uppercase block">Lipids (Fat)</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-fat" class="text-2xl font-bold text-rose-950 tabular-nums"
+                      th:text="${nutrition != null ? nutrition.fat : '0'}">55.00</span>
+                <span class="text-xs font-semibold text-rose-800">g</span>
+            </div>
+            <span class="text-[11px] text-rose-600/90 block mt-1">Essential fatty acids</span>
+        </div>
+    </div>
+
+</body>
+</html>

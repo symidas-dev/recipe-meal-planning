@@ -34,10 +34,10 @@ public class PantryWebController {
                 batches = rawIngredientRepository.findByBarcode(scanned);
             } catch (IllegalArgumentException ex) {
                 model.addAttribute("barcodeError", "Invalid GS1 EAN-13 barcode: " + ex.getMessage());
-                batches = rawIngredientRepository.findAll();
+                batches = rawIngredientRepository.findAllWithTheoretical();
             }
         } else {
-            batches = rawIngredientRepository.findAll();
+            batches = rawIngredientRepository.findAllWithTheoretical();
         }
 
         model.addAttribute("batches", batches);

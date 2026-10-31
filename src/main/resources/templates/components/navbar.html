@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Navigation Component</title></head>
+<body>
+
+    <!-- Reusable Navbar Component -->
+    <header th:fragment="navbar" class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">
+                        P20
+                    </div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links with Active State Indicators -->
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a th:href="@{/recipes}"
+                       th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/recipes')} ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Cookbook</span>
+                    </a>
+                    <a th:href="@{/menu}"
+                       th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/menu')} ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a th:href="@{/pantry}"
+                       th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/pantry')} ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Header Action Controls & Badges -->
+            <div class="flex items-center space-x-3">
+                <a th:href="@{/recipes/new}"
+                   class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>New Recipe</span>
+                </a>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    SSR / Thymeleaf
+                </span>
+            </div>
+        </div>
+    </header>
+
+</body>
+</html>

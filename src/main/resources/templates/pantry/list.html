@@ -1,68 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FIFO Pantry Inventory - Culinary Precision Engine</title>
-    <!-- Inter Font & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
-                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; } .tabular-nums { font-variant-numeric: tabular-nums; }</style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-8">
-                <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">P20</div>
-                    <div>
-                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
-                    </div>
-                </a>
-                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
-                    <a th:href="@{/recipes}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <span>Cookbook</span>
-                    </a>
-                    <a th:href="@{/menu}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <span>Weekly Fridge</span>
-                    </a>
-                    <a th:href="@{/pantry}" class="bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <span>FIFO Pantry</span>
-                    </a>
-                </nav>
-            </div>
-            <div class="flex items-center space-x-3">
-                <a th:href="@{/recipes/new}" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
-                    <span>New Recipe</span>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <div id="page-content">
 
         <!-- Barcode Error Alert -->
         <div th:if="${barcodeError}" class="p-3.5 mb-6 bg-rose-50 border border-rose-200 rounded-lg text-rose-900 text-sm flex items-center justify-between">
@@ -96,19 +40,19 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-slate-200 text-slate-500 font-mono uppercase text-[10px]">
-                        <th class="pb-3 font-semibold">Batch ID / Product</th>
+                        <th class="pb-3 font-semibold">Batch Brand / Theoretical Component</th>
                         <th class="pb-3 font-semibold">GS1 EAN-13 Barcode</th>
                         <th class="pb-3 font-semibold">Purchase Date</th>
                         <th class="pb-3 font-semibold">FIFO Queue Status</th>
-                        <th class="pb-3 font-semibold text-right">Physical Quantity</th>
-                        <th class="pb-3 font-semibold text-right">Mass (Grams)</th>
+                        <th class="pb-3 font-semibold text-right">Physical Remaining</th>
+                        <th class="pb-3 font-semibold text-right">Initial Lot</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-mono">
                     <tr th:each="batch : ${batches}" class="hover:bg-slate-50/50 transition">
-                        <!-- Product Title & Theoretical Reference -->
+                        <!-- Brand Name & Theoretical Ingredient Reference -->
                         <td class="py-3.5 font-sans">
-                            <span class="font-bold text-slate-900 block" th:text="${batch.title}">Arroz SOS redondo 1kg</span>
+                            <span class="font-bold text-slate-900 block" th:text="${batch.brandName}">Arroz SOS redondo 1kg</span>
                             <span class="text-[11px] text-slate-500 font-mono" th:text="'Ref: ' + ${batch.theoreticalIngredient.displayName}">Ref: Arroz</span>
                         </td>
 
@@ -135,13 +79,13 @@
                             </span>
                         </td>
 
-                        <!-- Display Quantity -->
-                        <td class="py-3.5 text-right font-bold text-slate-900 tabular-nums" th:text="${batch.displayAmount} + ' ' + ${batch.displayUnit}">
-                            1000.00 GRAM
+                        <!-- Remaining Mass (Grams) -->
+                        <td class="py-3.5 text-right font-bold text-slate-900 tabular-nums" th:text="${batch.remainingGrams} + ' g'">
+                            1000.00 g
                         </td>
 
-                        <!-- Canonical Grams -->
-                        <td class="py-3.5 text-right text-slate-600 tabular-nums" th:text="${batch.canonicalGrams} + ' g'">
+                        <!-- Initial Mass (Grams) -->
+                        <td class="py-3.5 text-right text-slate-500 tabular-nums" th:text="${batch.initialGrams} + ' g'">
                             1000.00 g
                         </td>
                     </tr>
@@ -154,15 +98,7 @@
             </div>
         </div>
 
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="font-mono">P20 Culinary Precision Engine • Server-Driven UI</div>
-            <div class="text-[11px] text-slate-400">GS1 Modulo-10 Checksum Validated Barcodes</div>
-        </div>
-    </footer>
+    </div>
 
 </body>
 </html>

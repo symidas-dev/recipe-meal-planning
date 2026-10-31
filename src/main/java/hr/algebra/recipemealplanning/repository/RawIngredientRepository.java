@@ -12,6 +12,9 @@ import java.util.Optional;
 
 public interface RawIngredientRepository extends JpaRepository<RawIngredient, Long> {
 
+    @Query("SELECT r FROM RawIngredient r JOIN FETCH r.theoreticalIngredient ORDER BY r.purchaseDate ASC")
+    List<RawIngredient> findAllWithTheoretical();
+
     @Query("""
             SELECT pantryBatch FROM RawIngredient pantryBatch
             WHERE pantryBatch.theoreticalIngredient = :targetIngredient

@@ -1,78 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Active Cookbook - Culinary Precision Engine</title>
-    <!-- Inter Font & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
-                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; } .tabular-nums { font-variant-numeric: tabular-nums; }</style>
+    <title>Master Cookbook - Culinary Precision Engine</title>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-8">
-                <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">P20</div>
-                    <div>
-                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
-                    </div>
-                </a>
-                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
-                    <a th:href="@{/recipes}" class="bg-slate-100 text-slate-900 font-semibold px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        <span>Cookbook</span>
-                    </a>
-                    <a th:href="@{/menu}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>Weekly Fridge</span>
-                    </a>
-                    <a th:href="@{/pantry}" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md transition flex items-center space-x-1.5">
-                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                        <span>FIFO Pantry</span>
-                    </a>
-                </nav>
-            </div>
-            <div class="flex items-center space-x-3">
-                <a th:href="@{/recipes/new}" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>New Recipe</span>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-
-        <!-- Flash Messages -->
-        <div th:if="${successMessage}" class="p-3.5 mb-6 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-sm flex items-center justify-between">
-            <span th:text="${successMessage}"></span>
-            <button onclick="this.parentElement.remove()" class="text-xs font-bold text-emerald-700">✕</button>
-        </div>
+    <div id="page-content">
 
         <!-- Section Header with Caloric Filter Toolbar -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
@@ -95,63 +29,14 @@
             </form>
         </div>
 
-        <!-- Recipe Cards Grid -->
+        <!-- Recipe Cards Grid using Reusable Recipe-Card Component -->
         <div th:if="${recipes != null and not #lists.isEmpty(recipes)}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div th:each="recipe : ${recipes}" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition flex flex-col justify-between group">
-                <div>
-                    <!-- Card Top Meta -->
-                    <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
-                        <span class="inline-flex items-center space-x-1">
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span th:text="${recipe.prepTimeMinutes + recipe.cookTimeMinutes} + ' min total'">35 min</span>
-                        </span>
-                        <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium" th:text="${recipe.referenceServings} + ' servings'">4 servings</span>
-                    </div>
-
-                    <!-- Recipe Title -->
-                    <h2 class="text-base font-semibold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
-                        <a th:href="@{/recipes/{id}(id=${recipe.id})}" th:text="${recipe.title}">Tortilla de patatas tradicional</a>
-                    </h2>
-
-                    <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed" th:text="${recipe.instructions}">
-                        Instrucciones paso a paso...
-                    </p>
-                </div>
-
-                <!-- Nutritional Macro Badges -->
-                <div class="mt-5 pt-4 border-t border-slate-100">
-                    <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
-                        <div class="bg-amber-50 border border-amber-100 rounded py-1 px-1.5">
-                            <div class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold">Calories</div>
-                            <div class="text-xs font-bold text-amber-900 tabular-nums" th:text="${recipe.nominalNutrition.calories}">850</div>
-                        </div>
-                        <div class="bg-sky-50 border border-sky-100 rounded py-1 px-1.5">
-                            <div class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold">Prot</div>
-                            <div class="text-xs font-bold text-sky-900 tabular-nums" th:text="${recipe.nominalNutrition.protein} + 'g'">28g</div>
-                        </div>
-                        <div class="bg-emerald-50 border border-emerald-100 rounded py-1 px-1.5">
-                            <div class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold">Carbs</div>
-                            <div class="text-xs font-bold text-emerald-900 tabular-nums" th:text="${recipe.nominalNutrition.carbohydrates} + 'g'">60g</div>
-                        </div>
-                        <div class="bg-rose-50 border border-rose-100 rounded py-1 px-1.5">
-                            <div class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold">Fat</div>
-                            <div class="text-xs font-bold text-rose-900 tabular-nums" th:text="${recipe.nominalNutrition.fat} + 'g'">55g</div>
-                        </div>
-                    </div>
-
-                    <!-- Action Link -->
-                    <div class="mt-4 flex items-center justify-between text-xs">
-                        <span class="text-slate-400 font-mono text-[11px]" th:text="${#lists.size(recipe.ingredients)} + ' items'">3 items</span>
-                        <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="text-emerald-600 hover:text-emerald-700 font-semibold inline-flex items-center space-x-1">
-                            <span>Technical Sheet</span>
-                            <span>→</span>
-                        </a>
-                    </div>
-                </div>
+            <div th:each="recipe : ${recipes}">
+                <div th:replace="~{components/recipe-card :: recipe-card(${recipe})}"></div>
             </div>
         </div>
 
-        <!-- Empty State Container -->
+        <!-- Empty State Container Component -->
         <div th:if="${recipes == null or #lists.isEmpty(recipes)}" class="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center max-w-lg mx-auto my-12">
             <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
@@ -168,20 +53,7 @@
             </div>
         </div>
 
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="font-mono">P20 Culinary Precision Engine • Server-Driven UI</div>
-            <div class="flex items-center space-x-4">
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat</span></span>
-            </div>
-        </div>
-    </footer>
+    </div>
 
 </body>
 </html>
