@@ -97,12 +97,15 @@ class WeeklyMenuWebControllerTest {
                     .thenReturn(Optional.of(menu));
             when(recipeService.listActiveCookbook(any(Pageable.class)))
                     .thenReturn(new PageImpl<>(List.of()));
+            when(weeklyMenuService.generateWeeklyGroceryList(menu.id()))
+                    .thenReturn(List.of());
 
             mockMvc.perform(get("/menu"))
                     .andExpect(status().isOk())
                     .andExpect(view().name("menu/board"))
                     .andExpect(model().attribute("menu", menu))
-                    .andExpect(model().attributeExists("availableRecipes"));
+                    .andExpect(model().attributeExists("availableRecipes"))
+                    .andExpect(model().attributeExists("groceryList"));
         }
 
         @Test
@@ -113,11 +116,14 @@ class WeeklyMenuWebControllerTest {
                     .thenReturn(Optional.of(menu));
             when(recipeService.listActiveCookbook(any(Pageable.class)))
                     .thenReturn(new PageImpl<>(List.of()));
+            when(weeklyMenuService.generateWeeklyGroceryList(menu.id()))
+                    .thenReturn(List.of());
 
             mockMvc.perform(get("/menu").param("date", "2026-11-09"))
                     .andExpect(status().isOk())
                     .andExpect(view().name("menu/board"))
-                    .andExpect(model().attribute("menu", menu));
+                    .andExpect(model().attribute("menu", menu))
+                    .andExpect(model().attributeExists("groceryList"));
         }
     }
 

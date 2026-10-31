@@ -6,32 +6,44 @@
 </head>
 <body>
 
-    <div id="page-content">
+    <div id="page-content" x-data="{ searchQuery: '', maxKcalFilter: 0 }">
 
-        <!-- Section Header with Caloric Filter Toolbar -->
+        <!-- Section Header with Caloric Filter Toolbar & Instant Search -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Master Cookbook</h1>
                 <p class="text-sm text-slate-500 mt-1">Calibrated formulations with precomputed O(1) nominal nutritional profiles.</p>
             </div>
 
-            <!-- Caloric Filter Form -->
-            <form th:action="@{/recipes}" method="get" class="flex items-center space-x-3">
+            <!-- Instant Search & Caloric Filter Form -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Instant Client-Side Title Filter Input -->
                 <div class="relative">
-                    <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max calories (kcal)..."
-                           class="w-52 pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                    <input type="text" x-model="searchQuery" placeholder="Quick search recipe..."
+                           class="w-48 pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-sans">
                     <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
-                    Filter
-                </button>
-                <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-slate-500 hover:text-slate-800 font-medium">Clear</a>
-            </form>
+
+                <!-- Server-Side Caloric Filter Form -->
+                <form th:action="@{/recipes}" method="get" class="flex items-center space-x-2">
+                    <div class="relative">
+                        <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max kcal..."
+                               class="w-32 pl-3 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                    </div>
+                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        Filter
+                    </button>
+                    <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-slate-500 hover:text-slate-800 font-medium">Clear</a>
+                </form>
+            </div>
         </div>
 
-        <!-- Recipe Cards Grid using Reusable Recipe-Card Component -->
+        <!-- Recipe Cards Grid using Reusable Recipe-Card Component with Alpine Search Filtering -->
         <div th:if="${recipes != null and not #lists.isEmpty(recipes)}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div th:each="recipe : ${recipes}">
+            <div th:each="recipe : ${recipes}"
+                 th:data-title="${#strings.toLowerCase(recipe.title)}"
+                 th:data-calories="${recipe.nominalNutrition != null ? recipe.nominalNutrition.calories : 0}"
+                 x-show="(!searchQuery || $el.getAttribute('data-title').includes(searchQuery.toLowerCase()))">
                 <div th:replace="~{components/recipe-card :: recipe-card(${recipe})}"></div>
             </div>
         </div>
@@ -52,7 +64,6 @@
                 </a>
             </div>
         </div>
-
     </div>
 
 </body>

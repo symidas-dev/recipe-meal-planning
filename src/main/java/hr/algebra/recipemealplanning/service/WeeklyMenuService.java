@@ -1,18 +1,21 @@
 package hr.algebra.recipemealplanning.service;
 
+import hr.algebra.recipemealplanning.domain.entity.RawIngredient;
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.WeeklyMenu;
 import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
 import hr.algebra.recipemealplanning.domain.enums.MealTime;
+import hr.algebra.recipemealplanning.domain.service.GroceryListConsolidator;
+import hr.algebra.recipemealplanning.dto.ConsolidatedGroceryItemDTO;
 import hr.algebra.recipemealplanning.dto.MealSlotResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
+import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
@@ -25,12 +28,18 @@ public class WeeklyMenuService {
 
     private final WeeklyMenuRepository weeklyMenuRepository;
     private final RecipeRepository recipeRepository;
+    private final RawIngredientRepository rawIngredientRepository;
+    private final GroceryListConsolidator groceryListConsolidator;
 
     public WeeklyMenuService(
             WeeklyMenuRepository weeklyMenuRepository,
-            RecipeRepository recipeRepository) {
+            RecipeRepository recipeRepository,
+            RawIngredientRepository rawIngredientRepository,
+            GroceryListConsolidator groceryListConsolidator) {
         this.weeklyMenuRepository = Objects.requireNonNull(weeklyMenuRepository, "weeklyMenuRepository must not be null");
         this.recipeRepository = Objects.requireNonNull(recipeRepository, "recipeRepository must not be null");
+        this.rawIngredientRepository = Objects.requireNonNull(rawIngredientRepository, "rawIngredientRepository must not be null");
+        this.groceryListConsolidator = Objects.requireNonNull(groceryListConsolidator, "groceryListConsolidator must not be null");
     }
 
     public WeeklyMenuResponseDTO createWeeklyBoardForWeek(LocalDate targetDateInWeek) {
@@ -121,6 +130,22 @@ public class WeeklyMenuService {
         Objects.requireNonNull(pageable, "pageable must not be null");
         return weeklyMenuRepository.findByIsClosedFalse(pageable)
                 .map(this::mapToResponseDTO);
+    }
+    @Transactional(readOnly = true)
+    public List<ConsolidatedGroceryItemDTO> generateWeeklyGroceryList(Long weeklyMenuId) {
+        Objects.requireNonNull(weeklyMenuId, "weeklyMenuId must not be null");
+        WeeklyMenu menu = weeklyMenuRepository.findMenuWithCalendarSlots(weeklyMenuId)
+                .orElseThrow(() -> new IllegalArgumentException("Weekly menu not found: " + weeklyMenuId));
+
+        // Initialize recipe ingredient associations within transaction to prevent LazyInitializationException
+        menu.getSlots().forEach(slot -> {
+            if (slot.getRecipe() != null) {
+                recipeRepository.findRecipeWithIngredients(slot.getRecipe().getId()).ifPresent(slot::reassignRecipe);
+            }
+        });
+
+        List<RawIngredient> pantryBatches = rawIngredientRepository.findAllWithTheoretical();
+        return groceryListConsolidator.consolidate(menu, pantryBatches);
     }
 
     private WeeklyMenuResponseDTO mapToResponseDTO(WeeklyMenu menu) {

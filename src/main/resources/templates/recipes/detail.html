@@ -6,7 +6,7 @@
 </head>
 <body>
 
-    <div id="page-content">
+    <div id="page-content" x-data="recipeDetailController()" x-init="initController()">
 
         <!-- Recipe Header & Title Panel -->
         <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
@@ -27,21 +27,37 @@
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
-                            <span>Cook Time: <strong class="text-slate-900 font-mono" th:text="${recipe.cookTimeMinutes} + 'm'">15m</strong></span>
+                            <span>Cook Time: <strong id="cook-time-display" class="text-slate-900 font-mono" th:text="${recipe.cookTimeMinutes} + 'm'">15m</strong></span>
+                            <span class="text-[10px] text-slate-400 font-mono">(Fourier thermal scaled)</span>
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                            <span>Reference Servings: <strong class="text-slate-900 font-mono" th:text="${recipe.referenceServings}">4</strong></span>
+                            <span>Reference: <strong class="text-slate-900 font-mono" th:text="${recipe.referenceServings} + ' servings'">4</strong></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Archive Action Form -->
-                <div class="flex items-center space-x-3">
+                <!-- Header Action Buttons: Cooking Mode, Print & Archive -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Competitor Benchmark: Hands-Free Cooking Mode -->
+                    <button @click="openCookingMode()" type="button"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Start Cooking Mode</span>
+                    </button>
+
+                    <!-- Print Technical Sheet Button -->
+                    <button onclick="window.print()" type="button"
+                            class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Print</span>
+                    </button>
+
+                    <!-- Archive Action Form -->
                     <form th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe from active cookbook?')">
                         <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            <span>Archive Recipe</span>
+                            <span>Archive</span>
                         </button>
                     </form>
                 </div>
@@ -59,25 +75,34 @@
                     </p>
                 </div>
 
-                <!-- Scaler Interactive Counter -->
-                <div class="flex items-center space-x-3">
-                    <label class="text-xs font-mono font-medium text-slate-600 uppercase tracking-wider">Target Servings:</label>
+                <!-- Scaler Interactive Counter with 1-Click Preset Pills -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Preset Pills (Mealie / Mise Benchmark) -->
+                    <div class="flex items-center space-x-1 font-mono text-xs">
+                        <button @click="setServings(1)" type="button" :class="currentServings === 1 ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-2 py-1 rounded border border-slate-200 transition">1x</button>
+                        <button @click="setServings(2)" type="button" :class="currentServings === 2 ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-2 py-1 rounded border border-slate-200 transition">2x</button>
+                        <button @click="setServings(4)" type="button" :class="currentServings === 4 ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-2 py-1 rounded border border-slate-200 transition">4x</button>
+                        <button @click="setServings(6)" type="button" :class="currentServings === 6 ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-2 py-1 rounded border border-slate-200 transition">6x</button>
+                        <button @click="setServings(8)" type="button" :class="currentServings === 8 ? 'bg-emerald-600 text-white font-bold' : 'bg-white text-slate-600 hover:bg-slate-100'" class="px-2 py-1 rounded border border-slate-200 transition">8x</button>
+                    </div>
+
                     <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden shadow-sm">
-                        <button type="button" id="btn-decrement" onclick="adjustServings(-1)"
+                        <button @click="adjustServings(-1)" type="button" id="btn-decrement"
                                 class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
                             −
                         </button>
                         <span id="target-servings-display" class="px-4 py-1.5 font-mono font-bold text-slate-900 text-sm tabular-nums min-w-[3rem] text-center"
-                              th:text="${servings}">4</span>
-                        <button type="button" id="btn-increment" onclick="adjustServings(1)"
+                              x-text="currentServings" th:text="${servings}">4</span>
+                        <button @click="adjustServings(1)" type="button" id="btn-increment"
                                 class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
                             +
                         </button>
                     </div>
 
                     <!-- Server Sync Link -->
-                    <a id="server-sync-link" th:href="@{/recipes/{id}(id=${recipe.id}, servings=${servings})}"
-                       class="text-xs font-mono text-emerald-600 hover:text-emerald-700 underline pl-2">
+                    <a id="server-sync-link" :href="'/recipes/' + recipeId + '?servings=' + currentServings"
+                       th:href="@{/recipes/{id}(id=${recipe.id}, servings=${servings})}"
+                       class="text-xs font-mono text-emerald-600 hover:text-emerald-700 underline pl-1">
                         Sync Server
                     </a>
                 </div>
@@ -93,19 +118,29 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
             <!-- Ingredients Table -->
+            <!-- Ingredients Table with Interactive Mise en Place Checkboxes -->
             <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                 <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        <span>Formula Line Items</span>
-                    </h2>
-                    <span class="text-xs font-mono text-slate-400" th:text="${#lists.size(recipe.ingredients)} + ' items listed'">1 item</span>
+                    <div class="flex items-center space-x-2">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            <span>Formula Line Items (Mise en Place)</span>
+                        </h2>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span x-text="checkedCount() + ' / ' + totalIngredients + ' prepped'"
+                              class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                            0 / 1 prepped
+                        </span>
+                        <span class="text-xs font-mono text-slate-400" th:text="${#lists.size(recipe.ingredients)} + ' items listed'">1 item</span>
+                    </div>
                 </div>
 
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
                             <tr class="border-b border-slate-200 text-slate-500 font-mono uppercase text-[10px]">
+                                <th class="pb-2.5 font-semibold w-8">Prep</th>
                                 <th class="pb-2.5 font-semibold">Component</th>
                                 <th class="pb-2.5 font-semibold text-right">Scaled Amount</th>
                                 <th class="pb-2.5 font-semibold text-right">Unit</th>
@@ -113,9 +148,17 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-mono">
-                            <tr th:each="item : ${recipe.ingredients}" class="ingredient-row group hover:bg-slate-50/50"
+                            <tr th:each="item, iterStat : ${recipe.ingredients}"
+                                class="ingredient-row group hover:bg-slate-50/50 transition cursor-pointer"
+                                :class="checkedIngredients[/*[[${iterStat.index}]]*/ 0] ? 'opacity-40 bg-slate-50/70 line-through' : ''"
+                                @click="toggleIngredient(/*[[${iterStat.index}]]*/ 0)"
                                 th:data-base-amount="${item.displayAmount}"
                                 th:data-base-grams="${item.canonicalGrams}">
+                                <td class="py-3 w-8">
+                                    <input type="checkbox"
+                                           class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer pointer-events-none"
+                                           :checked="checkedIngredients[/*[[${iterStat.index}]]*/ 0]">
+                                </td>
                                 <td class="py-3 font-sans font-medium text-slate-900">
                                     <div class="flex items-center space-x-2">
                                         <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
@@ -158,46 +201,232 @@
         </div>
 
         <!-- Client-Side Continuous Headcount Dynamic Scaling Script -->
+        <!-- Fullscreen Hands-Free Cooking Mode Overlay (Mealime & Mise Benchmark) -->
+        <div x-show="cookingMode"
+             x-cloak
+             @keydown.window.escape="closeCookingMode()"
+             @keydown.window.arrow-right="nextStep()"
+             @keydown.window.arrow-left="prevStep()"
+             class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-6 md:p-12 overflow-y-auto">
+
+            <!-- Top Bar: Progress, Wake Lock & Close -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">Cooking Mode</span>
+                    <span class="h-3 w-px bg-slate-800"></span>
+                    <h2 class="text-base font-semibold text-slate-200 tracking-tight" th:text="${recipe.title}">Recipe</h2>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <!-- Wake Lock Status Indicator -->
+                    <div class="flex items-center space-x-1.5 text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full" :class="wakeLockActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'"></span>
+                        <span x-text="wakeLockActive ? 'Screen Awake' : 'Normal Screen'">Screen Awake</span>
+                    </div>
+
+                    <!-- Close Button -->
+                    <button @click="closeCookingMode()" type="button"
+                            class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Center Stage: Current Step Presentation -->
+            <div class="my-auto py-8 max-w-3xl mx-auto w-full text-center">
+                <div class="inline-flex items-center space-x-2 text-xs font-mono uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-3 py-1 rounded-full mb-6">
+                    <span>Step <span x-text="activeStepIndex + 1">1</span> of <span x-text="parsedSteps.length">1</span></span>
+                </div>
+
+                <p class="text-2xl md:text-4xl font-medium text-slate-100 leading-relaxed font-sans"
+                   x-text="parsedSteps[activeStepIndex] || 'Loading instructions...'">
+                    Cooking step instruction...
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-800 rounded-full h-1.5 mt-10 overflow-hidden">
+                    <div class="bg-emerald-500 h-full transition-all duration-300"
+                         :style="'width: ' + (((activeStepIndex + 1) / Math.max(1, parsedSteps.length)) * 100) + '%'"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Controls: Step Navigation -->
+            <div class="flex items-center justify-between border-t border-slate-800 pt-6">
+                <button @click="prevStep()" :disabled="activeStepIndex === 0" type="button"
+                        :class="activeStepIndex === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-800'"
+                        class="px-5 py-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm font-semibold flex items-center space-x-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Previous (←)</span>
+                </button>
+
+                <div class="text-xs font-mono text-slate-500 hidden sm:block">
+                    Use keyboard arrows (← / →) to navigate
+                </div>
+
+                <button x-show="activeStepIndex < parsedSteps.length - 1" @click="nextStep()" type="button"
+                        class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center space-x-2 shadow-lg shadow-emerald-950 transition">
+                    <span>Next Step (→)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button x-show="activeStepIndex >= parsedSteps.length - 1" @click="closeCookingMode()" type="button"
+                        class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold flex items-center space-x-2 shadow-lg transition">
+                    <span>Finish Cooking</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alpine.js Dynamic Controller for Scaling, Mise en Place, and Cooking Mode -->
         <script th:inline="javascript">
-            /*<![CDATA[*/
-            const baseServings = /*[[${recipe.referenceServings}]]*/ 4;
-            let currentServings = /*[[${servings}]]*/ 4;
-            const recipeId = /*[[${recipe.id}]]*/ 1;
+            function recipeDetailController() {
+                return {
+                    baseServings: /*[[${recipe.referenceServings}]]*/ 4,
+                    currentServings: /*[[${servings}]]*/ 4,
+                    recipeId: /*[[${recipe.id}]]*/ 1,
+                    baseCookTime: /*[[${recipe.cookTimeMinutes}]]*/ 15,
+                    baseCalories: parseFloat(/*[[${recipe.nominalNutrition.calories}]]*/ 850.00),
+                    baseProtein: parseFloat(/*[[${recipe.nominalNutrition.protein}]]*/ 28.00),
+                    baseCarbs: parseFloat(/*[[${recipe.nominalNutrition.carbohydrates}]]*/ 60.00),
+                    baseFat: parseFloat(/*[[${recipe.nominalNutrition.fat}]]*/ 55.00),
+                    totalIngredients: /*[[${#lists.size(recipe.ingredients)}]]*/ 1,
+                    checkedIngredients: {},
+                    cookingMode: false,
+                    activeStepIndex: 0,
+                    wakeLockActive: false,
+                    wakeLockSentinel: null,
+                    parsedSteps: [],
 
-            const baseCalories = parseFloat(/*[[${recipe.nominalNutrition.calories}]]*/ 850.00);
-            const baseProtein = parseFloat(/*[[${recipe.nominalNutrition.protein}]]*/ 28.00);
-            const baseCarbs = parseFloat(/*[[${recipe.nominalNutrition.carbohydrates}]]*/ 60.00);
-            const baseFat = parseFloat(/*[[${recipe.nominalNutrition.fat}]]*/ 55.00);
+                    initController() {
+                        this.parseStepsFromInstructions();
+                        this.updateScalingUI();
+                    },
 
-            function adjustServings(delta) {
-                const next = currentServings + delta;
-                if (next < 1 || next > 100) return;
-                currentServings = next;
-                updateScalingUI();
+                    parseStepsFromInstructions() {
+                        const rawInstructions = /*[[${recipe.instructions}]]*/ '';
+                        const lines = rawInstructions.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+                        const steps = [];
+                        for (let line of lines) {
+                            // Remove leading numbers or markdown bullet indicators
+                            const clean = line.replace(/^(\d+\.|\*|-)\s+/, '').replace(/\*\*(.*?)\*\*/g, '$1');
+                            if (clean.length > 0) {
+                                steps.push(clean);
+                            }
+                        }
+                        this.parsedSteps = steps.length > 0 ? steps : [rawInstructions];
+                    },
+
+                    setServings(val) {
+                        if (val >= 1 && val <= 100) {
+                            this.currentServings = val;
+                            this.updateScalingUI();
+                        }
+                    },
+
+                    adjustServings(delta) {
+                        const next = this.currentServings + delta;
+                        if (next >= 1 && next <= 100) {
+                            this.currentServings = next;
+                            this.updateScalingUI();
+                        }
+                    },
+
+                    toggleIngredient(idx) {
+                        this.checkedIngredients[idx] = !this.checkedIngredients[idx];
+                    },
+
+                    checkedCount() {
+                        return Object.values(this.checkedIngredients).filter(Boolean).length;
+                    },
+
+                    async openCookingMode() {
+                        this.cookingMode = true;
+                        this.activeStepIndex = 0;
+                        try {
+                            if ('wakeLock' in navigator) {
+                                this.wakeLockSentinel = await navigator.wakeLock.request('screen');
+                                this.wakeLockActive = true;
+                            }
+                        } catch (e) {
+                            this.wakeLockActive = false;
+                        }
+                    },
+
+                    closeCookingMode() {
+                        this.cookingMode = false;
+                        if (this.wakeLockSentinel) {
+                            this.wakeLockSentinel.release().catch(() => {});
+                            this.wakeLockSentinel = null;
+                            this.wakeLockActive = false;
+                        }
+                    },
+
+                    nextStep() {
+                        if (this.activeStepIndex < this.parsedSteps.length - 1) {
+                            this.activeStepIndex++;
+                        }
+                    },
+
+                    prevStep() {
+                        if (this.activeStepIndex > 0) {
+                            this.activeStepIndex--;
+                        }
+                    },
+
+                    updateScalingUI() {
+                        const factor = this.currentServings / this.baseServings;
+
+                        // Non-linear Fourier thermal scaling for cook time
+                        const scaledCookTime = Math.round(this.baseCookTime * Math.pow(factor, 2.0 / 3.0));
+                        const cookElem = document.getElementById('cook-time-display');
+                        if (cookElem) cookElem.textContent = scaledCookTime + 'm';
+
+                        // Recalculate Nutritional Dashboard
+                        const curCal = this.baseCalories * factor;
+                        const curProt = this.baseProtein * factor;
+                        const curCarbs = this.baseCarbs * factor;
+                        const curFat = this.baseFat * factor;
+
+                        const calElem = document.getElementById('macro-calories');
+                        if (calElem) calElem.textContent = curCal.toFixed(2);
+                        const protElem = document.getElementById('macro-protein');
+                        if (protElem) protElem.textContent = curProt.toFixed(2);
+                        const carbElem = document.getElementById('macro-carbs');
+                        if (carbElem) carbElem.textContent = curCarbs.toFixed(2);
+                        const fatElem = document.getElementById('macro-fat');
+                        if (fatElem) fatElem.textContent = curFat.toFixed(2);
+
+                        // Energy Distribution Bar Ratios (Protein 4 kcal, Carbs 4 kcal, Fat 9 kcal)
+                        const protKcal = curProt * 4;
+                        const carbKcal = curCarbs * 4;
+                        const fatKcal = curFat * 9;
+                        const totalMacroKcal = protKcal + carbKcal + fatKcal;
+
+                        if (totalMacroKcal > 0) {
+                            const pPct = ((protKcal / totalMacroKcal) * 100).toFixed(1) + '%';
+                            const cPct = ((carbKcal / totalMacroKcal) * 100).toFixed(1) + '%';
+                            const fPct = ((fatKcal / totalMacroKcal) * 100).toFixed(1) + '%';
+
+                            const bP = document.getElementById('bar-protein');
+                            if (bP) bP.style.width = pPct;
+                            const bC = document.getElementById('bar-carbs');
+                            if (bC) bC.style.width = cPct;
+                            const bF = document.getElementById('bar-fat');
+                            if (bF) bF.style.width = fPct;
+                        }
+
+                        // Recalculate Table Rows
+                        document.querySelectorAll('.ingredient-row').forEach(row => {
+                            const baseAmount = parseFloat(row.getAttribute('data-base-amount')) || 0;
+                            const baseGrams = parseFloat(row.getAttribute('data-base-grams')) || 0;
+                            const rowAmount = row.querySelector('.row-amount');
+                            if (rowAmount) rowAmount.textContent = (baseAmount * factor).toFixed(2);
+                            const rowGrams = row.querySelector('.row-grams');
+                            if (rowGrams) rowGrams.textContent = (baseGrams * factor).toFixed(2) + ' g';
+                        });
+                    }
+                };
             }
-
-            function updateScalingUI() {
-                document.getElementById('target-servings-display').textContent = currentServings;
-                document.getElementById('server-sync-link').href = '/recipes/' + recipeId + '?servings=' + currentServings;
-
-                const factor = currentServings / baseServings;
-
-                // Recalculate Nutritional Dashboard
-                document.getElementById('macro-calories').textContent = (baseCalories * factor).toFixed(2);
-                document.getElementById('macro-protein').textContent = (baseProtein * factor).toFixed(2);
-                document.getElementById('macro-carbs').textContent = (baseCarbs * factor).toFixed(2);
-                document.getElementById('macro-fat').textContent = (baseFat * factor).toFixed(2);
-
-                // Recalculate Table Rows
-                document.querySelectorAll('.ingredient-row').forEach(row => {
-                    const baseAmount = parseFloat(row.getAttribute('data-base-amount')) || 0;
-                    const baseGrams = parseFloat(row.getAttribute('data-base-grams')) || 0;
-                    
-                    row.querySelector('.row-amount').textContent = (baseAmount * factor).toFixed(2);
-                    row.querySelector('.row-grams').textContent = (baseGrams * factor).toFixed(2) + ' g';
-                });
-            }
-            /*]]>*/
         </script>
 
     </div>

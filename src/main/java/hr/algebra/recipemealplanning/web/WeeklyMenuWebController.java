@@ -2,6 +2,7 @@ package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
 import hr.algebra.recipemealplanning.domain.enums.MealTime;
+import hr.algebra.recipemealplanning.dto.ConsolidatedGroceryItemDTO;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
 import hr.algebra.recipemealplanning.service.RecipeService;
@@ -56,9 +57,12 @@ public class WeeklyMenuWebController {
                 .listActiveCookbook(PageRequest.of(0, 100))
                 .getContent();
 
+        List<ConsolidatedGroceryItemDTO> groceryList = weeklyMenuService.generateWeeklyGroceryList(menu.id());
+
         model.addAttribute("menu", menu);
         model.addAttribute("targetDate", targetDate);
         model.addAttribute("availableRecipes", availableRecipes);
+        model.addAttribute("groceryList", groceryList);
         model.addAttribute("daysOfWeek", DayOfWeek.values());
         model.addAttribute("mealTimes", MealTime.values());
         return "menu/board";

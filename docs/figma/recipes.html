@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Cookbook - Culinary Precision Engine</title>
+    <title id="defaultTitle">Culinary Precision Engine - Recipe & Meal Planning</title>
+
+    <!-- Inter Font & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN with Forms & Typography Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js 3.14.8 + Collapse Plugin -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        [x-cloak] { display: none !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            .print-full-width { width: 100% !important; max-width: 100% !important; }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Modular Top Navigation Bar Component -->
+    <header x-data="{ mobileMenuOpen: false }" class="sticky top-0 z-50 bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a href="/recipes" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">
+                        P20
+                    </div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links with Active State Indicators (Desktop) -->
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a href="/recipes"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 bg-slate-100 text-slate-900 font-semibold">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Cookbook</span>
+                    </a>
+                    <a href="/menu"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a href="/pantry"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Header Action Controls & Mobile Hamburger -->
+            <div class="flex items-center space-x-3">
+                <a href="/recipes/new"
+                   class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>New Recipe</span>
+                </a>
+
+                <!-- Hamburger Button for Mobile -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                        type="button"
+                        class="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
+                        aria-label="Toggle navigation menu">
+                    <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div x-show="mobileMenuOpen"
+             x-collapse
+             x-cloak
+             class="md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+            <a href="/recipes"
+               class="flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm transition bg-slate-100 text-slate-900 font-semibold">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span>Master Cookbook</span>
+            </a>
+            <a href="/menu"
+               class="flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>Weekly Fridge Board</span>
+            </a>
+            <a href="/pantry"
+               class="flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                <span>FIFO Domestic Pantry</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Global Alert Notifications (Flash Messages Component) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+        <div class="w-full">
+        <!-- Success Flash Alert -->
+        
+
+        <!-- Error Alert -->
+        
+    </div>
+    </div>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <div id="page-content" x-data="{ searchQuery: '', maxKcalFilter: 0 }">
+
+        <!-- Section Header with Caloric Filter Toolbar & Instant Search -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Master Cookbook</h1>
+                <p class="text-sm text-slate-500 mt-1">Calibrated formulations with precomputed O(1) nominal nutritional profiles.</p>
+            </div>
+
+            <!-- Instant Search & Caloric Filter Form -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Instant Client-Side Title Filter Input -->
+                <div class="relative">
+                    <input type="text" x-model="searchQuery" placeholder="Quick search recipe..."
+                           class="w-48 pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-sans">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+
+                <!-- Server-Side Caloric Filter Form -->
+                <form action="/recipes" method="get" class="flex items-center space-x-2">
+                    <div class="relative">
+                        <input type="number" name="maxCalories" value="" placeholder="Max kcal..."
+                               class="w-32 pl-3 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono">
+                    </div>
+                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        Filter
+                    </button>
+                    
+                </form>
+            </div>
+        </div>
+
+        <!-- Recipe Cards Grid using Reusable Recipe-Card Component with Alpine Search Filtering -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div data-title="pechuga de pollo con arroz basmati y verduras"
+                 data-calories="1216.10"
+                 x-show="(!searchQuery || $el.getAttribute('data-title').includes(searchQuery.toLowerCase()))">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition flex flex-col justify-between group">
+        <div>
+            <!-- Card Top Meta -->
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                <span class="inline-flex items-center space-x-1">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>35 min total</span>
+                </span>
+                <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">2 servings</span>
+            </div>
+
+            <!-- Recipe Title -->
+            <h2 class="text-base font-semibold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
+                <a href="/recipes/2">Pechuga de pollo con arroz basmati y verduras</a>
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">1. **Enjuagar el arroz basmati** bajo agua fría para eliminar almidón y cocer en agua salada hirviendo durante `12 min`.
+2. **Cortar la pechuga de pollo** en dados uniformes de 2 cm y saltear a fuego vivo con una cucharada de AOVE hasta dorar la superficie.
+3. **Incorporar la zanahoria** en bastones finos durante los últimos `3 min` de salteado para preservar textura crujiente.
+4. **Emplatar** colocando el pollo y verduras salteadas sobre la base de arroz basmati caliente recién escurrido.</p>
+        </div>
+
+        <!-- Nutritional Macro Badges via Macro Fragment -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
+        <div class="bg-amber-50 border border-amber-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold">Calories</div>
+            <div class="text-xs font-bold text-amber-900 tabular-nums">1216.10</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold">Prot</div>
+            <div class="text-xs font-bold text-sky-900 tabular-nums">104.55g</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold">Carbs</div>
+            <div class="text-xs font-bold text-emerald-900 tabular-nums">129.60g</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold">Fat</div>
+            <div class="text-xs font-bold text-rose-900 tabular-nums">27.35g</div>
+        </div>
+    </div>
+
+            <!-- Action Link -->
+            <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-mono text-[11px]">4 items</span>
+                <a href="/recipes/2"
+                   class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:border-emerald-600 hover:text-emerald-700 font-medium transition">
+                    Technical Sheet
+                </a>
+            </div>
+        </div>
+    </div>
+            </div>
+            <div data-title="tortilla de patatas tradicional"
+                 data-calories="1216.20"
+                 x-show="(!searchQuery || $el.getAttribute('data-title').includes(searchQuery.toLowerCase()))">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-slate-300 transition flex flex-col justify-between group">
+        <div>
+            <!-- Card Top Meta -->
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                <span class="inline-flex items-center space-x-1">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>45 min total</span>
+                </span>
+                <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">4 servings</span>
+            </div>
+
+            <!-- Recipe Title -->
+            <h2 class="text-base font-semibold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
+                <a href="/recipes/1">Tortilla de patatas tradicional</a>
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">1. **Pelar y cortar las patatas** y la cebolla en láminas finas y uniformes.
+2. **Pochar a fuego medio** en aceite de oliva virgen extra hasta que queden tiernas y melosas, sin dorar en exceso.
+3. **Batir los huevos** en un bol grande con sal marina y reposar con las patatas escurridas durante `5 min` para homogeneizar la temperatura.
+4. **Cuajar en sartén** antiadherente bien caliente a fuego vivo durante `2 min` por cada lado, preservando el núcleo jugoso.</p>
+        </div>
+
+        <!-- Nutritional Macro Badges via Macro Fragment -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-4 gap-1.5 text-center font-mono">
+        <div class="bg-amber-50 border border-amber-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold">Calories</div>
+            <div class="text-xs font-bold text-amber-900 tabular-nums">1216.20</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold">Prot</div>
+            <div class="text-xs font-bold text-sky-900 tabular-nums">51.45g</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold">Carbs</div>
+            <div class="text-xs font-bold text-emerald-900 tabular-nums">118.35g</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-100 rounded py-1 px-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold">Fat</div>
+            <div class="text-xs font-bold text-rose-900 tabular-nums">59.25g</div>
+        </div>
+    </div>
+
+            <!-- Action Link -->
+            <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-mono text-[11px]">4 items</span>
+                <a href="/recipes/1"
+                   class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:border-emerald-600 hover:text-emerald-700 font-medium transition">
+                    Technical Sheet
+                </a>
+            </div>
+        </div>
+    </div>
+            </div>
+        </div>
+
+        <!-- Empty State Container Component -->
+        
+    </div>
+    </main>
+
+    <!-- Modular Footer Component -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span>P20 Engine Active: Nominal O(1) Precomputed Nutrition + Dynamic Continuous Scaling</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories (kcal)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (g)</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('alpine:initialized', function () {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+</html>
