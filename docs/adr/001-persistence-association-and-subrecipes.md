@@ -43,13 +43,25 @@ From a relational persistence perspective using Spring Data JPA / Hibernate 7, f
 
 We adopt **Option C**. The entity relationship model is structured as follows:
 
-```text
-Recipe [1] <---> [0..*] RecipeIngredient [0..1] ---> [1] TheoreticalIngredient
-                                         [0..1] ---> [1] Recipe (Sub-Recipe)
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
 
-RawIngredient [0..*] ---> [1] TheoreticalIngredient (Canonical Catalog)
+class Recipe
+class RecipeIngredient
+class TheoreticalIngredient
+class RawIngredient
+class WeeklyMenu
+class MealSlot
 
-WeeklyMenu [1] <---> [0..*] MealSlot [0..*] ---> [1] Recipe
+Recipe "1" *-- "0..*" RecipeIngredient : composes >
+RecipeIngredient "0..*" --> "0..1" TheoreticalIngredient : canonical reference >
+RecipeIngredient "0..*" --> "0..1" Recipe : sub-recipe reference >
+RawIngredient "0..*" --> "1" TheoreticalIngredient : classified under >
+WeeklyMenu "1" *-- "0..*" MealSlot : composes >
+MealSlot "0..*" --> "1" Recipe : schedules >
+@enduml
 ```
 
 ### 3.1. Invariant Rules

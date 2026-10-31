@@ -32,10 +32,36 @@
 The **Recipe and Meal Planning** platform is a full-stack, enterprise-grade Java web application designed to solve culinary formulation, recursive recipe composition, household meal planning, and automated grocery procurement.
 
 ### Core Aggregate Structure
-```text
-Recipe -> RecipeIngredient (amount, unit, canonicalGrams) -> TheoreticalIngredient | Recipe (sub-recipe)
-RawIngredient (pantry batches, purchaseDate, FIFO status) -> TheoreticalIngredient
-WeeklyMenu (weekStartDate, weeklyTotals) -> MealSlot (dayOfWeek, mealTime, servings) -> Recipe
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+package "Aggregate: Recipe" {
+    class Recipe
+    class RecipeIngredient
+}
+
+package "Aggregate: Canonical Catalog" {
+    class TheoreticalIngredient
+}
+
+package "Aggregate: Pantry" {
+    class RawIngredient
+}
+
+package "Aggregate: Weekly Planner" {
+    class WeeklyMenu
+    class MealSlot
+}
+
+Recipe *-- RecipeIngredient
+RecipeIngredient --> TheoreticalIngredient : canonical line
+RecipeIngredient --> Recipe : sub-recipe
+RawIngredient --> TheoreticalIngredient : inventory
+WeeklyMenu *-- MealSlot
+MealSlot --> Recipe : assigned meal
+@enduml
 ```
 
 ### Advanced Specialized Capabilities
