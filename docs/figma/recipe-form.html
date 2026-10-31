@@ -154,12 +154,37 @@
                     </div>
 
                     <!-- Instructions -->
+                    <!-- Step-by-Step Instructions with Markdown Support -->
                     <div class="md:col-span-2">
-                        <label for="instructions" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Culinary Step-by-Step Instructions <span class="text-rose-500">*</span>
-                        </label>
-                        <textarea id="instructions" rows="4" placeholder="Detail each preparation step, temperature, and technique..."
-                                  class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed font-sans" name="instructions"></textarea>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="instructions" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider">
+                                Step-by-Step Formulation Instructions <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-semibold border border-emerald-200">
+                                Markdown Supported (1. Steps / - Bullets / **Bold**)
+                            </span>
+                        </div>
+
+                        <!-- Markdown Quick Formatter Toolbar -->
+                        <div class="flex items-center space-x-1.5 mb-1.5 p-1.5 bg-slate-100 rounded-md border border-slate-200 text-xs">
+                            <button type="button" onclick="insertMarkdownSnippet('1. ')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
+                                1. Numbered Step
+                            </button>
+                            <button type="button" onclick="insertMarkdownSnippet('- ')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
+                                • Bullet Point
+                            </button>
+                            <button type="button" onclick="insertMarkdownSnippet('**bold**')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
+                                **Bold**
+                            </button>
+                            <button type="button" onclick="insertMarkdownSnippet('`temp`')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
+                                `Value`
+                            </button>
+                            <span class="text-[11px] text-slate-400 pl-2 hidden sm:inline">Use numbered steps for sequential culinary technique</span>
+                        </div>
+
+                        <textarea id="instructions" rows="6"
+                                  placeholder="1. Pelar y cortar las patatas en láminas finas de 3mm&#10;2. Pochar a fuego lento en **AOVE** hasta ablandar&#10;3. Batir los huevos con una pizca de sal marina&#10;4. Cuajar en sartén antiadherente 2 min por lado dejando el centro jugoso"
+                                  class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed font-mono" name="instructions"></textarea>
                         
                     </div>
                 </div>
@@ -309,6 +334,16 @@
                 } else {
                     alert("Recipe must contain at least one ingredient line item.");
                 }
+            }
+
+            function insertMarkdownSnippet(snippet) {
+                const textarea = document.getElementById('instructions');
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const text = textarea.value;
+                textarea.value = text.substring(0, start) + snippet + text.substring(end);
+                textarea.focus();
+                textarea.selectionStart = textarea.selectionEnd = start + snippet.length;
             }
         </script>
 

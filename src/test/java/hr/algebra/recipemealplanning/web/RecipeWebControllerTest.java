@@ -50,6 +50,9 @@ class RecipeWebControllerTest {
     @MockitoBean
     private TheoreticalIngredientRepository theoreticalIngredientRepository;
 
+    @MockitoBean
+    private MarkdownRenderer markdownRenderer;
+
     private RecipeResponseDTO sampleRecipeResponse() {
         return new RecipeResponseDTO(
                 1L,

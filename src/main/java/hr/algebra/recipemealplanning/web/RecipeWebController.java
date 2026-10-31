@@ -33,12 +33,15 @@ public class RecipeWebController {
 
     private final RecipeService recipeService;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
+    private final MarkdownRenderer markdownRenderer;
 
     public RecipeWebController(
             RecipeService recipeService,
-            TheoreticalIngredientRepository theoreticalIngredientRepository) {
+            TheoreticalIngredientRepository theoreticalIngredientRepository,
+            MarkdownRenderer markdownRenderer) {
         this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
         this.theoreticalIngredientRepository = Objects.requireNonNull(theoreticalIngredientRepository, "theoreticalIngredientRepository must not be null");
+        this.markdownRenderer = Objects.requireNonNull(markdownRenderer, "markdownRenderer must not be null");
     }
 
     @GetMapping("/")
@@ -87,6 +90,7 @@ public class RecipeWebController {
         }
 
         model.addAttribute("recipe", recipe);
+        model.addAttribute("instructionsHtml", markdownRenderer.render(recipe.instructions()));
         model.addAttribute("servings", effectiveServings);
         return "recipes/detail";
     }
