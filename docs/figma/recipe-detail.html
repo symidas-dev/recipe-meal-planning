@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tortilla de patatas tradicional - Culinary Technical Sheet</title>
+    <title id="defaultTitle">Culinary Precision Engine - Recipe & Meal Planning</title>
+
+    <!-- Inter Font & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Modular Top Navigation Bar Component -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a href="/recipes" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">
+                        P20
+                    </div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links with Active State Indicators -->
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a href="/recipes"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Cookbook</span>
+                    </a>
+                    <a href="/menu"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a href="/pantry"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Header Action Controls & Badges -->
+            <div class="flex items-center space-x-3">
+                <a href="/recipes/new"
+                   class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>New Recipe</span>
+                </a>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    SSR / Thymeleaf
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Alert Notifications (Flash Messages Component) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+        <div class="w-full">
+        <!-- Success Flash Alert -->
+        
+
+        <!-- Error Alert -->
+        
+    </div>
+    </div>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <div id="page-content">
+
+        <!-- Recipe Header & Title Panel -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-2">
+                        <span>FORMULA ID #<span>1</span></span>
+                        <span>•</span>
+                        <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">ACTIVE SPECIFICATION</span>
+                    </div>
+                    <h1 class="text-3xl font-bold tracking-tight text-slate-900">Tortilla de patatas tradicional</h1>
+                    <div class="flex flex-wrap items-center gap-6 mt-4 text-xs font-medium text-slate-600">
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Prep Time: <strong class="text-slate-900 font-mono">20m</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+                            <span>Cook Time: <strong class="text-slate-900 font-mono">25m</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Reference Servings: <strong class="text-slate-900 font-mono">4</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Archive Action Form -->
+                <div class="flex items-center space-x-3">
+                    <form action="/recipes/1/archive" method="post" onsubmit="return confirm('Archive this recipe from active cookbook?')">
+                        <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <span>Archive Recipe</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Headcount Continuous Scaling Engine Interactive Control -->
+            <div class="mt-8 pt-6 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 p-6 rounded-b-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="text-sm font-bold text-slate-900">Headcount Continuous Scaling Engine</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Adjust servings in real-time. Quantities scale linearly while cook times scale non-linearly (Fourier $t \propto V^{2/3}$).
+                    </p>
+                </div>
+
+                <!-- Scaler Interactive Counter -->
+                <div class="flex items-center space-x-3">
+                    <label class="text-xs font-mono font-medium text-slate-600 uppercase tracking-wider">Target Servings:</label>
+                    <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden shadow-sm">
+                        <button type="button" id="btn-decrement" onclick="adjustServings(-1)"
+                                class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
+                            −
+                        </button>
+                        <span id="target-servings-display" class="px-4 py-1.5 font-mono font-bold text-slate-900 text-sm tabular-nums min-w-[3rem] text-center">4</span>
+                        <button type="button" id="btn-increment" onclick="adjustServings(1)"
+                                class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-bold transition">
+                            +
+                        </button>
+                    </div>
+
+                    <!-- Server Sync Link -->
+                    <a id="server-sync-link" href="/recipes/1?servings=4"
+                       class="text-xs font-mono text-emerald-600 hover:text-emerald-700 underline pl-2">
+                        Sync Server
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Nutritional Profile Grid using Macro Dashboard Component -->
+        <div class="mb-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 font-mono">
+        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-amber-700 tracking-wider uppercase block">Total Energy</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-calories" class="text-2xl font-bold text-amber-950 tabular-nums">1216.20</span>
+                <span class="text-xs font-semibold text-amber-800">kcal</span>
+            </div>
+            <span class="text-[11px] text-amber-600/90 block mt-1">Precomputed nominal</span>
+        </div>
+
+        <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-sky-700 tracking-wider uppercase block">Protein</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-protein" class="text-2xl font-bold text-sky-950 tabular-nums">51.45</span>
+                <span class="text-xs font-semibold text-sky-800">g</span>
+            </div>
+            <span class="text-[11px] text-sky-600/90 block mt-1">Lean mass synthesis</span>
+        </div>
+
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-emerald-700 tracking-wider uppercase block">Carbohydrates</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-carbs" class="text-2xl font-bold text-emerald-950 tabular-nums">118.35</span>
+                <span class="text-xs font-semibold text-emerald-800">g</span>
+            </div>
+            <span class="text-[11px] text-emerald-600/90 block mt-1">Glycogen recharge</span>
+        </div>
+
+        <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4">
+            <span class="text-[10px] font-semibold text-rose-700 tracking-wider uppercase block">Lipids (Fat)</span>
+            <div class="mt-1 flex items-baseline space-x-1">
+                <span id="macro-fat" class="text-2xl font-bold text-rose-950 tabular-nums">59.25</span>
+                <span class="text-xs font-semibold text-rose-800">g</span>
+            </div>
+            <span class="text-[11px] text-rose-600/90 block mt-1">Essential fatty acids</span>
+        </div>
+    </div>
+        </div>
+
+        <!-- Technical Specification: Ingredients Table & Culinary Instructions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Ingredients Table -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                        <span>Formula Line Items</span>
+                    </h2>
+                    <span class="text-xs font-mono text-slate-400">4 items listed</span>
+                </div>
+
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 font-mono uppercase text-[10px]">
+                                <th class="pb-2.5 font-semibold">Component</th>
+                                <th class="pb-2.5 font-semibold text-right">Scaled Amount</th>
+                                <th class="pb-2.5 font-semibold text-right">Unit</th>
+                                <th class="pb-2.5 font-semibold text-right">Mass (Grams)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-mono">
+                            <tr class="ingredient-row group hover:bg-slate-50/50"
+                                data-base-amount="1.00"
+                                data-base-grams="150.00">
+                                <td class="py-3 font-sans font-medium text-slate-900">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
+                                        <span>Cebolla</span>
+                                        
+                                    </div>
+                                </td>
+                                <td class="py-3 text-right font-bold text-slate-900 tabular-nums row-amount">1.00</td>
+                                <td class="py-3 text-right text-slate-500">UNIT</td>
+                                <td class="py-3 text-right text-slate-600 tabular-nums row-grams">150.00 g</td>
+                            </tr>
+                            <tr class="ingredient-row group hover:bg-slate-50/50"
+                                data-base-amount="600.00"
+                                data-base-grams="600.00">
+                                <td class="py-3 font-sans font-medium text-slate-900">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
+                                        <span>Patata</span>
+                                        
+                                    </div>
+                                </td>
+                                <td class="py-3 text-right font-bold text-slate-900 tabular-nums row-amount">600.00</td>
+                                <td class="py-3 text-right text-slate-500">GRAM</td>
+                                <td class="py-3 text-right text-slate-600 tabular-nums row-grams">600.00 g</td>
+                            </tr>
+                            <tr class="ingredient-row group hover:bg-slate-50/50"
+                                data-base-amount="5.00"
+                                data-base-grams="300.00">
+                                <td class="py-3 font-sans font-medium text-slate-900">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
+                                        <span>Huevo de gallina</span>
+                                        
+                                    </div>
+                                </td>
+                                <td class="py-3 text-right font-bold text-slate-900 tabular-nums row-amount">5.00</td>
+                                <td class="py-3 text-right text-slate-500">UNIT</td>
+                                <td class="py-3 text-right text-slate-600 tabular-nums row-grams">300.00 g</td>
+                            </tr>
+                            <tr class="ingredient-row group hover:bg-slate-50/50"
+                                data-base-amount="2.00"
+                                data-base-grams="30.00">
+                                <td class="py-3 font-sans font-medium text-slate-900">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-emerald-500 transition"></span>
+                                        <span>Aceite de oliva virgen extra</span>
+                                        
+                                    </div>
+                                </td>
+                                <td class="py-3 text-right font-bold text-slate-900 tabular-nums row-amount">2.00</td>
+                                <td class="py-3 text-right text-slate-500">TABLESPOON</td>
+                                <td class="py-3 text-right text-slate-600 tabular-nums row-grams">30.00 g</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Culinary Instructions -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 pb-4 border-b border-slate-100 flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Preparation Instructions</span>
+                    </h2>
+                    <div class="mt-4 text-xs text-slate-700 leading-relaxed whitespace-pre-line font-sans">Pelar y cortar las patatas y la cebolla en láminas finas. Pochar a fuego medio en aceite de oliva hasta que estén tiernas pero no doradas. Batir los huevos en un bol grande con un toque de sal. Escurrir las patatas y la cebolla y mezclar con el huevo batido durante 5 minutos para que se integren. Cuajar en sartén antiadherente a fuego medio-alto durante 2 minutos por lado dejando el centro jugoso.</div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-mono">
+                    <span>THERMODYNAMIC SCALING</span>
+                    <span class="text-emerald-700 font-semibold">ISO METRIC COMPLIANT</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Client-Side Continuous Headcount Dynamic Scaling Script -->
+        <script>
+            /*<![CDATA[*/
+            const baseServings = 4;
+            let currentServings = 4;
+            const recipeId = 1;
+
+            const baseCalories = parseFloat(1216.20);
+            const baseProtein = parseFloat(51.45);
+            const baseCarbs = parseFloat(118.35);
+            const baseFat = parseFloat(59.25);
+
+            function adjustServings(delta) {
+                const next = currentServings + delta;
+                if (next < 1 || next > 100) return;
+                currentServings = next;
+                updateScalingUI();
+            }
+
+            function updateScalingUI() {
+                document.getElementById('target-servings-display').textContent = currentServings;
+                document.getElementById('server-sync-link').href = '/recipes/' + recipeId + '?servings=' + currentServings;
+
+                const factor = currentServings / baseServings;
+
+                // Recalculate Nutritional Dashboard
+                document.getElementById('macro-calories').textContent = (baseCalories * factor).toFixed(2);
+                document.getElementById('macro-protein').textContent = (baseProtein * factor).toFixed(2);
+                document.getElementById('macro-carbs').textContent = (baseCarbs * factor).toFixed(2);
+                document.getElementById('macro-fat').textContent = (baseFat * factor).toFixed(2);
+
+                // Recalculate Table Rows
+                document.querySelectorAll('.ingredient-row').forEach(row => {
+                    const baseAmount = parseFloat(row.getAttribute('data-base-amount')) || 0;
+                    const baseGrams = parseFloat(row.getAttribute('data-base-grams')) || 0;
+                    
+                    row.querySelector('.row-amount').textContent = (baseAmount * factor).toFixed(2);
+                    row.querySelector('.row-grams').textContent = (baseGrams * factor).toFixed(2) + ' g';
+                });
+            }
+            /*]]>*/
+        </script>
+
+    </div>
+    </main>
+
+    <!-- Modular Footer Component -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span>P20 Engine Active: Nominal O(1) Precomputed Nutrition + Dynamic Continuous Scaling</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories (kcal)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (g)</span></span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

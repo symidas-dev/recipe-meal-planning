@@ -106,7 +106,7 @@
                                 <option value="">-- Choose Canonical Ingredient --</option>
                                 <option th:each="ing : ${availableIngredients}"
                                         th:value="${ing.id}"
-                                        th:text="${ing.displayName} + ' (' + ${ing.primaryCategory} + ')'"
+                                        th:text="${ing.canonicalName} + ' (' + ${ing.taxonomyTag} + ')'"
                                         th:selected="${item.theoreticalIngredientId == ing.id}">
                                     Patata agria
                                 </option>

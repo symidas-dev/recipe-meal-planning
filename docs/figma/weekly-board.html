@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fridge Weekly Board - Culinary Precision Engine</title>
+    <title id="defaultTitle">Culinary Precision Engine - Recipe & Meal Planning</title>
+
+    <!-- Inter Font & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Modular Top Navigation Bar Component -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a href="/recipes" class="flex items-center space-x-3 group">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">
+                        P20
+                    </div>
+                    <div>
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links with Active State Indicators -->
+                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                    <a href="/recipes"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Cookbook</span>
+                    </a>
+                    <a href="/menu"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Weekly Fridge</span>
+                    </a>
+                    <a href="/pantry"
+                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>FIFO Pantry</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Header Action Controls & Badges -->
+            <div class="flex items-center space-x-3">
+                <a href="/recipes/new"
+                   class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>New Recipe</span>
+                </a>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    SSR / Thymeleaf
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Alert Notifications (Flash Messages Component) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+        <div class="w-full">
+        <!-- Success Flash Alert -->
+        
+
+        <!-- Error Alert -->
+        
+    </div>
+    </div>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <div id="page-content">
+
+        <!-- Fridge Board Header & Controls -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-1">
+                        <span>WEEKLY BOARD #<span>1</span></span>
+                        <span>•</span>
+                        <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">OPEN (MUTABLE)</span>
+                        
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                        Fridge Meal Planner: Week of <span>2026-10-26</span>
+                    </h1>
+                </div>
+
+                <!-- Date Picker & Week Actions -->
+                <div class="flex items-center space-x-3">
+                    <form action="/menu" method="get" class="flex items-center space-x-2">
+                        <input type="date" name="date" value="2026-10-26"
+                               class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                            Go
+                        </button>
+                    </form>
+
+                    <!-- Close Week Button -->
+                    <form action="/menu/1/close" method="post" onsubmit="return confirm('Close this weekly board? It will become immutable.')">
+                        <button type="submit" class="text-xs text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 font-semibold px-3 py-1.5 rounded-lg transition">
+                            Close Week
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Accumulated Week Nutrition Summary Banner using Macro Pills Component -->
+            <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-2 md:grid-cols-4 gap-4 font-mono">
+                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-amber-700 font-semibold block">Total Week Energy</span>
+                    <span class="text-lg font-bold text-amber-950 tabular-nums block mt-0.5">0.00</span>
+                    <span class="text-[10px] text-amber-800">kcal planned</span>
+                </div>
+                <div class="bg-sky-50/60 border border-sky-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-sky-700 font-semibold block">Total Protein</span>
+                    <span class="text-lg font-bold text-sky-950 tabular-nums block mt-0.5">0.00g</span>
+                    <span class="text-[10px] text-sky-800">structural nitrogen</span>
+                </div>
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-emerald-700 font-semibold block">Total Carbs</span>
+                    <span class="text-lg font-bold text-emerald-950 tabular-nums block mt-0.5">0.00g</span>
+                    <span class="text-[10px] text-emerald-800">complex fuel</span>
+                </div>
+                <div class="bg-rose-50/60 border border-rose-200 rounded-lg p-3 text-center">
+                    <span class="text-[9px] uppercase tracking-wider text-rose-700 font-semibold block">Total Lipids</span>
+                    <span class="text-lg font-bold text-rose-950 tabular-nums block mt-0.5">0.00g</span>
+                    <span class="text-[10px] text-rose-800">healthy fats</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7 Days x 5 Meals Fridge Whiteboard Matrix Grid -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+            <table class="w-full border-collapse min-w-[900px]">
+                <thead>
+                    <tr class="border-b border-slate-200 font-mono text-[11px] text-slate-500 uppercase">
+                        <th class="py-3 px-3 text-left w-28 bg-slate-50/50">Time Slot</th>
+                        <th class="py-3 px-3 text-center">MONDAY</th>
+                        <th class="py-3 px-3 text-center">TUESDAY</th>
+                        <th class="py-3 px-3 text-center">WEDNESDAY</th>
+                        <th class="py-3 px-3 text-center">THURSDAY</th>
+                        <th class="py-3 px-3 text-center">FRIDAY</th>
+                        <th class="py-3 px-3 text-center">SATURDAY</th>
+                        <th class="py-3 px-3 text-center">SUNDAY</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    <tr>
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top">BREAKFAST</td>
+
+                        <!-- Day Cells -->
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="MONDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="TUESDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="WEDNESDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="THURSDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="FRIDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SATURDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SUNDAY"
+                                            data-time="BREAKFAST"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top">MID_MORNING_SNACK</td>
+
+                        <!-- Day Cells -->
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="MONDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="TUESDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="WEDNESDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="THURSDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="FRIDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SATURDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SUNDAY"
+                                            data-time="MID_MORNING_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top">LUNCH</td>
+
+                        <!-- Day Cells -->
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="MONDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="TUESDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="WEDNESDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="THURSDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="FRIDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SATURDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SUNDAY"
+                                            data-time="LUNCH"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top">AFTERNOON_SNACK</td>
+
+                        <!-- Day Cells -->
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="MONDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="TUESDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="WEDNESDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="THURSDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="FRIDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SATURDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SUNDAY"
+                                            data-time="AFTERNOON_SNACK"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <!-- Meal Time Label -->
+                        <td class="py-4 px-3 font-mono font-bold text-slate-700 bg-slate-50/50 align-top">DINNER</td>
+
+                        <!-- Day Cells -->
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="MONDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="TUESDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="WEDNESDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="THURSDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="FRIDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SATURDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 align-top border-l border-slate-100 h-32 hover:bg-slate-50/50 transition">
+
+                            <!-- Check if a slot exists for this (day, mealTime) -->
+                            <div class="h-full flex flex-col justify-between">
+
+                                <!-- Slot Filled State -->
+                                
+
+                                <!-- Slot Empty State with Quick Assign Button (Only if not closed) -->
+                                <div class="h-full flex items-center justify-center">
+                                    <button type="button"
+                                            data-day="SUNDAY"
+                                            data-time="DINNER"
+                                            onclick="openSlotModal(this.getAttribute('data-day'), this.getAttribute('data-time'))"
+                                            class="w-full h-full min-h-[5rem] rounded-lg border border-dashed border-slate-200 hover:border-emerald-400 text-slate-400 hover:text-emerald-600 flex flex-col items-center justify-center p-2 text-[11px] transition group">
+                                        <span class="text-base group-hover:scale-110 transition">+</span>
+                                        <span class="text-[10px] font-mono uppercase tracking-wider">Assign</span>
+                                    </button>
+                                </div>
+
+                                <!-- Slot Empty & Closed -->
+                                
+
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Quick Slot Assignment Modal -->
+        <div id="slot-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <h3 class="text-sm font-bold text-slate-900">Assign Meal to Fridge Slot</h3>
+                    <button type="button" onclick="closeSlotModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                </div>
+
+                <form action="/menu/1/slot" method="post" class="space-y-4">
+                    <input type="hidden" id="modal-dayOfWeek" name="dayOfWeek">
+                    <input type="hidden" id="modal-mealTime" name="mealTime">
+
+                    <div>
+                        <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Slot</label>
+                        <div id="modal-slot-display" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg font-mono">
+                            MONDAY • LUNCH
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Select Formulation <span class="text-rose-500">*</span></label>
+                        <select name="recipeId" required class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                            <option value="">-- Choose Recipe from Catalog --</option>
+                            <option value="1">Tortilla de patatas tradicional (1216.20 kcal)</option>
+                            <option value="2">Pechuga de pollo con arroz basmati y verduras (1216.10 kcal)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Headcount (Servings)</label>
+                        <input type="number" name="servings" value="2" min="1" max="50" required
+                               class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100">
+                        <button type="button" onclick="closeSlotModal()" class="text-xs text-slate-500 hover:text-slate-800 font-medium px-3 py-2">Cancel</button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                            Assign to Slot
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Logic Script -->
+        <script>
+            function openSlotModal(day, time) {
+                document.getElementById('modal-dayOfWeek').value = day;
+                document.getElementById('modal-mealTime').value = time;
+                document.getElementById('modal-slot-display').textContent = day + ' • ' + time;
+                document.getElementById('slot-modal').classList.remove('hidden');
+            }
+            function closeSlotModal() {
+                document.getElementById('slot-modal').classList.add('hidden');
+            }
+        </script>
+
+    </div>
+    </main>
+
+    <!-- Modular Footer Component -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span>P20 Engine Active: Nominal O(1) Precomputed Nutrition + Dynamic Continuous Scaling</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories (kcal)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (g)</span></span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
