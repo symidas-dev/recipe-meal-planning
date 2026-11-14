@@ -1,365 +1,399 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full bg-[#FAF8F5]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register Formulation - Culinary Precision Engine</title>
-    <title id="defaultTitle">Culinary Precision Engine - Recipe & Meal Planning</title>
+    <title>New Recipe - Atelier Culinaire</title>
+    <title id="defaultTitle">Atelier Culinaire - Luminous Editorial Cookbook & Meal Planning</title>
 
-    <!-- Inter Font & JetBrains Mono -->
+    <!-- Editorial Typography: Newsreader (Editorial Serif) + Plus Jakarta Sans (Clean UI Body) + JetBrains Mono (Gram & Barcode Numerics) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS with Official Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        serif: ['"Newsreader"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
-                        macro: { calories: '#f59e0b', protein: '#0284c7', carbs: '#10b981', fat: '#e11d48' }
+                        stone: {
+                            50: '#FAF8F5',
+                            100: '#F5F2EC',
+                            200: '#E8E4DC',
+                            300: '#D5CFCE',
+                            400: '#A8A29E',
+                            500: '#78716C',
+                            600: '#57534E',
+                            700: '#44403C',
+                            800: '#292524',
+                            900: '#1C1917',
+                            950: '#0C0A09',
+                        },
+                        culinary: {
+                            sage: '#2A5A3B',
+                            sageHover: '#1F432B',
+                            olive: '#3D5A32',
+                            saffron: '#D97706',
+                            parchment: '#FAF8F5',
+                            card: '#FFFFFF',
+                        }
+                    },
+                    boxShadow: {
+                        'paper': '0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.04)',
+                        'paper-md': '0 4px 6px -1px rgba(28, 25, 23, 0.06), 0 2px 4px -2px rgba(28, 25, 23, 0.04)',
+                        'paper-lg': '0 10px 15px -3px rgba(28, 25, 23, 0.06), 0 4px 6px -4px rgba(28, 25, 23, 0.03)',
+                        'spread': '0 20px 25px -5px rgba(28, 25, 23, 0.05), 0 8px 10px -6px rgba(28, 25, 23, 0.03)',
                     }
                 }
             }
         }
     </script>
+
+    <!-- Alpine.js 3.14.8 + Collapse Plugin -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
     <style>
-        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        [x-cloak] { display: none !important; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+
+        /* Crisp paper scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D5CFCE; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #1C1917 !important; }
+            .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        }
     </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) window.lucide.createIcons();
+        });
+        document.addEventListener('alpine:initialized', function () {
+            if (window.lucide) window.lucide.createIcons();
+        });
+    </script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body x-data="{ mobileNavOpen: false }" class="min-h-full bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-stone-200 selection:text-stone-900 flex flex-col">
 
-    <!-- Modular Top Navigation Bar Component -->
-    <header class="sticky top-0 z-50 bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-8">
-                <a href="/recipes" class="flex items-center space-x-3 group">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold shadow-sm shadow-emerald-500/20 group-hover:bg-emerald-700 transition">
-                        P20
-                    </div>
-                    <div>
-                        <span class="text-sm font-semibold tracking-tight text-slate-900 block leading-tight">Culinary Engine</span>
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Precision Planning</span>
-                    </div>
-                </a>
+    <!-- Top Luminous Editorial App Bar -->
+    <header class="no-print sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-stone-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-20 flex items-center justify-between">
+                
+                <!-- Brand Title & Botanical Emblem -->
+                <div class="flex items-center space-x-3.5">
+                    <a href="/recipes" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 rounded-2xl bg-stone-900 text-stone-100 flex items-center justify-center font-serif italic font-bold text-lg shadow-paper transition-transform group-hover:scale-105">
+                            A
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-serif text-lg font-medium tracking-tight text-stone-900 group-hover:text-emerald-800 transition-colors">Atelier Culinaire</span>
+                            <span class="text-[11px] font-sans tracking-wide text-stone-500 font-normal">Recipe &amp; Meal Planning</span>
+                        </div>
+                    </a>
+                </div>
 
-                <!-- Nav Links with Active State Indicators -->
-                <nav class="hidden md:flex items-center space-x-1 text-sm font-medium">
+                <!-- Center Pill-Segmented Navigation (Cookbook / Menu / Pantry) -->
+                <nav class="hidden md:flex items-center bg-stone-100/90 p-1 rounded-full border border-stone-200/70 shadow-inner">
                     <a href="/recipes"
-                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 bg-slate-100 text-slate-900 font-semibold">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition bg-white text-stone-900 shadow-paper font-semibold">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-800"></i>
                         <span>Cookbook</span>
                     </a>
                     <a href="/menu"
-                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
-                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>Weekly Fridge</span>
+                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition text-stone-600 hover:text-stone-900">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>
+                        <span>Weekly Menu</span>
                     </a>
                     <a href="/pantry"
-                       class="px-3 py-2 rounded-md transition flex items-center space-x-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
-                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                        <span>FIFO Pantry</span>
+                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition text-stone-600 hover:text-stone-900">
+                        <i data-lucide="package" class="w-3.5 h-3.5 text-stone-400"></i>
+                        <span>Pantry</span>
                     </a>
                 </nav>
-            </div>
 
-            <!-- Header Action Controls -->
-            <div class="flex items-center space-x-3">
-                <a href="/recipes/new"
-                   class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>New Recipe</span>
-                </a>
+                <!-- Right Header Actions (New Recipe + Mobile Toggle) -->
+                <div class="flex items-center space-x-3">
+                    <a href="/recipes/new"
+                       class="hidden sm:inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-full px-4 py-2 text-xs font-semibold shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>New Recipe</span>
+                    </a>
+
+                    <!-- Mobile Hamburger Button -->
+                    <button @click="mobileNavOpen = !mobileNavOpen" type="button" class="md:hidden p-2 text-stone-600 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Navigation Overlay -->
+        <div x-show="mobileNavOpen"
+             x-cloak
+             @keydown.window.escape="mobileNavOpen = false"
+             class="no-print relative z-50 md:hidden">
+            <div class="fixed inset-0 bg-stone-900/30 backdrop-blur-sm transition-opacity" @click="mobileNavOpen = false"></div>
+            <div class="fixed inset-y-0 right-0 w-72 bg-white border-l border-stone-200 p-6 flex flex-col justify-between shadow-2xl">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-6">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-stone-900 text-white flex items-center justify-center font-serif italic font-bold text-sm">A</div>
+                            <span class="font-serif font-medium text-stone-900">Atelier Culinaire</span>
+                        </div>
+                        <button @click="mobileNavOpen = false" type="button" class="text-stone-400 hover:text-stone-900 p-1">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <nav class="space-y-1.5 text-sm font-medium">
+                        <a href="/recipes"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition bg-stone-100 text-stone-900 font-semibold">
+                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-800"></i>
+                            <span>Cookbook</span>
+                        </a>
+                        <a href="/menu"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-stone-600 hover:bg-stone-50 hover:text-stone-900">
+                            <i data-lucide="calendar" class="w-4 h-4 text-amber-600"></i>
+                            <span>Weekly Menu</span>
+                        </a>
+                        <a href="/pantry"
+                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-stone-600 hover:bg-stone-50 hover:text-stone-900">
+                            <i data-lucide="package" class="w-4 h-4 text-stone-700"></i>
+                            <span>Pantry</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="pt-6 border-t border-stone-200">
+                    <a href="/recipes/new"
+                       class="w-full flex items-center justify-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs py-2.5 rounded-full shadow-paper">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New Recipe</span>
+                    </a>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- Global Alert Notifications (Flash Messages Component) -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
-        <div class="w-full">
+    <!-- Main Dynamic Viewport Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <!-- Flash Message Notifications -->
+        <div class="mb-6">
+            <div class="w-full space-y-3 font-sans">
         <!-- Success Flash Alert -->
         
 
         <!-- Error Alert -->
         
     </div>
-    </div>
+        </div>
 
-    <!-- Main Dynamic Content Container -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
-        <div id="page-content" class="max-w-5xl mx-auto">
+        <!-- Injected Content Body -->
+        <div id="page-content" class="max-w-4xl mx-auto space-y-10">
 
-        <!-- Error Notification Alert -->
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-6 border-b border-stone-200/90">
+            <div>
+                <span class="text-xs font-serif italic text-emerald-800 font-semibold tracking-wide">
+                    Recipe Composition
+                </span>
+                <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 mt-1">
+                    Compose New Recipe
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 mt-2 font-sans">
+                    Specify ingredients, portions, preparation times, and step-by-step culinary method.
+                </p>
+            </div>
+            <a href="/recipes" class="text-xs text-stone-600 hover:text-stone-900 flex items-center space-x-1.5 bg-white border border-stone-200 px-4 py-2 rounded-full shadow-paper transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Cancel</span>
+            </a>
+        </div>
+
+        <!-- Error Notification -->
         
 
-        <!-- Formulation Registration Form -->
+        <!-- Formulation Form -->
         <form action="/recipes" method="post" class="space-y-8">
 
-            <!-- Section 1: General Metadata -->
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-                <div class="pb-4 border-b border-slate-100 mb-6">
-                    <h2 class="text-lg font-bold text-slate-900">General Recipe Specification</h2>
-                    <p class="text-xs text-slate-500 mt-1">Define the naming, portioning baselines, and thermal scaling parameters.</p>
+            <!-- General Metadata Card -->
+            <div class="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-paper space-y-6">
+                <div class="flex items-center space-x-2 pb-4 border-b border-stone-100 text-sm font-medium text-stone-900 tracking-tight">
+                    <i data-lucide="info" class="w-4 h-4 text-emerald-800"></i>
+                    <span>Recipe Specifications</span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Title -->
                     <div class="md:col-span-2">
-                        <label for="title" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
                             Recipe Title <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" id="title" placeholder="e.g. Tortilla de patatas tradicional"
-                               class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium" name="title" value="">
+                        <input type="text" placeholder="e.g., Pechuga de pollo marinada con arroz basmati"
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-stone-400 focus:bg-white px-4 py-3 font-medium transition" id="title" name="title" value="">
                         
                     </div>
 
                     <!-- Reference Servings -->
                     <div>
-                        <label for="referenceServings" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Reference Servings <span class="text-rose-500">*</span>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Yield (Reference Servings) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="number" id="referenceServings" min="1" max="100"
-                               class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" name="referenceServings" value="4">
+                        <input type="number" min="1" max="50"
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition" id="referenceServings" name="referenceServings" value="4">
                         
                     </div>
 
-                    <!-- Times Grid -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="prepTimeMinutes" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                                Prep (min)
-                            </label>
-                            <input type="number" id="prepTimeMinutes" min="0"
-                                   class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" name="prepTimeMinutes" value="15">
-                            
-                        </div>
-                        <div>
-                            <label for="cookTimeMinutes" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                                Cook (min)
-                            </label>
-                            <input type="number" id="cookTimeMinutes" min="0"
-                                   class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" name="cookTimeMinutes" value="20">
-                            
-                        </div>
+                    <!-- Prep Time -->
+                    <div>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Preparation Time (Minutes) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="number" min="0" max="600"
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition" id="prepTimeMinutes" name="prepTimeMinutes" value="15">
+                        
+                    </div>
+
+                    <!-- Cook Time -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Cook Time (Minutes) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="number" min="0" max="600"
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition" id="cookTimeMinutes" name="cookTimeMinutes" value="20">
+                        
                     </div>
 
                     <!-- Instructions -->
-                    <!-- Step-by-Step Instructions with Markdown Support -->
                     <div class="md:col-span-2">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label for="instructions" class="block text-xs font-mono font-semibold text-slate-700 uppercase tracking-wider">
-                                Step-by-Step Formulation Instructions <span class="text-rose-500">*</span>
-                            </label>
-                            <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-semibold border border-emerald-200">
-                                Markdown Supported (1. Steps / - Bullets / **Bold**)
-                            </span>
-                        </div>
-
-                        <!-- Markdown Quick Formatter Toolbar -->
-                        <div class="flex items-center space-x-1.5 mb-1.5 p-1.5 bg-slate-100 rounded-md border border-slate-200 text-xs">
-                            <button type="button" onclick="insertMarkdownSnippet('1. ')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
-                                1. Numbered Step
-                            </button>
-                            <button type="button" onclick="insertMarkdownSnippet('- ')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
-                                • Bullet Point
-                            </button>
-                            <button type="button" onclick="insertMarkdownSnippet('**bold**')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
-                                **Bold**
-                            </button>
-                            <button type="button" onclick="insertMarkdownSnippet('`temp`')" class="px-2 py-1 rounded bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px] font-bold shadow-2xs">
-                                `Value`
-                            </button>
-                            <span class="text-[11px] text-slate-400 pl-2 hidden sm:inline">Use numbered steps for sequential culinary technique</span>
-                        </div>
-
-                        <textarea id="instructions" rows="6"
-                                  placeholder="1. Pelar y cortar las patatas en láminas finas de 3mm&#10;2. Pochar a fuego lento en **AOVE** hasta ablandar&#10;3. Batir los huevos con una pizca de sal marina&#10;4. Cuajar en sartén antiadherente 2 min por lado dejando el centro jugoso"
-                                  class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed font-mono" name="instructions"></textarea>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Method &amp; Step-by-Step Instructions (Markdown Supported) <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea rows="5" placeholder="1. Calentar el aceite de oliva a fuego medio...&#10;2. Añadir la cebolla picada y pochar..."
+                                  class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 placeholder-stone-400 font-sans px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition" id="instructions" name="instructions"></textarea>
                         
                     </div>
                 </div>
             </div>
 
-            <!-- Section 2: Ingredient Formulations (Dynamic Line Items) -->
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Formulation Components</h2>
-                        <p class="text-xs text-slate-500 mt-1">Reference canonical raw ingredients or nest existing sub-recipes (DFS guarded).</p>
+            <!-- Formulation Line Items Card -->
+            <div class="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-paper space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+                    <div class="flex items-center space-x-2 text-sm font-medium text-stone-900 tracking-tight">
+                        <i data-lucide="layers" class="w-4 h-4 text-emerald-800"></i>
+                        <span>Ingredients &amp; Line Items</span>
                     </div>
                     <button type="button" onclick="addIngredientRow()"
-                            class="inline-flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-                        <span>+ Add Row</span>
+                            class="inline-flex items-center space-x-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-4 py-2 rounded-full transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Ingredient</span>
                     </button>
                 </div>
 
                 <div id="ingredient-rows-container" class="space-y-4">
-                    <div class="ingredient-row-item p-4 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-
-                        <!-- Component Selector: Ingredient or SubRecipe -->
-                        <div class="md:col-span-6">
-                            <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                                Component Selection <span class="text-rose-500">*</span>
-                            </label>
-                            <select name="items[0].theoreticalIngredientId"
-                                    class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <!-- Template ingredient row -->
+                    <div class="ingredient-row p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 flex flex-col md:flex-row md:items-center gap-3">
+                        <div class="flex-1">
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Canonical Ingredient</label>
+                            <select name="items[0].theoreticalIngredientId" class="w-full text-xs rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
                                 <option value="">-- Choose Canonical Ingredient --</option>
-                                <option value="1">Aceite de oliva virgen extra (Grasas y aceites)</option>
-                                <option value="2">Huevo de gallina (Huevos y derivados)</option>
-                                <option value="3">Patata (Tubérculos)</option>
-                                <option value="4">Cebolla (Hortalizas y verduras)</option>
-                                <option value="5">Pechuga de pollo (Carnes y aves)</option>
-                                <option value="6">Arroz basmati (Cereales y granos)</option>
-                                <option value="7">Zanahoria (Hortalizas y verduras)</option>
-                                <option value="8">Leche entera de vaca (Lácteos)</option>
-                                <option value="9">Harina de trigo de fuerza (Harinas y derivados)</option>
-                                <option value="10">Ajo (Hortalizas y verduras)</option>
-                                <option value="11">Tomate pera (Hortalizas y verduras)</option>
-                                <option value="12">Lenteja pardina seca (Legumbres)</option>
-                                <option value="13">Sal marina fina (Condimentos y especias)</option>
-                                <option value="14">Avena en copos integrales (Cereales y granos)</option>
+                                
                             </select>
                         </div>
 
-                        <!-- Amount -->
-                        <div class="md:col-span-3">
-                            <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                                Display Amount <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="number" step="0.01" min="0.01" name="items[0].displayAmount" value=""
-                                   class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <div class="w-32">
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Amount</label>
+                            <input type="number" step="0.01" name="items[0].displayAmount" value="100.00" class="w-full text-xs font-mono rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
                         </div>
 
-                        <!-- Unit -->
-                        <div class="md:col-span-2">
-                            <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                                Metric Unit
-                            </label>
-                            <select name="items[0].displayUnit"
-                                    class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <option value="GRAM" selected="selected">GRAM</option>
-                                <option value="KILOGRAM">KILOGRAM</option>
-                                <option value="MILLILITER">MILLILITER</option>
-                                <option value="LITER">LITER</option>
-                                <option value="UNIT">UNIT</option>
+                        <div class="w-36">
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Unit</label>
+                            <select name="items[0].displayUnit" class="w-full text-xs font-mono rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
+                                
                             </select>
                         </div>
 
-                        <!-- Remove Button -->
-                        <div class="md:col-span-1 flex justify-end">
-                            <button type="button" onclick="removeIngredientRow(this)"
-                                    class="p-1.5 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        <div class="pt-4 md:pt-4">
+                            <button type="button" onclick="this.closest('.ingredient-row').remove()" class="p-2 text-stone-400 hover:text-rose-600 transition" title="Remove row">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
                 </div>
-
-                
             </div>
 
-            <!-- Action Form Footer -->
+            <!-- Form Submission Bar -->
             <div class="flex items-center justify-between pt-4">
-                <a href="/recipes" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
-                    Cancel
-                </a>
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-6 py-2.5 rounded-lg shadow-sm transition">
-                    Register Formulation into Active Cookbook
+                <a href="/recipes" class="text-xs text-stone-500 hover:text-stone-900 font-sans">← Return to Cookbook</a>
+                <button type="submit"
+                        class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-6 py-3 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Save Recipe</span>
                 </button>
             </div>
         </form>
 
-        <!-- Client-Side Dynamic Line Items Script -->
+        <!-- Dynamic Row Script -->
         <script>
+            let rowIndex = 1;
             function addIngredientRow() {
                 const container = document.getElementById('ingredient-rows-container');
-                const index = container.querySelectorAll('.ingredient-row-item').length;
+                const firstRow = container.querySelector('.ingredient-row');
+                if (!firstRow) return;
 
-                // Extract canonical options dynamically from the first server-rendered row
-                const templateSelect = container.querySelector('select[name*="theoreticalIngredientId"]');
-                const optionsHtml = templateSelect ? templateSelect.innerHTML : `
-                    <option value="">-- Choose Canonical Ingredient --</option>
-                `;
+                const clone = firstRow.cloneNode(true);
+                const select = clone.querySelector('select[name$=".theoreticalIngredientId"]');
+                const amount = clone.querySelector('input[name$=".displayAmount"]');
+                const unit = clone.querySelector('select[name$=".displayUnit"]');
 
-                const row = document.createElement('div');
-                row.className = 'ingredient-row-item p-4 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-1 md:grid-cols-12 gap-3 items-end';
-                row.innerHTML = `
-                    <div class="md:col-span-6">
-                        <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                            Component Selection <span class="text-rose-500">*</span>
-                        </label>
-                        <select name="items[${index}].theoreticalIngredientId" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            ${optionsHtml}
-                        </select>
-                    </div>
-                    <div class="md:col-span-3">
-                        <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">
-                            Display Amount <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="number" step="0.01" min="0.01" name="items[${index}].displayAmount" value="100.00" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider mb-1">Metric Unit</label>
-                        <select name="items[${index}].displayUnit" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="GRAM">GRAM</option>
-                            <option value="KILOGRAM">KILOGRAM</option>
-                            <option value="MILLILITER">MILLILITER</option>
-                            <option value="LITER">LITER</option>
-                            <option value="UNIT">UNIT</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-1 flex justify-end">
-                        <button type="button" onclick="removeIngredientRow(this)" class="p-1.5 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-            }
-
-            function removeIngredientRow(btn) {
-                const row = btn.closest('.ingredient-row-item');
-                const container = document.getElementById('ingredient-rows-container');
-                if (container.querySelectorAll('.ingredient-row-item').length > 1) {
-                    row.remove();
-                } else {
-                    alert("Recipe must contain at least one ingredient line item.");
+                if (select) select.name = `items[${rowIndex}].theoreticalIngredientId`;
+                if (amount) {
+                    amount.name = `items[${rowIndex}].displayAmount`;
+                    amount.value = "100.00";
                 }
-            }
+                if (unit) unit.name = `items[${rowIndex}].displayUnit`;
 
-            function insertMarkdownSnippet(snippet) {
-                const textarea = document.getElementById('instructions');
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                const text = textarea.value;
-                textarea.value = text.substring(0, start) + snippet + text.substring(end);
-                textarea.focus();
-                textarea.selectionStart = textarea.selectionEnd = start + snippet.length;
+                rowIndex++;
+                container.appendChild(clone);
+                if (window.lucide) window.lucide.createIcons();
             }
         </script>
 
     </div>
     </main>
 
-    <!-- Modular Footer Component -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center space-x-2 font-mono">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                <span>P20 Engine Active: Nominal O(1) Precomputed Nutrition + Dynamic Continuous Scaling</span>
+    <!-- Refined Editorial Colophon Footer -->
+    <footer class="no-print mt-auto border-t border-stone-200/80 bg-[#FAF8F5] py-8 text-xs text-stone-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
+                <span class="font-serif italic text-stone-700 font-medium">Atelier Culinaire</span>
+                <span class="text-stone-300">•</span>
+                <span>Calibrated culinary craft &amp; continuous thermal scaling</span>
             </div>
-            <div class="flex items-center space-x-4">
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories (kcal)</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (g)</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (g)</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (g)</span></span>
+            <div class="flex items-center space-x-4 font-mono text-[11px] text-stone-400">
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Carbs</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat</span></span>
             </div>
         </div>
     </footer>
