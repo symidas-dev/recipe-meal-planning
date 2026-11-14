@@ -2,51 +2,52 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title>Master Cookbook - CulinaryOS</title>
+    <title>The Kitchen Cookbook - Atelier Culinaire</title>
 </head>
 <body>
 
-    <div id="page-content" x-data="{ searchQuery: '', activeFilter: 'all' }" class="space-y-8">
+    <div id="page-content" x-data="{ searchQuery: '', activeFilter: 'all' }" class="space-y-10">
 
-        <!-- Top Header & Action Toolbar -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+        <!-- Editorial Masthead Section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
             <div>
-                <div class="flex items-center space-x-2 text-[11px] font-mono text-emerald-400 font-semibold mb-1">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>CALIBRATED FORMULATIONS</span>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight text-white">Master Cookbook</h1>
-                <p class="text-xs text-slate-400 mt-1 max-w-xl">
-                    High-precision culinary catalog with deterministic nutritional profiles and instant thermodynamic scaling.
+                <span class="text-[11px] font-serif italic text-emerald-800 font-semibold tracking-wide">
+                    Seasonal Culinary Catalog
+                </span>
+                <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 mt-1">
+                    The Kitchen Cookbook
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 mt-2 max-w-xl font-sans leading-relaxed">
+                    Tested culinary recipes with balanced nutrition, flexible portions, and effortless meal planning for your table.
                 </p>
             </div>
 
-            <!-- Action Controls: Instant Search & Caloric Filter -->
+            <!-- Action Controls: Instant Search & Caloric Limit Filter -->
             <div class="flex flex-wrap items-center gap-3">
                 <!-- Client-Side Realtime Search -->
                 <div class="relative">
-                    <input type="text" x-model="searchQuery" placeholder="Search formulations..."
-                           class="w-56 pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 font-sans shadow-inner transition">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                    <input type="text" x-model="searchQuery" placeholder="Search recipes..."
+                           class="w-52 sm:w-60 pl-9 pr-4 py-2.5 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-stone-400 font-sans shadow-paper transition">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
                 </div>
 
                 <!-- Server Caloric Limit Filter -->
                 <form th:action="@{/recipes}" method="get" class="flex items-center space-x-2">
                     <div class="relative">
                         <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max kcal..."
-                               class="w-32 pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 font-mono shadow-inner transition">
-                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500/80 absolute left-2.5 top-2.5"></i>
+                               class="w-28 pl-7 pr-3 py-2.5 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-stone-400 font-mono shadow-paper transition">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 absolute left-2.5 top-3"></i>
                     </div>
-                    <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/80 transition shadow-sm">
+                    <button type="submit" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold px-4 py-2.5 rounded-full border border-stone-200/90 transition shadow-paper">
                         Filter
                     </button>
-                    <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-slate-400 hover:text-white font-medium pl-1">Reset</a>
+                    <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-stone-500 hover:text-stone-900 font-medium pl-1">Clear</a>
                 </form>
 
-                <!-- New Formulation Primary Button -->
+                <!-- Primary CTA Button -->
                 <a th:href="@{/recipes/new}"
-                   class="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-glow-emerald transition active:scale-[0.98]">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
+                   class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>New Recipe</span>
                 </a>
             </div>
@@ -54,7 +55,7 @@
 
         <!-- Recipe Cards Grid -->
         <div th:if="${recipes != null and not #lists.isEmpty(recipes)}"
-             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div th:each="recipe : ${recipes}"
                  th:data-title="${#strings.toLowerCase(recipe.title)}"
                  x-show="(!searchQuery || $el.getAttribute('data-title').includes(searchQuery.toLowerCase()))">
@@ -64,19 +65,19 @@
 
         <!-- Empty State Container -->
         <div th:if="${recipes == null or #lists.isEmpty(recipes)}"
-             class="bg-slate-900/40 rounded-2xl border border-dashed border-slate-800 p-12 text-center max-w-md mx-auto my-12">
-            <div class="w-12 h-12 bg-slate-800/80 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-700/60 shadow-glow-emerald">
-                <i data-lucide="utensils" class="w-6 h-6"></i>
+             class="bg-white rounded-3xl border border-dashed border-stone-300 p-12 text-center max-w-md mx-auto my-12 shadow-sm">
+            <div class="w-12 h-12 bg-stone-100 text-stone-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-stone-200 shadow-sm">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-white tracking-tight">No active formulations found</h3>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                No recipes match the selected criteria. Clear your search or caloric filters to inspect the catalog.
+            <h3 class="font-serif text-xl font-medium text-stone-900 tracking-tight">No recipes found</h3>
+            <p class="text-xs text-stone-500 mt-2 leading-relaxed font-sans">
+                No recipes match the selected criteria. Clear your search or caloric limit to browse the full cookbook.
             </p>
             <div class="mt-6">
                 <a th:href="@{/recipes/new}"
-                   class="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow-glow-emerald transition">
+                   class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Register New Formulation</span>
+                    <span>Add First Recipe</span>
                 </a>
             </div>
         </div>

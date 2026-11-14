@@ -179,6 +179,53 @@ class ApplicationServicesIntegrationTest {
             assertThat(freshRead.referenceServings()).isEqualTo(4);
             assertThat(freshRead.ingredients().get(0).displayAmount()).isEqualByComparingTo(new BigDecimal("400.00"));
         }
+
+        @Test
+        @DisplayName("El cocinero actualiza una receta existente modificando sus líneas de ingredientes hijas y recalculando nutrición")
+        void shouldUpdateRecipeAndReplaceIngredientLinesWithRecalculatedNutrition() {
+            NutritionalInformation oatsNutrition = new NutritionalInformation(
+                    new BigDecimal("389.00"), new BigDecimal("16.90"), new BigDecimal("66.30"), new BigDecimal("6.90")
+            );
+            NutritionalInformation milkNutrition = new NutritionalInformation(
+                    new BigDecimal("62.00"), new BigDecimal("3.20"), new BigDecimal("4.80"), new BigDecimal("3.30")
+            );
+            TheoreticalIngredient oats = theoreticalIngredientRepository.save(
+                    new TheoreticalIngredient("Avena Test", "en:cereals", new BigDecimal("0.40"), oatsNutrition)
+            );
+            TheoreticalIngredient milk = theoreticalIngredientRepository.save(
+                    new TheoreticalIngredient("Leche Test", "en:dairy", new BigDecimal("1.03"), milkNutrition)
+            );
+
+            RecipeResponseDTO original = recipeService.registerNewRecipe(new RecipeCreateCommand(
+                    "Porridge Simple",
+                    "Hervir avena en agua",
+                    2,
+                    5,
+                    5,
+                    List.of(RecipeItemCommand.ofCanonical(oats.getId(), new BigDecimal("100.00"), MeasurementUnit.GRAM))
+            ));
+
+            assertThat(original.ingredients()).hasSize(1);
+            assertThat(original.nominalNutrition().calories()).isEqualByComparingTo(new BigDecimal("389.00"));
+
+            RecipeResponseDTO updated = recipeService.updateRecipe(original.id(), new RecipeCreateCommand(
+                    "Porridge Cremoso con Leche",
+                    "Cocer avena en leche tibia",
+                    2,
+                    5,
+                    8,
+                    List.of(
+                            RecipeItemCommand.ofCanonical(oats.getId(), new BigDecimal("100.00"), MeasurementUnit.GRAM),
+                            RecipeItemCommand.ofCanonical(milk.getId(), new BigDecimal("200.00"), MeasurementUnit.MILLILITER)
+                    )
+            ));
+
+            assertThat(updated.title()).isEqualTo("Porridge Cremoso con Leche");
+            assertThat(updated.cookTimeMinutes()).isEqualTo(8);
+            assertThat(updated.ingredients()).hasSize(2);
+            // 200ml milk with density 1.03 = 206g. 206g * 62 / 100 = 127.72 kcal. Total = 389 + 127.72 = 516.72
+            assertThat(updated.nominalNutrition().calories()).isGreaterThan(new BigDecimal("500.00"));
+        }
     }
 
     @Nested

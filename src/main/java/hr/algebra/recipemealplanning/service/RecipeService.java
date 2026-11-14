@@ -91,6 +91,49 @@ public class RecipeService {
         Recipe savedRecipe = recipeRepository.save(newRecipe);
         return mapToResponseDTO(savedRecipe);
     }
+    public RecipeResponseDTO updateRecipe(Long recipeId, RecipeCreateCommand command) {
+        Objects.requireNonNull(recipeId, "recipeId must not be null");
+        Objects.requireNonNull(command, "command must not be null");
+
+        Recipe recipe = recipeRepository.findRecipeWithIngredients(recipeId)
+                .orElseThrow(() -> new IllegalArgumentException("Recipe not found with id: " + recipeId));
+
+        recipe.updateCulinaryDetails(command.title(), command.instructions(), command.prepTimeMinutes(), command.cookTimeMinutes());
+        recipe.rebaseServings(command.referenceServings());
+
+        recipe.clearIngredients();
+
+        List<RecipeIngredient> ingredientLines = new ArrayList<>();
+        for (RecipeItemCommand lineItemCommand : command.items()) {
+            if (lineItemCommand.subRecipeId() != null) {
+                Recipe subRecipe = recipeRepository.findRecipeWithIngredients(lineItemCommand.subRecipeId())
+                        .orElseThrow(() -> new IllegalArgumentException("Sub-recipe not found with id: " + lineItemCommand.subRecipeId()));
+
+                subRecipeCycleDetector.validateAcyclicity(recipe, subRecipe);
+
+                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), null);
+                RecipeIngredient subRecipeLine = RecipeIngredient.ofSubRecipe(subRecipe, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
+                recipe.addIngredient(subRecipeLine);
+                ingredientLines.add(subRecipeLine);
+            } else {
+                TheoreticalIngredient canonicalIngredient = theoreticalIngredientRepository.findById(lineItemCommand.theoreticalIngredientId())
+                        .orElseThrow(() -> new IllegalArgumentException("Canonical food not found with id: " + lineItemCommand.theoreticalIngredientId()));
+
+                Density physicalDensity = Density.of(canonicalIngredient.getStandardDensity());
+                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), physicalDensity);
+                RecipeIngredient canonicalLine = RecipeIngredient.ofCanonical(canonicalIngredient, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
+                recipe.addIngredient(canonicalLine);
+                ingredientLines.add(canonicalLine);
+            }
+        }
+
+        NutritionalInformation precomputedNominalNutrition = nominalNutritionCalculator.computeNominalNutrition(ingredientLines);
+        recipe.updateNominalNutrition(precomputedNominalNutrition);
+
+        Recipe savedRecipe = recipeRepository.save(recipe);
+        return mapToResponseDTO(savedRecipe);
+    }
+
 
     @Transactional(readOnly = true)
     public RecipeResponseDTO getRecipeTechnicalSheet(Long recipeId) {

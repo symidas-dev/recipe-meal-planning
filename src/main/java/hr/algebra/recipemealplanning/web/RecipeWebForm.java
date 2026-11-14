@@ -16,6 +16,8 @@ import java.util.List;
 
 public class RecipeWebForm {
 
+    private Long id;
+
     @NotBlank(message = "Title is required")
     @Size(min = 3, max = 150, message = "Title must be between 3 and 150 characters")
     private String title;
@@ -44,6 +46,14 @@ public class RecipeWebForm {
         // default row for UI initialization
         items.add(new RecipeItemWebForm());
     }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
 
     public String getTitle() {
         return title;

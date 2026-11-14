@@ -250,6 +250,50 @@ class RecipeWebControllerTest {
                     .andExpect(model().attributeExists("errorMessage"));
         }
     }
+    @Nested
+    @DisplayName("GET /recipes/{id}/edit y POST /recipes/{id} - Edición de Recetas")
+    class EditRecipeTests {
+
+        @Test
+        @DisplayName("GET /recipes/{id}/edit carga formulario precargado para edición")
+        void shouldLoadEditRecipeForm() throws Exception {
+            RecipeResponseDTO recipe = sampleRecipeResponse();
+            when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(recipe);
+            when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            mockMvc.perform(get("/recipes/1/edit"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("recipes/form"))
+                    .andExpect(model().attributeExists("recipeForm"))
+                    .andExpect(model().attribute("isEdit", true))
+                    .andExpect(model().attribute("recipeId", 1L));
+        }
+
+        @Test
+        @DisplayName("POST /recipes/{id} actualiza la receta y redirige a la ficha técnica")
+        void shouldUpdateRecipeSuccessfully() throws Exception {
+            RecipeResponseDTO updated = sampleRecipeResponse();
+            when(recipeService.updateRecipe(eq(1L), any(RecipeCreateCommand.class))).thenReturn(updated);
+
+            mockMvc.perform(post("/recipes/1")
+                            .param("title", "Tortilla de patatas actualizada")
+                            .param("instructions", "Nuevas instrucciones")
+                            .param("referenceServings", "4")
+                            .param("prepTimeMinutes", "25")
+                            .param("cookTimeMinutes", "20")
+                            .param("items[0].theoreticalIngredientId", "1")
+                            .param("items[0].displayAmount", "600.00")
+                            .param("items[0].displayUnit", "GRAM"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/recipes/1"))
+                    .andExpect(flash().attributeExists("successMessage"));
+
+            verify(recipeService).updateRecipe(eq(1L), any(RecipeCreateCommand.class));
+        }
+    }
+
 
     @Nested
     @DisplayName("POST /recipes/{id}/archive - Baja Lógica")

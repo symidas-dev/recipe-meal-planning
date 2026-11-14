@@ -3,133 +3,131 @@
 <head><title>Macro Pills Component</title></head>
 <body>
 
-    <!-- 4-Column Compact Macro Pills Grid for Cards (Linear Dark Style) -->
-    <div th:fragment="macro-grid(nutrition)" class="grid grid-cols-4 gap-2 text-center font-mono">
-        <div class="bg-slate-950/70 border border-amber-500/20 rounded-lg py-1.5 px-1 hover:border-amber-500/40 transition">
-            <div class="text-[9px] uppercase tracking-wider text-amber-400/80 font-semibold flex items-center justify-center space-x-1">
-                <i data-lucide="flame" class="w-2.5 h-2.5 text-amber-400"></i>
+    <!-- 4-Column Refined Editorial Macro Strip for Cards -->
+    <!-- 4-Column Refined Editorial Macro Strip for Cards (Enhanced Legibility) -->
+    <div th:fragment="macro-grid(nutrition)" class="grid grid-cols-4 divide-x divide-stone-200/80 bg-stone-50/90 rounded-2xl border border-stone-200/70 py-2.5 px-2 text-center font-mono">
+        <!-- Calories -->
+            <span class="text-xs uppercase tracking-wider text-stone-600 font-sans font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
                 <span>Cal</span>
-            </div>
-            <div class="text-xs font-bold text-amber-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.calories : '0'}">850</div>
+            </span>
+            <span class="text-base font-bold text-stone-900 tabular-nums mt-1" th:text="${nutrition != null ? (nutrition.calories.stripTrailingZeros().scale() <= 0 ? nutrition.calories.toBigInteger().toString() : #numbers.formatDecimal(nutrition.calories, 1, 0)) : '0'}">850</span>
         </div>
-        <div class="bg-slate-950/70 border border-sky-500/20 rounded-lg py-1.5 px-1 hover:border-sky-500/40 transition">
-            <div class="text-[9px] uppercase tracking-wider text-sky-400/80 font-semibold flex items-center justify-center space-x-1">
-                <i data-lucide="dumbbell" class="w-2.5 h-2.5 text-sky-400"></i>
+        <!-- Protein -->
+        <div class="px-2 flex flex-col items-center justify-center">
+            <span class="text-xs uppercase tracking-wider text-stone-600 font-sans font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>
                 <span>Prot</span>
-            </div>
-            <div class="text-xs font-bold text-sky-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.protein + 'g' : '0g'}">28g</div>
-        </div>
-        <div class="bg-slate-950/70 border border-emerald-500/20 rounded-lg py-1.5 px-1 hover:border-emerald-500/40 transition">
-            <div class="text-[9px] uppercase tracking-wider text-emerald-400/80 font-semibold flex items-center justify-center space-x-1">
-                <i data-lucide="wheat" class="w-2.5 h-2.5 text-emerald-400"></i>
+            </span>
+            <span class="text-base font-bold text-stone-900 tabular-nums mt-1" th:text="${nutrition != null ? (nutrition.protein.stripTrailingZeros().scale() <= 0 ? nutrition.protein.toBigInteger().toString() + 'g' : #numbers.formatDecimal(nutrition.protein, 1, 0) + 'g') : '0g'}">28g</span>
+        <!-- Carbs -->
+        <div class="px-2 flex flex-col items-center justify-center">
+            <span class="text-xs uppercase tracking-wider text-stone-600 font-sans font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>
                 <span>Carb</span>
-            </div>
-            <div class="text-xs font-bold text-emerald-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.carbohydrates + 'g' : '0g'}">60g</div>
-        </div>
-        <div class="bg-slate-950/70 border border-rose-500/20 rounded-lg py-1.5 px-1 hover:border-rose-500/40 transition">
-            <div class="text-[9px] uppercase tracking-wider text-rose-400/80 font-semibold flex items-center justify-center space-x-1">
-                <i data-lucide="droplet" class="w-2.5 h-2.5 text-rose-400"></i>
+            </span>
+            <span class="text-base font-bold text-stone-900 tabular-nums mt-1" th:text="${nutrition != null ? (nutrition.carbohydrates.stripTrailingZeros().scale() <= 0 ? nutrition.carbohydrates.toBigInteger().toString() + 'g' : #numbers.formatDecimal(nutrition.carbohydrates, 1, 0) + 'g') : '0g'}">60g</span>
+        <!-- Fat -->
+        <div class="px-2 flex flex-col items-center justify-center">
+            <span class="text-xs uppercase tracking-wider text-stone-600 font-sans font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
                 <span>Fat</span>
-            </div>
-            <div class="text-xs font-bold text-rose-200 tabular-nums mt-0.5" th:text="${nutrition != null ? nutrition.fat + 'g' : '0g'}">55g</div>
-        </div>
+            </span>
+            <span class="text-base font-bold text-stone-900 tabular-nums mt-1" th:text="${nutrition != null ? (nutrition.fat.stripTrailingZeros().scale() <= 0 ? nutrition.fat.toBigInteger().toString() + 'g' : #numbers.formatDecimal(nutrition.fat, 1, 0) + 'g') : '0g'}">55g</span>
     </div>
 
-    <!-- 4-Column Large Technical Macro Dashboard Cards with Real-Time Energy Bar -->
-    <div th:fragment="macro-dashboard(nutrition)" class="space-y-4 font-mono">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <!-- Total Energy -->
-            <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/20 transition-all"></div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-amber-400 tracking-wider uppercase flex items-center space-x-1.5">
-                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span>Total Energy</span>
-                    </span>
-                    <span class="text-[9px] text-amber-300/60 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">kcal</span>
-                </div>
-                <div class="mt-3 flex items-baseline space-x-1.5">
-                    <span id="macro-calories" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
-                          th:text="${nutrition != null ? nutrition.calories : '0'}">850.00</span>
-                    <span class="text-xs font-semibold text-amber-400">kcal</span>
-                </div>
-                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Precomputed nominal O(1)</span>
+    <!-- Editorial Nutrition & Energy Ledger (Used in Detail & Meal Planner) -->
+    <!-- Editorial Nutrition & Energy Ledger (FDA & Cronometer / NYT Cooking Editorial Standard) -->
+    <div th:fragment="macro-dashboard(nutrition)" class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 shadow-paper space-y-6">
+        
+        <!-- Header & Explanatory Tag -->
+        <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+            <div>
+                <h3 class="font-serif text-xl font-medium text-stone-900">Nutrition Facts</h3>
+                <p class="text-xs text-stone-500 font-sans mt-0.5">Nutritional profile per batch yield</p>
             </div>
+            <span class="text-[11px] font-sans text-stone-600 bg-stone-100 px-3 py-1 rounded-full font-medium">
+                Daily Values
+            </span>
+        </div>
 
+        <!-- Top Row: Dominant Calories Callout (FDA Nutrition Facts Standard) -->
+        <div class="flex items-baseline justify-between pb-4 border-b-2 border-stone-900">
+            <div>
+                <span class="font-serif text-xs font-semibold uppercase tracking-wider text-stone-600 block">Energy</span>
+                <span class="text-[11px] text-stone-400 font-sans">Total Calories</span>
+            </div>
+            <div class="text-right">
+                <div class="flex items-baseline justify-end gap-1.5 font-mono">
+                    <span id="macro-calories" class="text-4xl sm:text-5xl font-bold tracking-tight text-stone-900 tabular-nums"
+                          th:text="${nutrition != null ? (nutrition.calories.stripTrailingZeros().scale() <= 0 ? nutrition.calories.toBigInteger().toString() : #numbers.formatDecimal(nutrition.calories, 1, 1)) : '0'}">1216</span>
+                    <span class="text-sm font-sans font-medium text-amber-700">kcal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3-Column Clean Macronutrient Ledger (Protein / Carbs / Fat) -->
+        <div class="grid grid-cols-3 divide-x divide-stone-200/80 pt-1 font-mono">
             <!-- Protein -->
-            <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sky-500/10 rounded-full blur-xl group-hover:bg-sky-500/20 transition-all"></div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-sky-400 tracking-wider uppercase flex items-center space-x-1.5">
-                        <i data-lucide="dumbbell" class="w-3.5 h-3.5 text-sky-400"></i>
-                        <span>Protein</span>
-                    </span>
-                    <span class="text-[9px] text-sky-300/60 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">4 kcal/g</span>
+            <div class="px-3 sm:px-4 first:pl-0">
+                <div class="flex items-center gap-1.5 text-stone-500 text-[10px] uppercase font-sans font-semibold tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-sky-500 flex-shrink-0"></span>
+                    <span>Protein</span>
                 </div>
-                <div class="mt-3 flex items-baseline space-x-1.5">
-                    <span id="macro-protein" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
-                          th:text="${nutrition != null ? nutrition.protein : '0'}">28.00</span>
-                    <span class="text-xs font-semibold text-sky-400">g</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span id="macro-protein" class="text-2xl sm:text-3xl font-semibold text-stone-900 tabular-nums"
+                          th:text="${nutrition != null ? (nutrition.protein.stripTrailingZeros().scale() <= 0 ? nutrition.protein.toBigInteger().toString() : #numbers.formatDecimal(nutrition.protein, 1, 1)) : '0'}">51</span>
+                    <span class="text-xs font-sans text-sky-700 font-medium">g</span>
                 </div>
-                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Lean mass synthesis</span>
+                <span class="text-[10px] text-stone-400 font-sans block mt-0.5">4 kcal/g</span>
             </div>
 
             <!-- Carbohydrates -->
-            <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all"></div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-emerald-400 tracking-wider uppercase flex items-center space-x-1.5">
-                        <i data-lucide="wheat" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Carbohydrates</span>
-                    </span>
-                    <span class="text-[9px] text-emerald-300/60 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">4 kcal/g</span>
+            <div class="px-3 sm:px-4">
+                <div class="flex items-center gap-1.5 text-stone-500 text-[10px] uppercase font-sans font-semibold tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 flex-shrink-0"></span>
+                    <span>Carbs</span>
                 </div>
-                <div class="mt-3 flex items-baseline space-x-1.5">
-                    <span id="macro-carbs" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
-                          th:text="${nutrition != null ? nutrition.carbohydrates : '0'}">60.00</span>
-                    <span class="text-xs font-semibold text-emerald-400">g</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span id="macro-carbs" class="text-2xl sm:text-3xl font-semibold text-stone-900 tabular-nums"
+                          th:text="${nutrition != null ? (nutrition.carbohydrates.stripTrailingZeros().scale() <= 0 ? nutrition.carbohydrates.toBigInteger().toString() : #numbers.formatDecimal(nutrition.carbohydrates, 1, 1)) : '0'}">118</span>
+                    <span class="text-xs font-sans text-emerald-800 font-medium">g</span>
                 </div>
-                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Glycogen recharge</span>
+                <span class="text-[10px] text-stone-400 font-sans block mt-0.5">4 kcal/g</span>
             </div>
 
-            <!-- Lipids (Fat) -->
-            <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 shadow-glow-card relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-rose-500/10 rounded-full blur-xl group-hover:bg-rose-500/20 transition-all"></div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-rose-400 tracking-wider uppercase flex items-center space-x-1.5">
-                        <i data-lucide="droplet" class="w-3.5 h-3.5 text-rose-400"></i>
-                        <span>Lipids (Fat)</span>
-                    </span>
-                    <span class="text-[9px] text-rose-300/60 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">9 kcal/g</span>
+            <!-- Fat -->
+            <div class="px-3 sm:px-4 last:pr-0">
+                <div class="flex items-center gap-1.5 text-stone-500 text-[10px] uppercase font-sans font-semibold tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0"></span>
+                    <span>Lipids (Fat)</span>
                 </div>
-                <div class="mt-3 flex items-baseline space-x-1.5">
-                    <span id="macro-fat" class="text-3xl font-extrabold text-white tabular-nums tracking-tight"
-                          th:text="${nutrition != null ? nutrition.fat : '0'}">55.00</span>
-                    <span class="text-xs font-semibold text-rose-400">g</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span id="macro-fat" class="text-2xl sm:text-3xl font-semibold text-stone-900 tabular-nums"
+                          th:text="${nutrition != null ? (nutrition.fat.stripTrailingZeros().scale() <= 0 ? nutrition.fat.toBigInteger().toString() : #numbers.formatDecimal(nutrition.fat, 1, 1)) : '0'}">59</span>
+                    <span class="text-xs font-sans text-rose-700 font-medium">g</span>
                 </div>
-                <span class="text-[11px] text-slate-400 block mt-1 font-sans">Essential fatty acids</span>
+                <span class="text-[10px] text-stone-400 font-sans block mt-0.5">9 kcal/g</span>
             </div>
         </div>
 
-        <!-- Modern Macro Ratio Contribution Bar -->
-        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                <span class="font-semibold text-slate-300 flex items-center space-x-1.5">
-                    <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span>Energy Ratio Breakdown</span>
-                </span>
-                <div class="flex items-center space-x-4 text-[10px]">
-                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-slate-300">Protein (4 kcal/g)</span></span>
-                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-slate-300">Carbs (4 kcal/g)</span></span>
-                    <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-slate-300">Fat (9 kcal/g)</span></span>
+        <!-- Sleek Energy Ratio Distribution Bar -->
+        <div class="pt-4 border-t border-stone-100">
+            <div class="flex items-center justify-between text-xs text-stone-600 mb-2">
+                <span class="font-serif italic text-stone-700">Caloric ratio distribution</span>
+                <div class="flex items-center space-x-4 text-[11px] font-mono">
+                    <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span class="text-stone-600">Protein</span></span>
+                    <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span class="text-stone-600">Carbs</span></span>
+                    <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-stone-600">Fat</span></span>
                 </div>
             </div>
-            <div class="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden flex p-0.5 border border-slate-800">
-                <div id="bar-protein" class="bg-gradient-to-r from-sky-500 to-sky-400 h-full rounded-l-full transition-all duration-300" style="width: 25%"></div>
-                <div id="bar-carbs" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all duration-300" style="width: 45%"></div>
-                <div id="bar-fat" class="bg-gradient-to-r from-rose-500 to-rose-400 h-full rounded-r-full transition-all duration-300" style="width: 30%"></div>
+            <div class="h-2 w-full bg-stone-100 rounded-full overflow-hidden flex">
+                <div id="bar-protein" class="bg-sky-500 h-full transition-all duration-300" style="width: 25%"></div>
+                <div id="bar-carbs" class="bg-emerald-600 h-full transition-all duration-300" style="width: 45%"></div>
+                <div id="bar-fat" class="bg-rose-500 h-full transition-all duration-300" style="width: 30%"></div>
             </div>
         </div>
+
     </div>
 
 </body>

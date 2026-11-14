@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -85,9 +86,17 @@ public class WeeklyMenuWebController {
             @RequestParam("mealTime") MealTime mealTime,
             @RequestParam("recipeId") Long recipeId,
             @RequestParam(name = "servings", defaultValue = "2") int servings,
+            @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
         WeeklyMenuResponseDTO updated = weeklyMenuService.assignMealToSlot(id, dayOfWeek, mealTime, recipeId, servings);
+
+        if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
+            populateBoardModel(model, updated);
+            return "menu/board";
+        }
+
         redirectAttributes.addFlashAttribute("successMessage", "Meal assigned to " + dayOfWeek + " " + mealTime);
         return "redirect:/menu?date=" + updated.weekStartDate();
     }
@@ -97,12 +106,29 @@ public class WeeklyMenuWebController {
             @PathVariable("id") Long id,
             @RequestParam("dayOfWeek") DayOfWeek dayOfWeek,
             @RequestParam("mealTime") MealTime mealTime,
+            @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
-        WeeklyMenuResponseDTO menu = weeklyMenuService.getWeeklyBoardById(id);
         weeklyMenuService.clearMealSlot(id, dayOfWeek, mealTime);
+        WeeklyMenuResponseDTO updated = weeklyMenuService.getWeeklyBoardById(id);
+
+        if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
+            populateBoardModel(model, updated);
+            return "menu/board";
+        }
+
         redirectAttributes.addFlashAttribute("successMessage", "Meal cleared from " + dayOfWeek + " " + mealTime);
-        return "redirect:/menu?date=" + menu.weekStartDate();
+        return "redirect:/menu?date=" + updated.weekStartDate();
+    }
+
+    private void populateBoardModel(Model model, WeeklyMenuResponseDTO menu) {
+        model.addAttribute("menu", menu);
+        model.addAttribute("targetDate", menu.weekStartDate());
+        model.addAttribute("availableRecipes", recipeService.listActiveCookbook(PageRequest.of(0, 100)).getContent());
+        model.addAttribute("groceryList", weeklyMenuService.generateWeeklyGroceryList(menu.id()));
+        model.addAttribute("daysOfWeek", DayOfWeek.values());
+        model.addAttribute("mealTimes", MealTime.values());
     }
 
     @PostMapping("/{id}/close")

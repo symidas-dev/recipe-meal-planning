@@ -2,143 +2,138 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title>FIFO Physical Pantry Inventory - CulinaryOS</title>
+    <title>Pantry Inventory - Atelier Culinaire</title>
 </head>
 <body>
 
-    <div id="page-content" x-data="{ statusFilter: 'ALL' }" class="space-y-8">
+    <div id="page-content" x-data="{ statusFilter: 'ALL' }" class="space-y-10">
 
         <!-- Barcode Error Alert -->
-        <div th:if="${barcodeError}" class="p-4 bg-rose-950/60 border border-rose-500/40 rounded-2xl text-rose-200 text-xs flex items-center justify-between shadow-lg">
+        <div th:if="${barcodeError}" class="p-4 bg-rose-50/90 border border-rose-200/90 rounded-2xl text-rose-950 text-xs flex items-center justify-between shadow-sm">
             <div class="flex items-center space-x-2.5">
-                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400"></i>
+                <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
                 <span th:text="${barcodeError}">Invalid GS1 EAN-13 code</span>
             </div>
-            <button onclick="this.parentElement.remove()" class="text-xs font-bold text-rose-400 hover:text-white p-1">✕</button>
+            <button onclick="this.parentElement.remove()" class="text-xs font-bold text-rose-600 hover:text-rose-950 p-1">✕</button>
         </div>
 
         <!-- Section Header with Quick Filters & Barcode Scan Toolbar -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
             <div>
-                <div class="flex items-center space-x-2 text-[11px] font-mono text-amber-400 font-semibold mb-1">
-                    <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
-                    <span>DOMESTIC FIFO INVENTORY</span>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight text-white">Physical Pantry Batches</h1>
-                <p class="text-xs text-slate-400 mt-1 max-w-xl">
-                    Physical batches tracked under strict First-In First-Out consumption queues with EAN-13 barcode validation.
+                <span class="text-xs font-serif italic text-emerald-800 font-semibold tracking-wide">
+                    Domestic Storage
+                </span>
+                <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 mt-1">
+                    Kitchen Pantry &amp; Stock
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 mt-2 max-w-xl font-sans">
+                    Physical ingredient batches tracked under strict First-In First-Out consumption queues with EAN-13 validation.
                 </p>
             </div>
 
             <!-- Toolbar: Status Filter & Barcode Lookup -->
             <div class="flex flex-wrap items-center gap-3">
                 <!-- Status Filter Segmented Control -->
-                <div class="flex items-center space-x-1 font-mono text-xs bg-slate-900 border border-slate-800 p-1 rounded-xl">
+                <div class="flex items-center space-x-1 text-xs bg-stone-100 p-1 rounded-full border border-stone-200">
                     <button @click="statusFilter = 'ALL'" type="button"
-                            :class="statusFilter === 'ALL' ? 'bg-slate-800 text-white font-bold shadow-sm' : 'text-slate-400 hover:text-white'"
-                            class="px-3 py-1.5 rounded-lg transition">ALL</button>
+                            :class="statusFilter === 'ALL' ? 'bg-white text-stone-900 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                            class="px-3.5 py-1.5 rounded-full transition">All</button>
                     <button @click="statusFilter = 'ACTIVE'" type="button"
-                            :class="statusFilter === 'ACTIVE' ? 'bg-emerald-500 text-slate-950 font-bold shadow-glow-emerald' : 'text-slate-400 hover:text-white'"
-                            class="px-3 py-1.5 rounded-lg transition">ACTIVE</button>
+                            :class="statusFilter === 'ACTIVE' ? 'bg-white text-emerald-800 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                            class="px-3.5 py-1.5 rounded-full transition">Active</button>
                     <button @click="statusFilter = 'QUEUED'" type="button"
-                            :class="statusFilter === 'QUEUED' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'"
-                            class="px-3 py-1.5 rounded-lg transition">QUEUED</button>
+                            :class="statusFilter === 'QUEUED' ? 'bg-white text-amber-800 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                            class="px-3.5 py-1.5 rounded-full transition">Queued</button>
                 </div>
 
                 <!-- Barcode Lookup Form -->
                 <form th:action="@{/pantry}" method="get" class="flex items-center space-x-2">
                     <div class="relative">
                         <input type="text" name="barcode" th:value="${searchedBarcode}" placeholder="Scan EAN-13..."
-                               class="w-48 pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 font-mono shadow-inner transition">
-                        <i data-lucide="barcode" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                               class="w-44 sm:w-48 pl-9 pr-3 py-2 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 font-mono shadow-paper transition">
+                        <i data-lucide="barcode" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
                     </div>
-                    <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/80 transition">
+                    <button type="submit" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold px-4 py-2 rounded-full border border-stone-200/90 transition shadow-paper">
                         Lookup
                     </button>
-                    <a th:if="${searchedBarcode != null and !searchedBarcode.isBlank()}" th:href="@{/pantry}" class="text-xs text-slate-400 hover:text-white font-medium pl-1">Reset</a>
+                    <a th:if="${searchedBarcode != null and !searchedBarcode.isBlank()}" th:href="@{/pantry}" class="text-xs text-stone-500 hover:text-stone-900 font-medium pl-1">Clear</a>
                 </form>
             </div>
         </div>
 
-        <!-- Physical Batches Modern Table -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-glow-card overflow-x-auto">
-            <table class="w-full text-left text-xs">
+        <!-- Physical Batches Table Card -->
+        <div class="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-paper overflow-x-auto">
+            <table class="w-full text-left text-xs font-sans">
                 <thead>
-                    <tr class="border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
-                        <th class="pb-3.5 font-semibold">Physical Batch / Theoretical Reference</th>
-                        <th class="pb-3.5 font-semibold">GS1 EAN-13 Code</th>
+                    <tr class="border-b border-stone-200 text-stone-400 font-mono uppercase text-[10px] tracking-wider">
+                        <th class="pb-3.5 font-semibold">Ingredient &amp; Brand</th>
+                        <th class="pb-3.5 font-semibold">GS1 EAN-13</th>
                         <th class="pb-3.5 font-semibold">Purchase Date</th>
-                        <th class="pb-3.5 font-semibold">Queue Status</th>
-                        <th class="pb-3.5 font-semibold text-right">Remaining & Depletion</th>
+                        <th class="pb-3.5 font-semibold">Status</th>
+                        <th class="pb-3.5 font-semibold text-right">Remaining Mass</th>
                         <th class="pb-3.5 font-semibold text-right">Initial Lot</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60 font-mono">
+                <tbody class="divide-y divide-stone-100 font-mono">
                     <tr th:each="batch : ${batches}"
                         th:data-status="${batch.status}"
                         x-show="statusFilter === 'ALL' || $el.getAttribute('data-status') === statusFilter"
-                        class="hover:bg-slate-800/30 transition">
+                        class="hover:bg-stone-50/60 transition">
 
                         <!-- Brand and Theoretical Component -->
                         <td class="py-4 font-sans">
-                            <span class="font-bold text-white block text-sm tracking-tight" th:text="${batch.brandName}">Arroz SOS redondo</span>
-                            <span class="text-[11px] text-slate-400 font-mono flex items-center space-x-1.5 mt-0.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="font-medium text-stone-900 block text-sm tracking-tight" th:text="${batch.brandName}">Arroz SOS redondo</span>
+                            <span class="text-[11px] text-stone-400 font-sans flex items-center space-x-1.5 mt-0.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
                                 <span th:text="'Ref: ' + ${batch.theoreticalIngredient.displayName}">Ref: Arroz</span>
                             </span>
                         </td>
 
                         <!-- Barcode -->
                         <td class="py-4">
-                            <span class="bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-lg font-mono font-medium text-[11px] flex items-center space-x-1.5 w-fit">
-                                <i data-lucide="barcode" class="w-3.5 h-3.5 text-slate-400"></i>
+                            <span class="bg-stone-50 text-stone-700 border border-stone-200 px-2.5 py-1 rounded-full font-mono text-[11px] flex items-center space-x-1.5 w-fit">
+                                <i data-lucide="barcode" class="w-3.5 h-3.5 text-stone-400"></i>
                                 <span th:text="${batch.barcodeEan13}">8456789012345</span>
                             </span>
                         </td>
 
                         <!-- Purchase Date -->
-                        <td class="py-4 text-slate-400 font-mono" th:text="${batch.purchaseDate}">2026-10-15</td>
+                        <td class="py-4 text-stone-500 font-mono" th:text="${batch.purchaseDate}">2026-10-15</td>
 
                         <!-- FIFO Status Badge -->
                         <td class="py-4">
                             <span th:if="${batch.status == T(hr.algebra.recipemealplanning.domain.enums.InventoryStatus).ACTIVE}"
-                                  class="bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center space-x-1.5 w-fit">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span>ACTIVE (IN USE)</span>
+                                  class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-medium flex items-center space-x-1.5 w-fit">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+                                <span>Active (In Use)</span>
                             </span>
                             <span th:if="${batch.status == T(hr.algebra.recipemealplanning.domain.enums.InventoryStatus).QUEUED}"
-                                  class="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center space-x-1.5 w-fit">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                <span>QUEUED (FIFO)</span>
+                                  class="bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-medium flex items-center space-x-1.5 w-fit">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                <span>Queued (FIFO)</span>
                             </span>
                         </td>
 
                         <!-- Depletion & Remaining Mass -->
-                        <td class="py-4 text-right font-bold text-white tabular-nums">
+                        <td class="py-4 text-right font-medium text-stone-900 tabular-nums">
                             <div class="flex flex-col items-end">
-                                <span class="text-sm font-extrabold text-white" th:text="${batch.remainingGrams} + ' g'">1000.00 g</span>
-                                <div class="w-28 bg-slate-950 rounded-full h-1.5 mt-1.5 overflow-hidden border border-slate-800"
+                                <span class="text-sm font-semibold text-stone-900" th:text="${batch.remainingGrams} + ' g'">1000.00 g</span>
+                                <div class="w-28 bg-stone-100 rounded-full h-1.5 mt-1.5 overflow-hidden"
                                      th:with="pct=${(batch.remainingGrams.doubleValue() / batch.initialGrams.doubleValue()) * 100}">
                                     <div class="h-full rounded-full transition-all"
                                          th:style="'width: ' + ${pct} + '%'"
-                                         th:classappend="${pct > 50 ? 'bg-emerald-400' : (pct > 20 ? 'bg-amber-400' : 'bg-rose-400')}">
-                                    </div>
+                                         th:classappend="${pct > 50} ? 'bg-emerald-600' : (${pct > 20} ? 'bg-amber-500' : 'bg-rose-500')"></div>
                                 </div>
                             </div>
                         </td>
 
-                        <!-- Initial Lot Mass -->
-                        <td class="py-4 text-right text-slate-400 tabular-nums font-mono" th:text="${batch.initialGrams} + ' g'">
+                        <!-- Initial Lot -->
+                        <td class="py-4 text-right text-stone-400 tabular-nums font-mono" th:text="${batch.initialGrams} + ' g'">
                             1000.00 g
                         </td>
                     </tr>
                 </tbody>
             </table>
-
-            <!-- Empty State -->
-            <div th:if="${#lists.isEmpty(batches)}" class="py-16 text-center text-slate-500 text-xs font-mono">
-                No physical batches found matching the filter criteria.
-            </div>
         </div>
 
     </div>

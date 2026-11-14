@@ -3,17 +3,18 @@
 <head><title>Footer Component</title></head>
 <body>
 
-    <!-- Reusable Footer Component -->
-    <footer th:fragment="footer" class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
+    <!-- Minimalist Editorial Colophon Component -->
+    <footer th:fragment="footer" class="border-t border-stone-200/80 bg-[#FAF8F5] py-6 text-xs text-stone-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center space-x-2 font-mono">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                <span>P20 Engine Active: Nominal O(1) Precomputed Nutrition + Dynamic Continuous Scaling</span>
+            <div class="flex items-center space-x-2">
+                <span class="font-serif italic text-stone-800">Atelier Culinaire</span>
+                <span class="text-stone-300">•</span>
+                <span>Seasonal recipe planning and balanced weekly meal management</span>
             </div>
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-4 font-mono text-[11px] text-stone-400">
                 <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories (kcal)</span></span>
                 <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein (g)</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Carbs (g)</span></span>
+                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Carbs (g)</span></span>
                 <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat (g)</span></span>
             </div>
         </div>

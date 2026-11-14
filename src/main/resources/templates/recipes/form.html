@@ -2,139 +2,143 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title>Register Formulation - CulinaryOS</title>
+    <title>New Recipe - Atelier Culinaire</title>
 </head>
 <body>
 
-    <div id="page-content" class="max-w-4xl mx-auto space-y-8">
+    <div id="page-content" class="max-w-4xl mx-auto space-y-10">
 
         <!-- Header -->
-        <div class="flex items-center justify-between pb-6 border-b border-slate-800">
+        <div class="flex items-center justify-between pb-6 border-b border-stone-200/90">
             <div>
-                <div class="flex items-center space-x-2 text-[11px] font-mono text-emerald-400 font-semibold mb-1">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                    <span>NEW MASTER FORMULATION</span>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight text-white">Register Recipe Specification</h1>
-                <p class="text-xs text-slate-400 mt-1">Define calibrated ingredients, sub-recipes, reference servings, and cooking steps.</p>
+                <span class="text-xs font-serif italic text-emerald-800 font-semibold tracking-wide">
+                    Recipe Composition
+                </span>
+                <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 mt-1"
+                    th:text="${isEdit} ? 'Edit Recipe: ' + ${recipeForm.title} : 'Compose New Recipe'">
+                    Compose New Recipe
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 mt-2 font-sans">
+                    Specify ingredients, portions, preparation times, and step-by-step culinary method.
+                </p>
             </div>
-            <a th:href="@{/recipes}" class="text-xs font-mono text-slate-400 hover:text-white flex items-center space-x-1.5 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
+            <a th:href="@{/recipes}" class="text-xs text-stone-600 hover:text-stone-900 flex items-center space-x-1.5 bg-white border border-stone-200 px-4 py-2 rounded-full shadow-paper transition">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                 <span>Cancel</span>
             </a>
         </div>
 
         <!-- Error Notification -->
-        <div th:if="${errorMessage}" class="p-4 bg-rose-950/60 border border-rose-500/40 rounded-2xl text-rose-200 text-xs flex items-start space-x-3 shadow-lg">
-            <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5"></i>
+        <div th:if="${errorMessage}" class="p-4 bg-rose-50/90 border border-rose-200/90 rounded-2xl text-rose-950 text-xs flex items-start space-x-3 shadow-sm">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5"></i>
             <div>
-                <span class="font-bold block">Validation or Cycle Error</span>
-                <span class="text-rose-300 mt-0.5 block" th:text="${errorMessage}">Dependency cycle or validation violation detected.</span>
+                <span class="font-bold block">Validation or Composition Error</span>
+                <span class="text-rose-800 mt-0.5 block" th:text="${errorMessage}">Dependency cycle or validation violation detected.</span>
             </div>
         </div>
 
         <!-- Formulation Form -->
-        <form th:action="@{/recipes}" th:object="${recipeForm}" method="post" class="space-y-8">
+        <form th:action="${isEdit} ? @{/recipes/{id}(id=${recipeId})} : @{/recipes}" th:object="${recipeForm}" method="post" class="space-y-8">
+            <input type="hidden" th:field="*{id}" th:if="${isEdit}">
 
             <!-- General Metadata Card -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-glow-card space-y-6">
-                <div class="flex items-center space-x-2 pb-4 border-b border-slate-800 text-sm font-bold text-white tracking-tight">
-                    <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
-                    <span>General Specification</span>
+            <div class="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-paper space-y-6">
+                <div class="flex items-center space-x-2 pb-4 border-b border-stone-100 text-sm font-medium text-stone-900 tracking-tight">
+                    <i data-lucide="info" class="w-4 h-4 text-emerald-800"></i>
+                    <span>Recipe Specifications</span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Title -->
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                            Formulation Title <span class="text-rose-400">*</span>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Recipe Title <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" th:field="*{title}" placeholder="e.g., Pechuga de pollo marinada con arroz basmati"
-                               class="w-full text-sm rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/50 px-4 py-2.5 font-medium transition shadow-inner">
-                        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="mt-1.5 text-xs text-rose-400 font-mono"></p>
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-stone-400 focus:bg-white px-4 py-3 font-medium transition">
+                        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="mt-1.5 text-xs text-rose-600 font-sans"></p>
                     </div>
 
                     <!-- Reference Servings -->
                     <div>
-                        <label class="block text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                            Reference Headcount (Servings) <span class="text-rose-400">*</span>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Yield (Reference Servings) <span class="text-rose-500">*</span>
                         </label>
                         <input type="number" th:field="*{referenceServings}" min="1" max="50"
-                               class="w-full text-sm rounded-xl bg-slate-950 border border-slate-700 text-white font-mono px-4 py-2.5 focus:ring-2 focus:ring-emerald-500/50 shadow-inner">
-                        <p th:if="${#fields.hasErrors('referenceServings')}" th:errors="*{referenceServings}" class="mt-1.5 text-xs text-rose-400 font-mono"></p>
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition">
+                        <p th:if="${#fields.hasErrors('referenceServings')}" th:errors="*{referenceServings}" class="mt-1.5 text-xs text-rose-600 font-sans"></p>
                     </div>
 
                     <!-- Prep Time -->
                     <div>
-                        <label class="block text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                            Preparation Time (Minutes) <span class="text-rose-400">*</span>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Preparation Time (Minutes) <span class="text-rose-500">*</span>
                         </label>
                         <input type="number" th:field="*{prepTimeMinutes}" min="0" max="600"
-                               class="w-full text-sm rounded-xl bg-slate-950 border border-slate-700 text-white font-mono px-4 py-2.5 focus:ring-2 focus:ring-emerald-500/50 shadow-inner">
-                        <p th:if="${#fields.hasErrors('prepTimeMinutes')}" th:errors="*{prepTimeMinutes}" class="mt-1.5 text-xs text-rose-400 font-mono"></p>
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition">
+                        <p th:if="${#fields.hasErrors('prepTimeMinutes')}" th:errors="*{prepTimeMinutes}" class="mt-1.5 text-xs text-rose-600 font-sans"></p>
                     </div>
 
                     <!-- Cook Time -->
-                    <div>
-                        <label class="block text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                            Cook Time (Minutes) <span class="text-rose-400">*</span>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Cook Time (Minutes) <span class="text-rose-500">*</span>
                         </label>
                         <input type="number" th:field="*{cookTimeMinutes}" min="0" max="600"
-                               class="w-full text-sm rounded-xl bg-slate-950 border border-slate-700 text-white font-mono px-4 py-2.5 focus:ring-2 focus:ring-emerald-500/50 shadow-inner">
-                        <p th:if="${#fields.hasErrors('cookTimeMinutes')}" th:errors="*{cookTimeMinutes}" class="mt-1.5 text-xs text-rose-400 font-mono"></p>
+                               class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 font-mono px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition">
+                        <p th:if="${#fields.hasErrors('cookTimeMinutes')}" th:errors="*{cookTimeMinutes}" class="mt-1.5 text-xs text-rose-600 font-sans"></p>
                     </div>
 
                     <!-- Instructions -->
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                            Step-by-Step Instructions (Markdown Supported) <span class="text-rose-400">*</span>
+                        <label class="block text-xs font-sans text-stone-600 mb-2 font-medium">
+                            Method &amp; Step-by-Step Instructions (Markdown Supported) <span class="text-rose-500">*</span>
                         </label>
                         <textarea th:field="*{instructions}" rows="5" placeholder="1. Calentar el aceite de oliva a fuego medio...&#10;2. Añadir la cebolla picada y pochar..."
-                                  class="w-full text-sm rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 font-sans px-4 py-3 focus:ring-2 focus:ring-emerald-500/50 shadow-inner"></textarea>
-                        <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}" class="mt-1.5 text-xs text-rose-400 font-mono"></p>
+                                  class="w-full text-sm rounded-2xl bg-stone-50 border border-stone-200 text-stone-900 placeholder-stone-400 font-sans px-4 py-3 focus:ring-2 focus:ring-stone-400 focus:bg-white transition"></textarea>
+                        <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}" class="mt-1.5 text-xs text-rose-600 font-sans"></p>
                     </div>
                 </div>
             </div>
 
             <!-- Formulation Line Items Card -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-glow-card space-y-6">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                    <div class="flex items-center space-x-2 text-sm font-bold text-white tracking-tight">
-                        <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Ingredients & Sub-Recipes Line Items</span>
+            <div class="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 shadow-paper space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+                    <div class="flex items-center space-x-2 text-sm font-medium text-stone-900 tracking-tight">
+                        <i data-lucide="layers" class="w-4 h-4 text-emerald-800"></i>
+                        <span>Ingredients &amp; Line Items</span>
                     </div>
                     <button type="button" onclick="addIngredientRow()"
-                            class="inline-flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                            class="inline-flex items-center space-x-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-4 py-2 rounded-full transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>Add Component</span>
+                        <span>Add Ingredient</span>
                     </button>
                 </div>
 
                 <div id="ingredient-rows-container" class="space-y-4">
-                    <!-- Template ingredient row -->
-                    <div class="ingredient-row p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col md:flex-row md:items-center gap-3">
+                    <div th:each="item, stat : *{items}" class="ingredient-row p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 flex flex-col md:flex-row md:items-center gap-3">
                         <div class="flex-1">
-                            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Canonical Ingredient</label>
-                            <select name="items[0].theoreticalIngredientId" class="w-full text-xs rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
-                                <option value="">-- Choose Canonical Ingredient --</option>
-                                <option th:each="ing : ${canonicalIngredients}" th:value="${ing.id}" th:text="${ing.displayName}">Aceite de oliva</option>
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Base Ingredient</label>
+                            <select th:name="'items[' + ${stat.index} + '].theoreticalIngredientId'" class="w-full text-xs rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
+                                <option value="">-- Choose Ingredient --</option>
+                                <option th:each="ing : ${availableIngredients}" th:value="${ing.id}" th:text="${ing.displayName}" th:selected="${ing.id == item.theoreticalIngredientId}">Olive oil</option>
                             </select>
                         </div>
 
                         <div class="w-32">
-                            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Amount</label>
-                            <input type="number" step="0.01" name="items[0].displayAmount" value="100.00" class="w-full text-xs font-mono rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Amount</label>
+                            <input type="number" step="0.01" th:name="'items[' + ${stat.index} + '].displayAmount'" th:value="${item.displayAmount != null ? item.displayAmount : 100.00}" class="w-full text-xs font-mono rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
                         </div>
 
                         <div class="w-36">
-                            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Unit</label>
-                            <select name="items[0].displayUnit" class="w-full text-xs font-mono rounded-xl bg-slate-900 border border-slate-700 text-white px-3 py-2">
-                                <option th:each="u : ${measurementUnits}" th:value="${u}" th:text="${u}">GRAM</option>
+                            <label class="block text-[11px] font-sans text-stone-500 mb-1">Unit</label>
+                            <select th:name="'items[' + ${stat.index} + '].displayUnit'" class="w-full text-xs font-mono rounded-xl bg-white border border-stone-200 text-stone-900 px-3 py-2.5">
+                                <option th:each="u : ${measurementUnits}" th:value="${u}" th:text="${u}" th:selected="${u == item.displayUnit}">GRAM</option>
                             </select>
                         </div>
 
-                        <div class="pt-4 md:pt-0">
-                            <button type="button" onclick="this.closest('.ingredient-row').remove()" class="p-2 text-slate-500 hover:text-rose-400 transition" title="Remove row">
+                        <div class="pt-4 md:pt-4">
+                            <button type="button" onclick="this.closest('.ingredient-row').remove()" class="p-2 text-stone-400 hover:text-rose-600 transition" title="Remove row">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -144,21 +148,22 @@
 
             <!-- Form Submission Bar -->
             <div class="flex items-center justify-between pt-4">
-                <a th:href="@{/recipes}" class="text-xs font-mono text-slate-400 hover:text-white">← Return to Cookbook</a>
+                <a th:href="@{/recipes}" class="text-xs text-stone-500 hover:text-stone-900 font-sans">← Return to Cookbook</a>
                 <button type="submit"
-                        class="inline-flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-6 py-3 rounded-xl shadow-glow-emerald transition active:scale-[0.98]">
+                        class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-6 py-3 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
                     <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>Register Formulation</span>
+                    <span th:text="${isEdit} ? 'Update Recipe' : 'Save Recipe'">Save Recipe</span>
                 </button>
             </div>
         </form>
 
         <!-- Dynamic Row Script -->
         <script>
-            let rowIndex = 1;
+            let rowIndex = document.querySelectorAll('.ingredient-row').length;
             function addIngredientRow() {
                 const container = document.getElementById('ingredient-rows-container');
-                const firstRow = container.querySelector('.ingredient-row');
+                const rows = container.querySelectorAll('.ingredient-row');
+                const firstRow = rows.length > 0 ? rows[0] : null;
                 if (!firstRow) return;
 
                 const clone = firstRow.cloneNode(true);
@@ -166,12 +171,18 @@
                 const amount = clone.querySelector('input[name$=".displayAmount"]');
                 const unit = clone.querySelector('select[name$=".displayUnit"]');
 
-                if (select) select.name = `items[${rowIndex}].theoreticalIngredientId`;
+                if (select) {
+                    select.name = `items[${rowIndex}].theoreticalIngredientId`;
+                    select.selectedIndex = 0;
+                }
                 if (amount) {
                     amount.name = `items[${rowIndex}].displayAmount`;
                     amount.value = "100.00";
                 }
-                if (unit) unit.name = `items[${rowIndex}].displayUnit`;
+                if (unit) {
+                    unit.name = `items[${rowIndex}].displayUnit`;
+                    unit.selectedIndex = 0;
+                }
 
                 rowIndex++;
                 container.appendChild(clone);

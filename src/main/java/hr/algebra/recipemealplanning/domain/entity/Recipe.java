@@ -115,6 +115,12 @@ public class Recipe implements NutritionalComponent {
         ingredient.unbindRecipe();
     }
 
+    public void clearIngredients() {
+        for (RecipeIngredient ingredient : new ArrayList<>(this.ingredients)) {
+            removeIngredient(ingredient);
+        }
+    }
+
     public void updateNominalNutrition(NutritionalInformation nutrition) {
         this.nominalNutrition = Objects.requireNonNull(nutrition, "nutrition must not be null");
     }

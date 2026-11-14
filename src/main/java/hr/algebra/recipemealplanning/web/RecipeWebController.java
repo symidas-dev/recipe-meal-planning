@@ -48,6 +48,11 @@ public class RecipeWebController {
     public String activeNav() {
         return "recipes";
     }
+    @ModelAttribute("measurementUnits")
+    public hr.algebra.recipemealplanning.domain.enums.MeasurementUnit[] measurementUnits() {
+        return hr.algebra.recipemealplanning.domain.enums.MeasurementUnit.values();
+    }
+
 
     @GetMapping("/")
     public String rootRedirect() {
@@ -108,6 +113,35 @@ public class RecipeWebController {
         populateFormCatalogs(model);
         return "recipes/form";
     }
+    @GetMapping("/recipes/{id}/edit")
+    public String editRecipeForm(@PathVariable("id") Long id, Model model) {
+        RecipeResponseDTO recipe = recipeService.getRecipeTechnicalSheet(id);
+        RecipeWebForm form = new RecipeWebForm();
+        form.setId(recipe.id());
+        form.setTitle(recipe.title());
+        form.setInstructions(recipe.instructions());
+        form.setReferenceServings(recipe.referenceServings());
+        form.setPrepTimeMinutes(recipe.prepTimeMinutes());
+        form.setCookTimeMinutes(recipe.cookTimeMinutes());
+
+        List<RecipeWebForm.RecipeItemWebForm> formItems = new ArrayList<>();
+        for (var ingredient : recipe.ingredients()) {
+            RecipeWebForm.RecipeItemWebForm item = new RecipeWebForm.RecipeItemWebForm();
+            item.setTheoreticalIngredientId(ingredient.theoreticalIngredientId());
+            item.setSubRecipeId(ingredient.subRecipeId());
+            item.setDisplayAmount(ingredient.displayAmount());
+            item.setDisplayUnit(ingredient.displayUnit());
+            formItems.add(item);
+        }
+        form.setItems(formItems);
+
+        model.addAttribute("recipeForm", form);
+        model.addAttribute("isEdit", true);
+        model.addAttribute("recipeId", id);
+        populateFormCatalogs(model);
+        return "recipes/form";
+    }
+
 
     @PostMapping("/recipes")
     public String createRecipe(
@@ -166,6 +200,67 @@ public class RecipeWebController {
             return "recipes/form";
         }
     }
+    @PostMapping("/recipes/{id}")
+    public String updateRecipe(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("recipeForm") RecipeWebForm form,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
+            model.addAttribute("recipeId", id);
+            populateFormCatalogs(model);
+            return "recipes/form";
+        }
+
+        try {
+            List<RecipeItemCommand> commandItems = new ArrayList<>();
+            for (RecipeWebForm.RecipeItemWebForm item : form.getItems()) {
+                if (item.getTheoreticalIngredientId() != null) {
+                    commandItems.add(RecipeItemCommand.ofCanonical(
+                            item.getTheoreticalIngredientId(),
+                            item.getDisplayAmount(),
+                            item.getDisplayUnit()
+                    ));
+                } else if (item.getSubRecipeId() != null) {
+                    commandItems.add(RecipeItemCommand.ofSubRecipe(
+                            item.getSubRecipeId(),
+                            item.getDisplayAmount(),
+                            item.getDisplayUnit()
+                    ));
+                } else {
+                    bindingResult.reject("item.missingTarget", "Each ingredient row must select an ingredient or a sub-recipe");
+                    model.addAttribute("isEdit", true);
+                    model.addAttribute("recipeId", id);
+                    populateFormCatalogs(model);
+                    return "recipes/form";
+                }
+            }
+
+            RecipeCreateCommand command = new RecipeCreateCommand(
+                    form.getTitle(),
+                    form.getInstructions(),
+                    form.getReferenceServings(),
+                    form.getPrepTimeMinutes(),
+                    form.getCookTimeMinutes(),
+                    commandItems
+            );
+
+            RecipeResponseDTO updated = recipeService.updateRecipe(id, command);
+            redirectAttributes.addFlashAttribute("successMessage", "Recipe '" + updated.title() + "' updated successfully.");
+            return "redirect:/recipes/" + updated.id();
+
+        } catch (CircularDependencyException | IllegalArgumentException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("isEdit", true);
+            model.addAttribute("recipeId", id);
+            populateFormCatalogs(model);
+            return "recipes/form";
+        }
+    }
+
 
     @PostMapping("/recipes/{id}/archive")
     public String archiveRecipe(
@@ -181,6 +276,7 @@ public class RecipeWebController {
         List<TheoreticalIngredient> ingredients = theoreticalIngredientRepository.findAll();
         List<RecipeResponseDTO> subRecipes = recipeService.listActiveCookbook(PageRequest.of(0, 100)).getContent();
         model.addAttribute("availableIngredients", ingredients);
+        model.addAttribute("canonicalIngredients", ingredients);
         model.addAttribute("availableSubRecipes", subRecipes);
     }
 }
