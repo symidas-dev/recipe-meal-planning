@@ -82,7 +82,7 @@ public class MealSlot {
             throw new IllegalArgumentException("servings must be strictly positive");
         }
         this.servings = servings;
-        this.actualNutrition = NutritionalInformation.ZERO;
+        this.recalculateActualNutrition();
     }
 
     public void adjustServings(int newServings) {
@@ -90,16 +90,33 @@ public class MealSlot {
             throw new IllegalArgumentException("servings must be strictly positive");
         }
         this.servings = newServings;
+        this.recalculateActualNutrition();
     }
 
     public void reassignRecipe(Recipe newRecipe) {
         this.recipe = Objects.requireNonNull(newRecipe, "recipe must not be null");
+        this.recalculateActualNutrition();
+    }
+
+    public void recalculateActualNutrition() {
+        if (this.recipe != null && this.recipe.getNominalNutrition() != null && this.recipe.getReferenceServings() > 0) {
+            java.math.BigDecimal factor = java.math.BigDecimal.valueOf(this.servings)
+                    .divide(java.math.BigDecimal.valueOf(this.recipe.getReferenceServings()), 4, java.math.RoundingMode.HALF_UP);
+            NutritionalInformation nominal = this.recipe.getNominalNutrition();
+            this.actualNutrition = new NutritionalInformation(
+                    nominal.calories().multiply(factor).setScale(2, java.math.RoundingMode.HALF_UP),
+                    nominal.protein().multiply(factor).setScale(2, java.math.RoundingMode.HALF_UP),
+                    nominal.carbohydrates().multiply(factor).setScale(2, java.math.RoundingMode.HALF_UP),
+                    nominal.fat().multiply(factor).setScale(2, java.math.RoundingMode.HALF_UP)
+            );
+        } else {
+            this.actualNutrition = NutritionalInformation.ZERO;
+        }
     }
 
     public void updateActualNutrition(NutritionalInformation nutrition) {
         this.actualNutrition = Objects.requireNonNull(nutrition, "nutrition must not be null");
     }
-
     void bindToWeeklyMenu(WeeklyMenu weeklyMenu) {
         this.weeklyMenu = Objects.requireNonNull(weeklyMenu, "weeklyMenu must not be null");
     }

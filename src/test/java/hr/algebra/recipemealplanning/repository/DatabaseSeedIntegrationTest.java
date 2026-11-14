@@ -52,7 +52,7 @@ class DatabaseSeedIntegrationTest {
                     .as("El catálogo semilla debe contar con una despensa inicial para demostración")
                     .hasSizeGreaterThanOrEqualTo(14);
 
-            Optional<TheoreticalIngredient> oliveOil = theoreticalIngredientRepository.findByCanonicalName("Aceite de oliva virgen extra");
+            Optional<TheoreticalIngredient> oliveOil = theoreticalIngredientRepository.findByCanonicalName("Extra Virgin Olive Oil");
             assertThat(oliveOil).isPresent();
             assertThat(oliveOil.get().getNominalNutritionPer100g().calories())
                     .isEqualByComparingTo(new BigDecimal("884.00"));
@@ -61,14 +61,14 @@ class DatabaseSeedIntegrationTest {
             assertThat(oliveOil.get().getStandardDensity())
                     .isEqualByComparingTo(new BigDecimal("0.92"));
 
-            Optional<TheoreticalIngredient> egg = theoreticalIngredientRepository.findByCanonicalName("Huevo de gallina");
+            Optional<TheoreticalIngredient> egg = theoreticalIngredientRepository.findByCanonicalName("Whole Egg");
             assertThat(egg).isPresent();
             assertThat(egg.get().getNominalNutritionPer100g().protein())
                     .isEqualByComparingTo(new BigDecimal("12.60"));
 
-            Optional<TheoreticalIngredient> potato = theoreticalIngredientRepository.findByCanonicalName("Patata");
+            Optional<TheoreticalIngredient> potato = theoreticalIngredientRepository.findByCanonicalName("Potato");
             assertThat(potato).isPresent();
-            assertThat(potato.get().getTaxonomyTag()).isEqualTo("Tubérculos");
+            assertThat(potato.get().getTaxonomyTag()).isEqualTo("Tubers & Roots");
         }
     }
 
@@ -79,23 +79,23 @@ class DatabaseSeedIntegrationTest {
         @Test
         @DisplayName("Debe precargar lotes de despensa con códigos EAN-13 válidos y orden FIFO por fecha")
         void shouldContainPantryBatchesWithValidEan13AndFifoOrder() {
-            TheoreticalIngredient basmati = theoreticalIngredientRepository.findByCanonicalName("Arroz basmati").orElseThrow();
+            TheoreticalIngredient basmati = theoreticalIngredientRepository.findByCanonicalName("Basmati Rice").orElseThrow();
 
             List<RawIngredient> queuedBatches = rawIngredientRepository.findFifoQueue(basmati);
             assertThat(queuedBatches)
                     .as("Debe haber al menos 1 lote de arroz basmati en cola QUEUED")
                     .hasSize(1);
-            assertThat(queuedBatches.get(0).getBrandName()).isEqualTo("Arroz Basmati SOS");
+            assertThat(queuedBatches.get(0).getBrandName()).isEqualTo("SOS Basmati Rice");
 
             Optional<RawIngredient> activeBatch = rawIngredientRepository.findActiveBatch(basmati);
             assertThat(activeBatch).isPresent();
-            assertThat(activeBatch.get().getBrandName()).isEqualTo("Arroz Basmati Sundari");
+            assertThat(activeBatch.get().getBrandName()).isEqualTo("Sundari Basmati Rice");
 
             // Búsqueda por código de barras GS1 EAN-13
             Barcode sundariBarcode = Barcode.of("8445678901235");
             List<RawIngredient> foundByBarcode = rawIngredientRepository.findByBarcode(sundariBarcode);
             assertThat(foundByBarcode).hasSize(1);
-            assertThat(foundByBarcode.get(0).getBrandName()).isEqualTo("Arroz Basmati Sundari");
+            assertThat(foundByBarcode.get(0).getBrandName()).isEqualTo("Sundari Basmati Rice");
         }
     }
 
@@ -113,7 +113,7 @@ class DatabaseSeedIntegrationTest {
                     .hasSizeGreaterThanOrEqualTo(2);
 
             Optional<Recipe> spanishOmelette = activeCookbook.getContent().stream()
-                    .filter(recipe -> "Tortilla de patatas tradicional".equals(recipe.getTitle()))
+                    .filter(recipe -> "Classic Spanish Potato Omelette".equals(recipe.getTitle()))
                     .findFirst();
 
             assertThat(spanishOmelette).isPresent();
@@ -134,7 +134,7 @@ class DatabaseSeedIntegrationTest {
 
             // Comprobamos la segunda receta (Pollo con arroz y verduras)
             Optional<Recipe> chickenRice = activeCookbook.getContent().stream()
-                    .filter(recipe -> "Pechuga de pollo con arroz basmati y verduras".equals(recipe.getTitle()))
+                    .filter(recipe -> "Sautéed Chicken Breast with Basmati Rice & Vegetables".equals(recipe.getTitle()))
                     .findFirst();
 
             assertThat(chickenRice).isPresent();

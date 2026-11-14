@@ -84,13 +84,16 @@ public class WeeklyMenu {
         Objects.requireNonNull(slot, "slot must not be null");
         slots.add(slot);
         slot.bindToWeeklyMenu(this);
+        recalculateWeeklyTotals();
     }
 
     public void removeSlot(MealSlot slot) {
         Objects.requireNonNull(slot, "slot must not be null");
         slots.remove(slot);
         slot.unbindWeeklyMenu();
+        recalculateWeeklyTotals();
     }
+
     public void removeSlotMatching(DayOfWeek dayOfWeek, MealTime mealTime) {
         slots.removeIf(slot -> {
             boolean matches = slot.getDayOfWeek() == dayOfWeek && slot.getMealTime() == mealTime;
@@ -99,19 +102,35 @@ public class WeeklyMenu {
             }
             return matches;
         });
+        recalculateWeeklyTotals();
     }
+
     public void assignOrUpdateSlot(Recipe recipe, DayOfWeek dayOfWeek, MealTime mealTime, int servings) {
         for (MealSlot existingSlot : slots) {
             if (existingSlot.getDayOfWeek() == dayOfWeek && existingSlot.getMealTime() == mealTime) {
                 existingSlot.reassignRecipe(recipe);
                 existingSlot.adjustServings(servings);
+                recalculateWeeklyTotals();
                 return;
             }
         }
         addSlot(new MealSlot(recipe, dayOfWeek, mealTime, servings));
     }
 
-
+    public void recalculateWeeklyTotals() {
+        NutritionalInformation nominalAccumulator = NutritionalInformation.ZERO;
+        NutritionalInformation actualAccumulator = NutritionalInformation.ZERO;
+        for (MealSlot slot : slots) {
+            if (slot.getRecipe() != null && slot.getRecipe().getNominalNutrition() != null) {
+                nominalAccumulator = nominalAccumulator.add(slot.getRecipe().getNominalNutrition());
+            }
+            if (slot.getActualNutrition() != null) {
+                actualAccumulator = actualAccumulator.add(slot.getActualNutrition());
+            }
+        }
+        this.totalWeekNutritionNominal = nominalAccumulator;
+        this.totalWeekNutritionActual = actualAccumulator;
+    }
 
     public void updateWeeklyTotals(NutritionalInformation nominal, NutritionalInformation actual) {
         this.totalWeekNutritionNominal = Objects.requireNonNull(nominal, "nominal nutrition must not be null");
