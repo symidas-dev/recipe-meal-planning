@@ -14,6 +14,7 @@ import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
@@ -71,6 +72,7 @@ public class WeeklyMenuService {
         return mapToResponseDTO(weeklyMenu);
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public WeeklyMenuResponseDTO assignMealToSlot(
             Long weeklyMenuId,
             DayOfWeek dayOfWeek,
@@ -98,6 +100,7 @@ public class WeeklyMenuService {
         return mapToResponseDTO(savedMenu);
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public void clearMealSlot(Long weeklyMenuId, DayOfWeek dayOfWeek, MealTime mealTime) {
         Objects.requireNonNull(weeklyMenuId, "weeklyMenuId must not be null");
         Objects.requireNonNull(dayOfWeek, "dayOfWeek must not be null");
@@ -115,6 +118,7 @@ public class WeeklyMenuService {
         weeklyMenuRepository.save(weeklyMenu);
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public void closeWeeklyBoard(Long weeklyMenuId) {
         Objects.requireNonNull(weeklyMenuId, "weeklyMenuId must not be null");
 

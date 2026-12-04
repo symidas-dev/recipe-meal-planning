@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Sign in - Atelier Culinaire</title>
+</head>
+<body>
+
+<div id="page-content" class="max-w-md mx-auto">
+    <div class="bg-white border border-stone-200/90 rounded-2xl shadow-paper p-8">
+
+        <span class="text-[11px] font-serif italic text-emerald-800 font-semibold tracking-wide">Members' Entrance</span>
+        <h1 class="font-serif text-3xl font-medium tracking-tight text-stone-900 mt-1">Sign in</h1>
+        <p class="text-xs sm:text-sm text-stone-500 mt-2 font-sans leading-relaxed">
+            Access your cookbook, weekly menus and pantry.
+        </p>
+
+        <div th:if="${param.logout}"
+             class="mt-5 p-3 bg-emerald-50/90 border border-emerald-200/90 rounded-xl text-emerald-950 text-xs font-medium" role="status">
+            You have been signed out.
+        </div>
+        <div th:if="${param.registered}"
+             class="mt-5 p-3 bg-emerald-50/90 border border-emerald-200/90 rounded-xl text-emerald-950 text-xs font-medium" role="status">
+            Account created. Sign in.
+        </div>
+        <div th:if="${param.error}"
+             class="mt-5 p-3 bg-rose-50/90 border border-rose-200/90 rounded-xl text-rose-950 text-xs font-medium" role="alert">
+            Invalid username or password.
+        </div>
+
+        <form th:action="@{/login}" method="post" class="mt-6 space-y-4">
+            <div>
+                <label for="username" class="block text-[11px] font-semibold uppercase tracking-wide text-stone-600">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required autofocus
+                       class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800/30 focus:border-emerald-800">
+            </div>
+            <div>
+                <label for="password" class="block text-[11px] font-semibold uppercase tracking-wide text-stone-600">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required
+                       class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800/30 focus:border-emerald-800">
+            </div>
+            <button type="submit"
+                    class="w-full inline-flex items-center justify-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-full px-4 py-2.5 text-xs font-semibold shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                <span>Sign in</span>
+            </button>
+        </form>
+
+        <p class="mt-6 text-xs text-stone-500 text-center font-sans">
+            Don't have an account?
+            <a th:href="@{/register}" class="font-semibold text-emerald-800 hover:text-emerald-900 transition-colors">Create one</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

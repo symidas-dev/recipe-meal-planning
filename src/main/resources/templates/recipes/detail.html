@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
     <title th:text="${recipe.title} + ' - Atelier Culinaire'">Recipe Detail - Atelier Culinaire</title>
@@ -61,7 +62,7 @@
                         <span>Print</span>
                     </button>
                     <!-- Edit Button -->
-                    <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}"
+                    <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}" sec:authorize="hasAnyRole('PLANNER','ADMIN')"
                        class="inline-flex items-center space-x-1.5 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold px-4 py-2.5 rounded-full border border-stone-200/90 shadow-paper transition">
                         <i data-lucide="edit-3" class="w-3.5 h-3.5 text-stone-400"></i>
                         <span>Edit Recipe</span>
@@ -69,7 +70,7 @@
 
 
                     <!-- Archive Form -->
-                    <form th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
+                    <form sec:authorize="hasAnyRole('PLANNER','ADMIN')" th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
                         <button type="submit"
                                 class="inline-flex items-center space-x-1.5 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-4 py-2.5 rounded-full border border-rose-200/80 transition">
                             <i data-lucide="archive" class="w-3.5 h-3.5 text-rose-500"></i>

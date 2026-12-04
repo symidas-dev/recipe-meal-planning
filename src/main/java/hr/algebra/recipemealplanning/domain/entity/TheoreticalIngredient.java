@@ -72,6 +72,10 @@ public class TheoreticalIngredient implements NutritionalComponent {
     public void deactivate() {
         this.isActive = false;
     }
+
+    public void activate() {
+        this.isActive = true;
+    }
     @Override
     public String getDisplayName() {
         return this.canonicalName;

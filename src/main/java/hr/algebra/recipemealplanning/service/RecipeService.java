@@ -19,6 +19,7 @@ import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +51,7 @@ public class RecipeService {
         this.recipeScalingEngine = Objects.requireNonNull(recipeScalingEngine, "recipeScalingEngine must not be null");
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public RecipeResponseDTO registerNewRecipe(RecipeCreateCommand recipeCreationCommand) {
         Objects.requireNonNull(recipeCreationCommand, "recipeCreationCommand must not be null");
 
@@ -91,6 +93,7 @@ public class RecipeService {
         Recipe savedRecipe = recipeRepository.save(newRecipe);
         return mapToResponseDTO(savedRecipe);
     }
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public RecipeResponseDTO updateRecipe(Long recipeId, RecipeCreateCommand command) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Objects.requireNonNull(command, "command must not be null");
@@ -158,6 +161,7 @@ public class RecipeService {
         return recipeScalingEngine.scaleRecipe(recipe, targetServings);
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public void archiveRecipeFromCookbook(Long recipeId) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Recipe recipe = recipeRepository.findById(recipeId)

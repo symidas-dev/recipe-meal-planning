@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Create account - Atelier Culinaire</title>
+</head>
+<body>
+
+<div id="page-content" class="max-w-md mx-auto">
+    <div class="bg-white border border-stone-200/90 rounded-2xl shadow-paper p-8">
+
+        <span class="text-[11px] font-serif italic text-emerald-800 font-semibold tracking-wide">New Diner</span>
+        <h1 class="font-serif text-3xl font-medium tracking-tight text-stone-900 mt-1">Create account</h1>
+        <p class="text-xs sm:text-sm text-stone-500 mt-2 font-sans leading-relaxed">
+            New accounts are read-only diners: browse the cookbook, weekly menus and grocery lists.
+        </p>
+
+        <form th:action="@{/register}" th:object="${registerForm}" method="post" class="mt-6 space-y-4">
+            <div>
+                <label for="username" class="block text-[11px] font-semibold uppercase tracking-wide text-stone-600">Username</label>
+                <input id="username" type="text" th:field="*{username}" autocomplete="username" required autofocus
+                       class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800/30 focus:border-emerald-800">
+                <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}"
+                   class="mt-1 text-xs text-rose-600 font-medium"></p>
+            </div>
+            <div>
+                <label for="password" class="block text-[11px] font-semibold uppercase tracking-wide text-stone-600">Password</label>
+                <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required
+                       class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800/30 focus:border-emerald-800">
+                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
+                   class="mt-1 text-xs text-rose-600 font-medium"></p>
+            </div>
+            <div>
+                <label for="confirmPassword" class="block text-[11px] font-semibold uppercase tracking-wide text-stone-600">Repeat password</label>
+                <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required
+                       class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800/30 focus:border-emerald-800">
+                <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"
+                   class="mt-1 text-xs text-rose-600 font-medium"></p>
+            </div>
+            <button type="submit"
+                    class="w-full inline-flex items-center justify-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-full px-4 py-2.5 text-xs font-semibold shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Create account</span>
+            </button>
+        </form>
+
+        <p class="mt-6 text-xs text-stone-500 text-center font-sans">
+            Already registered?
+            <a th:href="@{/login}" class="font-semibold text-emerald-800 hover:text-emerald-900 transition-colors">Sign in</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

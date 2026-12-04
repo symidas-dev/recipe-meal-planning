@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -105,6 +106,7 @@ public class RecipeWebController {
         return "recipes/detail";
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @GetMapping("/recipes/new")
     public String newRecipeForm(Model model) {
         if (!model.containsAttribute("recipeForm")) {
@@ -113,6 +115,7 @@ public class RecipeWebController {
         populateFormCatalogs(model);
         return "recipes/form";
     }
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @GetMapping("/recipes/{id}/edit")
     public String editRecipeForm(@PathVariable("id") Long id, Model model) {
         RecipeResponseDTO recipe = recipeService.getRecipeTechnicalSheet(id);
@@ -143,6 +146,7 @@ public class RecipeWebController {
     }
 
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/recipes")
     public String createRecipe(
             @Valid @ModelAttribute("recipeForm") RecipeWebForm form,
@@ -200,6 +204,7 @@ public class RecipeWebController {
             return "recipes/form";
         }
     }
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/recipes/{id}")
     public String updateRecipe(
             @PathVariable("id") Long id,
@@ -262,6 +267,7 @@ public class RecipeWebController {
     }
 
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/recipes/{id}/archive")
     public String archiveRecipe(
             @PathVariable("id") Long id,

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
     <title>The Kitchen Cookbook - Atelier Culinaire</title>
@@ -45,7 +46,7 @@
                 </form>
 
                 <!-- Primary CTA Button -->
-                <a th:href="@{/recipes/new}"
+                <a th:href="@{/recipes/new}" sec:authorize="hasAnyRole('PLANNER','ADMIN')"
                    class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>New Recipe</span>
@@ -74,7 +75,7 @@
                 No recipes match the selected criteria. Clear your search or caloric limit to browse the full cookbook.
             </p>
             <div class="mt-6">
-                <a th:href="@{/recipes/new}"
+                <a th:href="@{/recipes/new}" sec:authorize="hasAnyRole('PLANNER','ADMIN')"
                    class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Add First Recipe</span>

@@ -17,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -39,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(RecipeWebController.class)
 @Import(SecurityConfiguration.class)
+@WithMockUser(username = "planner", roles = "PLANNER")
 class RecipeWebControllerTest {
 
     @Autowired
@@ -310,6 +312,22 @@ class RecipeWebControllerTest {
                     .andExpect(flash().attributeExists("successMessage"));
 
             verify(recipeService).archiveRecipeFromCookbook(1L);
+        }
+    }
+
+    @Nested
+    @DisplayName("Autorización - Rol VIEWER es de solo lectura")
+    class RoleEnforcementTests {
+
+        @Test
+        @WithMockUser(username = "viewer", roles = "VIEWER")
+        @DisplayName("POST /recipes con rol VIEWER responde 403")
+        void viewerCannotCreateRecipe() throws Exception {
+            mockMvc.perform(post("/recipes")
+                            .param("title", "Intento")
+                            .param("instructions", "Sin permiso")
+                            .param("referenceServings", "2"))
+                    .andExpect(status().isForbidden());
         }
     }
 }
