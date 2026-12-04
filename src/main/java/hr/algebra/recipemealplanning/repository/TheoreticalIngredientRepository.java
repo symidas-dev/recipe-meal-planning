@@ -26,4 +26,6 @@ public interface TheoreticalIngredientRepository extends JpaRepository<Theoretic
     List<TheoreticalIngredient> findByCategory(@Param("categoryTag") TaxonomyTag categoryTag);
 
     Page<TheoreticalIngredient> findByIsActiveTrue(Pageable pageable);
+
+    List<TheoreticalIngredient> findByIsActiveTrueOrderByCanonicalNameAsc();
 }

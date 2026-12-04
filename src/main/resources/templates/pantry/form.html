@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Add pantry batch - Atelier Culinaire</title>
+</head>
+<body>
+
+<div id="page-content" class="max-w-3xl mx-auto space-y-8">
+
+    <div class="flex items-center justify-between pb-6 border-b border-stone-300/80">
+        <div>
+            <p class="field-label--meta">Pantry intake</p>
+            <h1 class="page-title">Add a physical batch</h1>
+            <p class="page-sub">
+                A batch is the real package on the shelf. It is classified under one canonical ingredient and
+                its nutrition is snapshotted at intake time.
+            </p>
+        </div>
+        <a th:href="@{/pantry}"
+           class="text-xs text-stone-600 hover:text-stone-900 flex items-center space-x-1.5 bg-white border border-stone-200 px-4 py-2 rounded-md shadow-paper transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="p-4 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-950 text-xs flex items-start space-x-3 shadow-sm">
+        <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5"></i>
+        <div>
+            <span class="font-bold block">Batch rejected</span>
+            <span class="text-rose-800 mt-0.5 block" th:text="${errorMessage}">Unknown canonical ingredient.</span>
+        </div>
+    </div>
+
+    <form th:action="@{/pantry/new}" th:object="${batchForm}" method="post" class="space-y-8">
+
+        <div class="surface panel space-y-6">
+            <div class="flex items-center space-x-2 pb-4 border-b border-stone-100 text-sm font-medium text-stone-900 tracking-tight">
+                <i data-lucide="package-plus" class="w-4 h-4 text-culinary-sage"></i>
+                <span>Batch specification</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="field-label" for="theoreticalIngredientId">
+                        Canonical ingredient <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="theoreticalIngredientId" th:field="*{theoreticalIngredientId}" class="select">
+                        <option value="">Select an ingredient…</option>
+                        <option th:each="ingredient : ${activeIngredients}"
+                                th:value="${ingredient.id}"
+                                th:text="${ingredient.canonicalName + ' · ' + #numbers.formatInteger(ingredient.nominalNutritionPer100g.calories, 1) + ' kcal/100 g'}">
+                            Potato · 77 kcal/100 g
+                        </option>
+                    </select>
+                    <p th:if="${#fields.hasErrors('theoreticalIngredientId')}"
+                       th:errors="*{theoreticalIngredientId}" class="field-error"></p>
+                    <p class="text-[11px] text-stone-500 mt-1.5">
+                        Only active canonical ingredients appear. Recipes reference these, never the physical batch.
+                    </p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="field-label" for="brandName">
+                        Brand <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="brandName" th:field="*{brandName}" class="input"
+                           placeholder="e.g. Hacendado Gran Selección" maxlength="120">
+                    <p th:if="${#fields.hasErrors('brandName')}" th:errors="*{brandName}" class="field-error"></p>
+                </div>
+
+                <div>
+                    <label class="field-label" for="barcodeEan13">GS1 EAN-13 (optional)</label>
+                    <input type="text" id="barcodeEan13" th:field="*{barcodeEan13}" class="input font-mono"
+                           inputmode="numeric" maxlength="13" placeholder="8480000123459">
+                    <p th:if="${#fields.hasErrors('barcodeEan13')}" th:errors="*{barcodeEan13}" class="field-error"></p>
+                    <p class="text-[11px] text-stone-500 mt-1.5">13 digits with a valid GS1 check digit.</p>
+                </div>
+
+                <div>
+                    <label class="field-label" for="purchaseDate">
+                        Purchase date <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="date" id="purchaseDate" th:field="*{purchaseDate}" class="input font-mono">
+                    <p th:if="${#fields.hasErrors('purchaseDate')}" th:errors="*{purchaseDate}" class="field-error"></p>
+                </div>
+
+                <div>
+                    <label class="field-label" for="initialGrams">
+                        Initial mass (g) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" id="initialGrams" th:field="*{initialGrams}" class="input font-mono"
+                           step="0.01" min="1" placeholder="1000.00">
+                    <p th:if="${#fields.hasErrors('initialGrams')}" th:errors="*{initialGrams}" class="field-error"></p>
+                </div>
+
+                <div class="md:col-span-2 p-4 bg-stone-50 border border-stone-200 rounded-md text-[11px] text-stone-600">
+                    <i data-lucide="info" class="w-3.5 h-3.5 inline-block align-text-bottom mr-1"></i>
+                    If the canonical ingredient already has an active batch on hand, the new batch enters the FIFO
+                    queue as <span class="font-semibold">Queued</span>; otherwise it becomes the
+                    <span class="font-semibold">Active</span> batch.
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+            <a th:href="@{/pantry}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Add batch</span>
+            </button>
+        </div>
+    </form>
+
+</div>
+</body>
+</html>
