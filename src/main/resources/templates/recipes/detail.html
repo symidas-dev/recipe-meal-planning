@@ -24,7 +24,7 @@
             <!-- Title & Primary Actions Row -->
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div>
-                    <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 leading-tight" th:text="${recipe.title}">
+                    <h1 class="page-title leading-tight" th:text="${recipe.title}">
                         Tortilla de patatas tradicional
                     </h1>
                     
@@ -32,11 +32,11 @@
                     <div class="flex flex-wrap items-center gap-6 pt-4 text-xs font-sans text-stone-600">
                         <div class="flex items-center space-x-2">
                             <i data-lucide="timer" class="w-4 h-4 text-stone-400"></i>
-                            <span>Prep: <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.prepTimeMinutes} + 'm'">20m</strong></span>
+                            <span>Prep: <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.prepTimeMinutes > 0 ? recipe.prepTimeMinutes + 'm' : '—'}">20m</strong></span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
-                            <span>Cook: <strong id="cook-time-display" class="text-stone-900 font-mono font-medium" th:text="${recipe.cookTimeMinutes} + 'm'">15m</strong></span>
+                            <span>Cook: <strong id="cook-time-display" class="text-stone-900 font-mono font-medium" th:text="${recipe.cookTimeMinutes > 0 ? recipe.cookTimeMinutes + 'm' : '—'}">15m</strong></span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <i data-lucide="users" class="w-4 h-4 text-emerald-700"></i>
@@ -46,32 +46,28 @@
                 </div>
 
                 <!-- Action Controls: Mela Cook Button, Print & Archive -->
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 lg:shrink-0">
                     <!-- Signature Warm Amber Cook Button (Mela Inspired) -->
                     <button @click="openCookingMode()" type="button"
-                            class="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
+                            class="btn btn-accent">
                         <i data-lucide="play" class="w-3.5 h-3.5 fill-stone-950"></i>
                         <span>Cook Mode</span>
                     </button>
 
                     <!-- Print Button -->
                     <button onclick="window.print()" type="button"
-                            class="inline-flex items-center space-x-1.5 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold px-4 py-2.5 rounded-full border border-stone-200/90 shadow-paper transition">
+                            class="btn btn-secondary">
                         <i data-lucide="printer" class="w-3.5 h-3.5 text-stone-400"></i>
                         <span>Print</span>
                     </button>
                     <!-- Edit Button -->
-                    <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}"
-                       class="inline-flex items-center space-x-1.5 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold px-4 py-2.5 rounded-full border border-stone-200/90 shadow-paper transition">
-                        <i data-lucide="edit-3" class="w-3.5 h-3.5 text-stone-400"></i>
-                        <span>Edit Recipe</span>
-                    </a>
+                    <a th:replace="~{components/ui :: btn-secondary(@{/recipes/{id}/edit(id=${recipe.id})}, 'Edit recipe', 'edit-3')}"></a>
 
 
                     <!-- Archive Form -->
                     <form th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
                         <button type="submit"
-                                class="inline-flex items-center space-x-1.5 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-4 py-2.5 rounded-full border border-rose-200/80 transition">
+                                class="btn btn-danger">
                             <i data-lucide="archive" class="w-3.5 h-3.5 text-rose-500"></i>
                             <span>Archive</span>
                         </button>
@@ -81,12 +77,15 @@
 
         </div>
 
+        <img th:if="${recipe.imageUrl != null}" th:src="${recipe.imageUrl}" th:alt="${recipe.title}"
+             class="detail-media" referrerpolicy="no-referrer">
+
         <!-- 2-Column Editorial Book Spread (NYT Cooking & Mela) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
             <!-- Left Column (5 Cols): Sticky Mise en Place & Interactive Servings Scaler -->
             <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-                <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-paper">
+                <div class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-8 shadow-paper">
                     
                     <!-- Card Header: Title & Prepped Counter -->
                     <div class="flex items-center justify-between pb-5 border-b border-stone-100">
@@ -95,25 +94,25 @@
                             <span class="text-xs text-stone-500 font-sans mt-0.5 block">Click items to check off</span>
                         </div>
                         <span x-text="checkedCount() + ' of ' + totalIngredients + ' ready'"
-                              class="text-[11px] font-sans px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-medium">
+                              class="text-[11px] font-sans px-3 py-1 rounded-md bg-emerald-50 text-culinary-sage border border-emerald-200/80 font-medium">
                             0 of 1 ready
                         </span>
                     </div>
 
                     <!-- Interactive Servings Scaler (Preserving All Required IDs) -->
-                    <div class="py-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="py-5 border-b border-stone-100 flex flex-col gap-3">
                         <div>
                             <span class="font-serif italic text-stone-900 font-medium text-sm">Servings</span>
                             <span class="text-stone-500 block text-xs mt-0.5">Scale for diners</span>
                         </div>
 
                         <!-- Stepper & Preset Pills -->
-                        <div class="flex items-center space-x-2">
-                            <div class="hidden sm:flex items-center space-x-1 text-xs font-mono">
-                                <button @click="setServings(1)" type="button" :class="currentServings === 1 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-full transition text-[11px]">1x</button>
-                                <button @click="setServings(2)" type="button" :class="currentServings === 2 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-full transition text-[11px]">2x</button>
-                                <button @click="setServings(4)" type="button" :class="currentServings === 4 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-full transition text-[11px]">4x</button>
-                                <button @click="setServings(6)" type="button" :class="currentServings === 6 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-full transition text-[11px]">6x</button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <div class="hidden lg:flex items-center space-x-1 text-xs font-mono">
+                                <button @click="setServings(1)" type="button" :class="currentServings === 1 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-md transition text-[11px]">1x</button>
+                                <button @click="setServings(2)" type="button" :class="currentServings === 2 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-md transition text-[11px]">2x</button>
+                                <button @click="setServings(4)" type="button" :class="currentServings === 4 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-md transition text-[11px]">4x</button>
+                                <button @click="setServings(6)" type="button" :class="currentServings === 6 ? 'bg-stone-900 text-white font-semibold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'" class="px-2 py-1 rounded-md transition text-[11px]">6x</button>
                             </div>
 
                             <div class="flex items-center border border-stone-200 rounded-full bg-stone-50 overflow-hidden shadow-inner">
@@ -131,7 +130,7 @@
 
                             <a id="server-sync-link" :href="'/recipes/' + recipeId + '?servings=' + currentServings"
                                th:href="@{/recipes/{id}(id=${recipe.id}, servings=${servings})}"
-                               class="text-[11px] font-sans text-emerald-800 hover:text-emerald-900 underline pl-1">
+                               class="text-[11px] font-sans text-culinary-sage hover:text-culinary-sage underline pl-1">
                                 Sync
                             </a>
                         </div>
@@ -151,14 +150,14 @@
                             <div class="flex items-start space-x-3 min-w-0">
                                 <!-- Checkbox -->
                                 <div class="mt-0.5 w-4 h-4 rounded-md border border-stone-300 flex items-center justify-center transition-colors group-hover:border-stone-400"
-                                     :class="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx')) ? 'bg-emerald-800 border-emerald-800 text-white' : 'bg-white'">
+                                     :class="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx')) ? 'bg-culinary-sage border-emerald-800 text-white' : 'bg-white'">
                                     <i data-lucide="check" class="w-3 h-3 text-white" x-show="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx'))"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <span class="text-sm font-sans font-medium text-stone-900 group-hover:text-emerald-800 transition-colors"
+                                    <span class="text-sm font-sans font-medium text-stone-900 group-hover:text-culinary-sage transition-colors"
                                           :class="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx')) ? 'line-through text-stone-400' : ''"
                                           th:text="${item.displayName}">Patata agria</span>
-                                    <span th:if="${item.subRecipeId != null}" class="ml-1 text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-full font-mono">Sub-Recipe</span>
+                                    <span th:if="${item.subRecipeId != null}" class="ml-1 text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-md font-mono">Sub-Recipe</span>
                                 </div>
                             </div>
 
@@ -171,7 +170,7 @@
                                           th:text="${item.displayUnit.name() == 'TABLESPOON' ? (item.displayAmount.compareTo(T(java.math.BigDecimal).ONE) > 0 ? 'tbsp' : 'tbsp') : (item.displayUnit.name() == 'TEASPOON' ? 'tsp' : (item.displayUnit.name() == 'GRAM' ? 'g' : (item.displayUnit.name() == 'KILOGRAM' ? 'kg' : (item.displayUnit.name() == 'MILLILITER' ? 'ml' : (item.displayUnit.name() == 'LITER' ? 'l' : '')))))}">g</span>
                                 </div>
                                 <span class="text-stone-400 block text-xs tabular-nums row-grams mt-0.5"
-                                      th:if="${item.displayUnit.name() != 'GRAM'}"
+                                      th:if="${item.displayUnit.name() != 'GRAM' and item.displayUnit.name() != 'UNIT'}"
                                       th:text="${item.canonicalGrams.stripTrailingZeros().toPlainString()} + ' g'">500 g</span>
                             </div>
                         </div>
@@ -184,7 +183,7 @@
             <div class="lg:col-span-7 space-y-8">
                 
                 <!-- Preparation Section -->
-                <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-paper">
+                <div class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-8 shadow-paper">
                     <div class="flex items-center justify-between pb-5 border-b border-stone-100 mb-6">
                         <h2 class="font-serif text-2xl font-medium text-stone-900 tracking-tight">Preparation</h2>
                         <button @click="openCookingMode()" type="button" class="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1 font-sans">
@@ -202,7 +201,12 @@
 
                 <!-- Editorial Nutrition Ledger -->
                 <div>
-                    <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition})}"></div>
+                    <th:block th:if="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
+                        <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition}, 'Nutritional profile per batch yield')}"></div>
+                    </th:block>
+                    <th:block th:unless="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
+                        <div class="surface panel notice">Nutrition data pending: this recipe uses imported ingredients without macro values.</div>
+                    </th:block>
                 </div>
 
             </div>
@@ -215,7 +219,7 @@
              @keydown.window.escape="closeCookingMode()"
              @keydown.window.arrow-right="nextStep()"
              @keydown.window.arrow-left="prevStep()"
-             class="fixed !inset-0 !m-0 !top-0 !left-0 !right-0 !bottom-0 w-screen h-screen z-[100] bg-[#1C1917] text-[#FAF8F5] flex flex-col justify-between p-6 sm:p-10 overflow-y-auto">
+             class="fixed !inset-0 !m-0 !top-0 !left-0 !right-0 !bottom-0 w-screen h-screen z-[100] bg-[#1C1917] text-[#EEF1E9] flex flex-col justify-between p-6 sm:p-10 overflow-y-auto">
             <div class="flex items-center justify-between border-b border-stone-800 pb-5 max-w-7xl mx-auto w-full">
                 <div class="flex items-center space-x-4">
                     <span class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
@@ -226,7 +230,7 @@
                 </div>
 
                 <div class="flex items-center space-x-4">
-                    <div class="flex items-center space-x-2 text-xs font-mono text-stone-400 bg-stone-900/80 border border-stone-800 px-3.5 py-1.5 rounded-full">
+                    <div class="flex items-center space-x-2 text-xs font-mono text-stone-400 bg-stone-900/80 border border-stone-800 px-3.5 py-1.5 rounded-md">
                         <span class="w-2 h-2 rounded-full" :class="wakeLockActive ? 'bg-emerald-400' : 'bg-stone-600'"></span>
                         <span x-text="wakeLockActive ? 'Screen Awake' : 'Normal Timeout'">Screen Awake</span>
                     </div>
@@ -243,7 +247,7 @@
                 
                 <!-- Main Step Instruction (2/3 width) -->
                 <div class="lg:col-span-8 space-y-6">
-                    <div class="inline-flex items-center space-x-2 text-xs font-serif italic text-amber-400 bg-amber-950/40 border border-amber-800/60 px-4 py-1.5 rounded-full">
+                    <div class="inline-flex items-center space-x-2 text-xs font-serif italic text-amber-400 bg-amber-950/40 border border-amber-800/60 px-4 py-1.5 rounded-md">
                         <span>Step <span x-text="activeStepIndex + 1">1</span> of <span x-text="parsedSteps.length">1</span></span>
                     </div>
 
@@ -261,7 +265,7 @@
                 </div>
 
                 <!-- Sticky Ingredients Reference Panel (1/3 width, Mela Benchmark) -->
-                <div class="lg:col-span-4 bg-stone-900/60 border border-stone-800/80 rounded-3xl p-6 backdrop-blur-md">
+                <div class="lg:col-span-4 bg-stone-900/60 border border-stone-800/80 rounded-lg p-6 backdrop-blur-md">
                     <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-4">
                         <h4 class="font-serif text-base font-medium text-stone-200">Ingredients Reference</h4>
                         <span class="text-xs font-mono text-amber-400" x-text="currentServings + ' servings'">4 servings</span>
@@ -288,7 +292,7 @@
             <!-- Focus Navigation Bottom Bar -->
             <div class="flex items-center justify-between border-t border-stone-800 pt-6 max-w-7xl mx-auto w-full">
                 <button :disabled="activeStepIndex === 0" @click="prevStep()" type="button"
-                        class="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 disabled:opacity-30 disabled:hover:bg-stone-900 text-stone-300 text-xs font-semibold flex items-center space-x-2 transition">
+                        class="px-6 py-3 rounded-md bg-stone-900 hover:bg-stone-800 disabled:opacity-30 disabled:hover:bg-stone-900 text-stone-300 text-xs font-semibold flex items-center space-x-2 transition">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span>Previous Step</span>
                 </button>
@@ -303,13 +307,13 @@
                 </div>
 
                 <button x-show="activeStepIndex < parsedSteps.length - 1" @click="nextStep()" type="button"
-                        class="px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-semibold flex items-center space-x-2 transition">
+                        class="btn btn-accent">
                     <span>Next Step</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
 
                 <button x-show="activeStepIndex >= parsedSteps.length - 1" @click="closeCookingMode()" type="button"
-                        class="px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center space-x-2 transition">
+                        class="px-6 py-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center space-x-2 transition">
                     <i data-lucide="check" class="w-4 h-4"></i>
                     <span>Finish Cooking</span>
                 </button>
@@ -430,7 +434,7 @@
                         // Fourier non-linear thermal scaling
                         const scaledCookTime = Math.round(this.baseCookTime * Math.pow(factor, 2.0 / 3.0));
                         const cookElem = document.getElementById('cook-time-display');
-                        if (cookElem) cookElem.textContent = scaledCookTime + 'm';
+                        if (cookElem) cookElem.textContent = this.baseCookTime > 0 ? scaledCookTime + 'm' : '—';
 
                         // Macros with natural integer/1-decimal display (no awkward .00)
                         const formatMacroValue = (val) => {

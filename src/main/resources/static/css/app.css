@@ -1,0 +1,220 @@
+/* Atelier Culinaire UI layer: tokens and components.
+   Layout stays in the templates; look lives here. */
+
+:root {
+  --canvas: #EEF1E9;
+  --surface: #FFFFFF;
+  --ink: #151A14;
+  --muted: #697262;
+  --line: #D7DCCF;
+  --line-soft: #EDF0EA;
+  --brand: #1E4D3A;
+  --brand-hover: #163A2B;
+  --saffron: #C67C05;
+  --danger: #B42318;
+  --danger-soft: #FEF3F2;
+  --danger-line: #FECDCA;
+  --radius: 8px;
+  --radius-sm: 6px;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Actions */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn svg { width: 14px; height: 14px; }
+
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-hover); }
+
+.btn-secondary { background: var(--surface); border-color: var(--line); color: #3A4336; }
+.btn-secondary:hover { background: #F6F7F3; }
+
+.btn-danger { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+.btn-danger:hover { background: #FEE4E2; }
+
+.btn-accent { background: var(--saffron); color: #151A14; }
+.btn-accent:hover { background: #A96704; }
+
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #E6EAE0; color: var(--ink); }
+
+/* Surfaces */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.panel { padding: 1.5rem; }
+@media (min-width: 640px) { .panel { padding: 2rem; } }
+
+/* Page masthead */
+.page-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 108;
+  line-height: 1.05;
+}
+.page-sub {
+  margin-top: 0.5rem;
+  max-width: 34rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Forms */
+.field-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4F584A;
+}
+.field-label--meta { font-size: 11px; font-weight: 400; color: var(--muted); margin-bottom: 0.25rem; }
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgb(30 77 58 / 0.12);
+}
+.input--lg { padding: 0.75rem 1rem; font-size: 14px; }
+.input--sm { padding: 0.45rem 0.75rem; font-size: 12px; }
+.textarea { min-height: 8rem; resize: vertical; line-height: 1.6; }
+
+.field-error {
+  margin-top: 0.375rem;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+/* Recipe card */
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s;
+}
+.card:hover { border-color: #BDC5B5; }
+.card-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--canvas);
+}
+.card-body { padding: 1.25rem; flex: 1; }
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.card-meta span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.card-meta svg { width: 14px; height: 14px; }
+.card-title {
+  margin-top: 1rem;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 108;
+}
+.card-title a:hover { color: var(--brand); }
+.card-ingredients {
+  margin-top: 0.625rem;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.card-macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line-soft);
+  font-size: 11px;
+}
+.macro-label { color: var(--muted); }
+.macro-value { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card-foot { padding: 0.75rem 1.25rem; border-top: 1px solid var(--line-soft); }
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 12px;
+  font-weight: 600;
+}
+.card-link:hover { color: var(--brand); }
+.card-link svg { width: 14px; height: 14px; }
+
+.notice {
+  padding: 0.75rem 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail-media {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+/* Print */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: var(--ink) !important; }
+  .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+}

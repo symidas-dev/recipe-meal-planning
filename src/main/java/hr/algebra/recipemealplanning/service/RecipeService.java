@@ -165,6 +165,14 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
+    public Page<RecipeResponseDTO> listActiveCookbookUnderCalories(BigDecimal maxCalories, Pageable pageable) {
+        Objects.requireNonNull(maxCalories, "maxCalories must not be null");
+        Objects.requireNonNull(pageable, "pageable must not be null");
+        return recipeRepository.findAvailableUnderCalorieLimit(maxCalories, pageable)
+                .map(this::mapToResponseDTO);
+    }
+
+    @Transactional(readOnly = true)
     public ScaledRecipeDTO scaleRecipeForHeadcount(Long recipeId, int targetServings) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Recipe recipe = recipeRepository.findRecipeWithIngredients(recipeId)

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" class="h-full bg-[#FAF8F5]">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="h-full bg-stone-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Atelier Culinaire</title>
-    <title id="defaultTitle">Atelier Culinaire - Luminous Editorial Cookbook & Meal Planning</title>
+    <title id="defaultTitle">Atelier Culinaire - Recipe & Meal Planning</title>
 
-    <!-- Editorial Typography: Newsreader (Editorial Serif) + Plus Jakarta Sans (Clean UI Body) + JetBrains Mono (Gram & Barcode Numerics) -->
+    <!-- One grotesque for the working surface; optical width carries the display voice. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS with Official Plugins -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
@@ -18,38 +18,39 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        serif: ['"Newsreader"', 'Georgia', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"Archivo"', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['"Archivo"', 'system-ui', 'sans-serif'],
+                        display: ['"Archivo"', 'system-ui', 'sans-serif'],
+                        mono: ['"Archivo"', 'ui-monospace', 'monospace'],
                     },
                     colors: {
                         stone: {
-                            50: '#FAF8F5',
-                            100: '#F5F2EC',
-                            200: '#E8E4DC',
-                            300: '#D5CFCE',
-                            400: '#A8A29E',
-                            500: '#78716C',
-                            600: '#57534E',
-                            700: '#44403C',
-                            800: '#292524',
-                            900: '#1C1917',
-                            950: '#0C0A09',
+                            50: '#EEF1E9',
+                            100: '#E6EAE0',
+                            200: '#D7DCCF',
+                            300: '#BDC5B5',
+                            400: '#8C9583',
+                            500: '#697262',
+                            600: '#4F584A',
+                            700: '#3A4336',
+                            800: '#262E24',
+                            900: '#151A14',
+                            950: '#0A0E0A',
                         },
                         culinary: {
-                            sage: '#2A5A3B',
-                            sageHover: '#1F432B',
+                            sage: '#1E4D3A',
+                            sageHover: '#163A2B',
                             olive: '#3D5A32',
-                            saffron: '#D97706',
-                            parchment: '#FAF8F5',
+                            saffron: '#C67C05',
+                            parchment: '#EEF1E9',
                             card: '#FFFFFF',
                         }
                     },
                     boxShadow: {
-                        'paper': '0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.04)',
-                        'paper-md': '0 4px 6px -1px rgba(28, 25, 23, 0.06), 0 2px 4px -2px rgba(28, 25, 23, 0.04)',
-                        'paper-lg': '0 10px 15px -3px rgba(28, 25, 23, 0.06), 0 4px 6px -4px rgba(28, 25, 23, 0.03)',
-                        'spread': '0 20px 25px -5px rgba(28, 25, 23, 0.05), 0 8px 10px -6px rgba(28, 25, 23, 0.03)',
+                        'paper': '0 1px 0 0 rgba(21, 26, 20, 0.05)',
+                        'paper-md': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
+                        'paper-lg': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
+                        'spread': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
                     }
                 }
             }
@@ -60,24 +61,15 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
     <style>
         [x-cloak] { display: none !important; }
-        .tabular-nums { font-variant-numeric: tabular-nums; }
-        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
         .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::before { content: "" !important; }
         .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::after { content: "" !important; }
-
-        /* Crisp paper scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-track { background: #EEF1E9; }
         ::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D5CFCE; }
-
-        @media print {
-            .no-print { display: none !important; }
-            body { background: #ffffff !important; color: #1C1917 !important; }
-            .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-        }
     </style>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -88,58 +80,38 @@
         });
     </script>
 </head>
-<body x-data="{ mobileNavOpen: false }" class="min-h-full bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-stone-200 selection:text-stone-900 flex flex-col">
+<body x-data="{ mobileNavOpen: false }" class="min-h-full bg-stone-50 text-stone-900 font-sans antialiased selection:bg-stone-200 selection:text-stone-900 flex flex-col">
 
-    <!-- Top Luminous Editorial App Bar -->
-    <header class="no-print sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-stone-200/80 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-20 flex items-center justify-between">
-                
-                <!-- Brand Title & Botanical Emblem -->
-                <div class="flex items-center space-x-3.5">
-                    <a th:href="@{/recipes}" class="flex items-center space-x-3 group">
-                        <div class="w-10 h-10 rounded-2xl bg-stone-900 text-stone-100 flex items-center justify-center font-serif italic font-bold text-lg shadow-paper transition-transform group-hover:scale-105">
-                            A
-                        </div>
-                        <div class="flex flex-col">
-                            <span class="font-serif text-lg font-medium tracking-tight text-stone-900 group-hover:text-emerald-800 transition-colors">Atelier Culinaire</span>
-                            <span class="text-[11px] font-sans tracking-wide text-stone-500 font-normal">Recipe &amp; Meal Planning</span>
-                        </div>
-                    </a>
-                </div>
+    <!-- App bar: flat workmanlike header, underline navigation -->
+    <header class="no-print sticky top-0 z-40 bg-stone-50/95 backdrop-blur border-b border-stone-300/80">
+        <div class="max-w-[1180px] mx-auto px-5 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-6">
 
-                <!-- Center Pill-Segmented Navigation (Cookbook / Menu / Pantry) -->
-                <nav class="hidden md:flex items-center bg-stone-100/90 p-1 rounded-full border border-stone-200/70 shadow-inner">
+                <a th:href="@{/recipes}" class="flex items-baseline gap-2.5 min-w-0">
+                    <span class="font-display display-tight text-[19px] font-semibold text-stone-900 whitespace-nowrap">Atelier Culinaire</span>
+                    <span class="hidden lg:inline text-[11px] text-stone-500 whitespace-nowrap">Recipes, menus, pantry</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-7 text-[13px]">
                     <a th:href="@{/recipes}"
-                       th:classappend="${activeNav == 'recipes'} ? 'bg-white text-stone-900 shadow-paper font-semibold' : 'text-stone-600 hover:text-stone-900'"
-                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition">
-                        <i data-lucide="book-open" class="w-3.5 h-3.5" th:classappend="${activeNav == 'recipes'} ? 'text-emerald-800' : 'text-stone-400'"></i>
-                        <span>Cookbook</span>
-                    </a>
+                       th:classappend="${activeNav == 'recipes'} ? 'text-stone-900 font-semibold border-stone-900' : 'text-stone-500 hover:text-stone-900 border-transparent'"
+                       class="border-b-2 pb-0.5 transition-colors">Cookbook</a>
                     <a th:href="@{/menu}"
-                       th:classappend="${activeNav == 'menu'} ? 'bg-white text-stone-900 shadow-paper font-semibold' : 'text-stone-600 hover:text-stone-900'"
-                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition">
-                        <i data-lucide="calendar" class="w-3.5 h-3.5" th:classappend="${activeNav == 'menu'} ? 'text-amber-600' : 'text-stone-400'"></i>
-                        <span>Weekly Menu</span>
-                    </a>
+                       th:classappend="${activeNav == 'menu'} ? 'text-stone-900 font-semibold border-stone-900' : 'text-stone-500 hover:text-stone-900 border-transparent'"
+                       class="border-b-2 pb-0.5 transition-colors">Weekly menu</a>
                     <a th:href="@{/pantry}"
-                       th:classappend="${activeNav == 'pantry'} ? 'bg-white text-stone-900 shadow-paper font-semibold' : 'text-stone-600 hover:text-stone-900'"
-                       class="flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs transition">
-                        <i data-lucide="package" class="w-3.5 h-3.5" th:classappend="${activeNav == 'pantry'} ? 'text-stone-700' : 'text-stone-400'"></i>
-                        <span>Pantry</span>
-                    </a>
+                       th:classappend="${activeNav == 'pantry'} ? 'text-stone-900 font-semibold border-stone-900' : 'text-stone-500 hover:text-stone-900 border-transparent'"
+                       class="border-b-2 pb-0.5 transition-colors">Pantry</a>
                 </nav>
 
-                <!-- Right Header Actions (New Recipe + Mobile Toggle) -->
-                <div class="flex items-center space-x-3">
-                    <a th:href="@{/recipes/new}"
-                       class="hidden sm:inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-full px-4 py-2 text-xs font-semibold shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>New Recipe</span>
-                    </a>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:block">
+                        <a th:replace="~{components/ui :: btn-primary(@{/recipes/new}, 'New recipe', 'plus')}"></a>
+                    </span>
 
-                    <!-- Mobile Hamburger Button -->
-                    <button @click="mobileNavOpen = !mobileNavOpen" type="button" class="md:hidden p-2 text-stone-600 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition">
+                    <button @click="mobileNavOpen = !mobileNavOpen" type="button"
+                            aria-label="Open navigation"
+                            class="md:hidden p-2 -mr-2 text-stone-600 hover:text-stone-900 rounded-md">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -147,59 +119,40 @@
             </div>
         </div>
 
-        <!-- Mobile Drawer Navigation Overlay -->
-        <div x-show="mobileNavOpen"
-             x-cloak
-             @keydown.window.escape="mobileNavOpen = false"
-             class="no-print relative z-50 md:hidden">
-            <div class="fixed inset-0 bg-stone-900/30 backdrop-blur-sm transition-opacity" @click="mobileNavOpen = false"></div>
-            <div class="fixed inset-y-0 right-0 w-72 bg-white border-l border-stone-200 p-6 flex flex-col justify-between shadow-2xl">
+        <div x-show="mobileNavOpen" x-cloak @keydown.window.escape="mobileNavOpen = false" class="no-print relative z-50 md:hidden">
+            <div class="fixed inset-0 bg-stone-900/25" @click="mobileNavOpen = false"></div>
+            <div class="fixed inset-y-0 right-0 w-72 bg-white border-l border-stone-200 p-6 flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-6">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-stone-900 text-white flex items-center justify-center font-serif italic font-bold text-sm">A</div>
-                            <span class="font-serif font-medium text-stone-900">Atelier Culinaire</span>
-                        </div>
-                        <button @click="mobileNavOpen = false" type="button" class="text-stone-400 hover:text-stone-900 p-1">
+                    <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-5">
+                        <span class="font-display text-sm font-semibold text-stone-900">Atelier Culinaire</span>
+                        <button @click="mobileNavOpen = false" type="button" aria-label="Close navigation" class="text-stone-500 hover:text-stone-900 p-1">
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
                     </div>
 
-                    <nav class="space-y-1.5 text-sm font-medium">
+                    <nav class="space-y-1 text-sm">
                         <a th:href="@{/recipes}"
-                           th:classappend="${activeNav == 'recipes'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'"
-                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition">
-                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-800"></i>
-                            <span>Cookbook</span>
-                        </a>
+                           th:classappend="${activeNav == 'recipes'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50'"
+                           class="block px-3 py-2.5 rounded-md transition-colors">Cookbook</a>
                         <a th:href="@{/menu}"
-                           th:classappend="${activeNav == 'menu'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'"
-                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition">
-                            <i data-lucide="calendar" class="w-4 h-4 text-amber-600"></i>
-                            <span>Weekly Menu</span>
-                        </a>
+                           th:classappend="${activeNav == 'menu'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50'"
+                           class="block px-3 py-2.5 rounded-md transition-colors">Weekly menu</a>
                         <a th:href="@{/pantry}"
-                           th:classappend="${activeNav == 'pantry'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'"
-                           class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition">
-                            <i data-lucide="package" class="w-4 h-4 text-stone-700"></i>
-                            <span>Pantry</span>
-                        </a>
+                           th:classappend="${activeNav == 'pantry'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50'"
+                           class="block px-3 py-2.5 rounded-md transition-colors">Pantry</a>
                     </nav>
                 </div>
 
-                <div class="pt-6 border-t border-stone-200">
-                    <a th:href="@{/recipes/new}"
-                       class="w-full flex items-center justify-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs py-2.5 rounded-full shadow-paper">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>New Recipe</span>
-                    </a>
-                </div>
+                <a th:href="@{/recipes/new}" class="flex items-center justify-center gap-1.5 bg-culinary-sage text-white text-xs font-semibold py-2.5 rounded-md">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>New recipe</span>
+                </a>
             </div>
         </div>
     </header>
 
     <!-- Main Dynamic Viewport Area -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <main class="flex-1 max-w-[1180px] w-full mx-auto px-5 lg:px-8 py-8 sm:py-10">
         <!-- Flash Message Notifications -->
         <div class="mb-6">
             <div th:replace="~{components/alerts :: flash-alerts}"></div>
@@ -211,20 +164,14 @@
         </div>
     </main>
 
-    <!-- Refined Editorial Colophon Footer -->
-    <footer class="no-print mt-auto border-t border-stone-200/80 bg-[#FAF8F5] py-8 text-xs text-stone-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center space-x-2.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
-                <span class="font-serif italic text-stone-700 font-medium">Atelier Culinaire</span>
-                <span class="text-stone-300">•</span>
-                <span>Seasonal recipe planning and balanced weekly meal management</span>
-            </div>
-            <div class="flex items-center space-x-4 font-mono text-[11px] text-stone-400">
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calories</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>Protein</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Carbs</span></span>
-                <span class="inline-flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Fat</span></span>
+    <footer class="no-print mt-auto border-t border-stone-300/80 bg-stone-50 py-6 text-xs text-stone-500">
+        <div class="max-w-[1180px] mx-auto px-5 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p class="text-stone-600">Seasonal recipe planning and balanced weekly meals.</p>
+            <div class="flex items-center gap-4 font-mono text-[11px] text-stone-500">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Calories</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Protein</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Carbs</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Fat</span>
             </div>
         </div>
     </footer>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>UI primitives</title></head>
+<body>
+
+    <!-- Shared action styles: one definition, every screen -->
+    <a th:fragment="btn-primary(href, label, icon)" th:href="${href}" class="btn btn-primary">
+        <i th:if="${icon != null}" th:attr="data-lucide=${icon}"></i>
+        <span th:text="${label}">Action</span>
+    </a>
+
+    <a th:fragment="btn-secondary(href, label, icon)" th:href="${href}" class="btn btn-secondary">
+        <i th:if="${icon != null}" th:attr="data-lucide=${icon}"></i>
+        <span th:text="${label}">Action</span>
+    </a>
+
+    <a th:fragment="btn-ghost(href, label)" th:href="${href}" class="btn btn-ghost">
+        <span th:text="${label}">Action</span>
+    </a>
+
+</body>
+</html>

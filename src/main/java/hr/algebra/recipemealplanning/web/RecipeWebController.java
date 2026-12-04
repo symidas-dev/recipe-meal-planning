@@ -67,20 +67,12 @@ public class RecipeWebController {
             Model model) {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-        Page<RecipeResponseDTO> recipesPage = recipeService.listActiveCookbook(pageable);
-
-        List<RecipeResponseDTO> filteredRecipes;
-        if (maxCalories != null && maxCalories.compareTo(BigDecimal.ZERO) > 0) {
-            filteredRecipes = recipesPage.getContent().stream()
-                    .filter(r -> r.nominalNutrition() != null &&
-                            r.nominalNutrition().calories().compareTo(maxCalories) <= 0)
-                    .toList();
-        } else {
-            filteredRecipes = recipesPage.getContent();
-        }
+        Page<RecipeResponseDTO> recipesPage = maxCalories != null && maxCalories.compareTo(BigDecimal.ZERO) > 0
+                ? recipeService.listActiveCookbookUnderCalories(maxCalories, pageable)
+                : recipeService.listActiveCookbook(pageable);
 
         model.addAttribute("recipesPage", recipesPage);
-        model.addAttribute("recipes", filteredRecipes);
+        model.addAttribute("recipes", recipesPage.getContent());
         model.addAttribute("maxCalories", maxCalories);
         return "recipes/list";
     }

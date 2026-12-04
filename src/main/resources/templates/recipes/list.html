@@ -11,14 +11,11 @@
         <!-- Editorial Masthead Section -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-stone-200/90">
             <div>
-                <span class="text-[11px] font-serif italic text-emerald-800 font-semibold tracking-wide">
-                    Seasonal Culinary Catalog
-                </span>
-                <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-stone-900 mt-1">
+                <h1 class="page-title mt-1">
                     The Kitchen Cookbook
                 </h1>
-                <p class="text-xs sm:text-sm text-stone-500 mt-2 max-w-xl font-sans leading-relaxed">
-                    Tested culinary recipes with balanced nutrition, flexible portions, and effortless meal planning for your table.
+                <p class="page-sub">
+                    Browse the cookbook, filter by calories, and open a recipe to scale servings.
                 </p>
             </div>
 
@@ -27,7 +24,7 @@
                 <!-- Client-Side Realtime Search -->
                 <div class="relative">
                     <input type="text" x-model="searchQuery" placeholder="Search recipes..."
-                           class="w-52 sm:w-60 pl-9 pr-4 py-2.5 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-stone-400 font-sans shadow-paper transition">
+                           class="input input--sm w-52 sm:w-60 pl-9">
                     <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
                 </div>
 
@@ -35,21 +32,14 @@
                 <form th:action="@{/recipes}" method="get" class="flex items-center space-x-2">
                     <div class="relative">
                         <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max kcal..."
-                               class="w-28 pl-7 pr-3 py-2.5 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-stone-400 font-mono shadow-paper transition">
+                               class="input input--sm w-28 pl-7">
                         <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 absolute left-2.5 top-3"></i>
                     </div>
-                    <button type="submit" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold px-4 py-2.5 rounded-full border border-stone-200/90 transition shadow-paper">
+                    <button type="submit" class="btn btn-secondary">
                         Filter
                     </button>
                     <a th:if="${maxCalories != null}" th:href="@{/recipes}" class="text-xs text-stone-500 hover:text-stone-900 font-medium pl-1">Clear</a>
                 </form>
-
-                <!-- Primary CTA Button -->
-                <a th:href="@{/recipes/new}"
-                   class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper hover:shadow-paper-md transition-all active:scale-[0.98]">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    <span>New Recipe</span>
-                </a>
             </div>
         </div>
 
@@ -63,10 +53,28 @@
             </div>
         </div>
 
+        <!-- Pagination: the cookbook holds more than one page -->
+        <nav th:if="${recipesPage.totalPages > 1}" aria-label="Cookbook pages"
+             class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-stone-200/90">
+            <p class="text-xs text-stone-500">
+                <span th:text="${recipesPage.number * recipesPage.size + 1}">1</span>–<span th:text="${recipesPage.number * recipesPage.size + recipesPage.numberOfElements}">12</span>
+                of <span th:text="${recipesPage.totalElements}">40</span> recipes
+            </p>
+            <div class="flex items-center gap-2">
+                <a th:if="${recipesPage.hasPrevious()}"
+                   th:href="@{/recipes(page=${recipesPage.number - 1}, maxCalories=${maxCalories})}"
+                   class="btn btn-secondary">Previous</a>
+                <span class="text-xs text-stone-500 px-2" th:text="${'Page ' + (recipesPage.number + 1) + ' of ' + recipesPage.totalPages}">Page 1 of 4</span>
+                <a th:if="${recipesPage.hasNext()}"
+                   th:href="@{/recipes(page=${recipesPage.number + 1}, maxCalories=${maxCalories})}"
+                   class="btn btn-secondary">Next</a>
+            </div>
+        </nav>
+
         <!-- Empty State Container -->
         <div th:if="${recipes == null or #lists.isEmpty(recipes)}"
-             class="bg-white rounded-3xl border border-dashed border-stone-300 p-12 text-center max-w-md mx-auto my-12 shadow-sm">
-            <div class="w-12 h-12 bg-stone-100 text-stone-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-stone-200 shadow-sm">
+             class="bg-white rounded-lg border border-dashed border-stone-300 p-12 text-center max-w-md mx-auto my-12 shadow-sm">
+            <div class="w-12 h-12 bg-stone-100 text-stone-600 rounded-md flex items-center justify-center mx-auto mb-4 border border-stone-200 shadow-sm">
                 <i data-lucide="book-open" class="w-6 h-6"></i>
             </div>
             <h3 class="font-serif text-xl font-medium text-stone-900 tracking-tight">No recipes found</h3>
@@ -74,11 +82,7 @@
                 No recipes match the selected criteria. Clear your search or caloric limit to browse the full cookbook.
             </p>
             <div class="mt-6">
-                <a th:href="@{/recipes/new}"
-                   class="inline-flex items-center space-x-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-paper transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Add First Recipe</span>
-                </a>
+                <a th:replace="~{components/ui :: btn-primary(@{/recipes/new}, 'Add first recipe', 'plus')}"></a>
             </div>
         </div>
 
