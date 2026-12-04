@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Document head fragment</title></head>
+<body>
+
+<th:block th:fragment="headContent(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Atelier Culinaire</title>
+    <title id="defaultTitle">Atelier Culinaire - Luminous Editorial Cookbook & Meal Planning</title>
+
+    <!-- Editorial Typography: Newsreader (Editorial Serif) + Plus Jakarta Sans (Clean UI Body) + JetBrains Mono (Gram & Barcode Numerics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS with Official Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Newsreader"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#FAF8F5',
+                            100: '#F5F2EC',
+                            200: '#E8E4DC',
+                            300: '#D5CFCE',
+                            400: '#A8A29E',
+                            500: '#78716C',
+                            600: '#57534E',
+                            700: '#44403C',
+                            800: '#292524',
+                            900: '#1C1917',
+                            950: '#0C0A09',
+                        },
+                        culinary: {
+                            sage: '#2A5A3B',
+                            sageHover: '#1F432B',
+                            olive: '#3D5A32',
+                            saffron: '#D97706',
+                            parchment: '#FAF8F5',
+                            card: '#FFFFFF',
+                        }
+                    },
+                    boxShadow: {
+                        'paper': '0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.04)',
+                        'paper-md': '0 4px 6px -1px rgba(28, 25, 23, 0.06), 0 2px 4px -2px rgba(28, 25, 23, 0.04)',
+                        'paper-lg': '0 10px 15px -3px rgba(28, 25, 23, 0.06), 0 4px 6px -4px rgba(28, 25, 23, 0.03)',
+                        'spread': '0 20px 25px -5px rgba(28, 25, 23, 0.05), 0 8px 10px -6px rgba(28, 25, 23, 0.03)',
+                    }
+                }
+            }
+        }
+    </script>
+
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::before { content: "" !important; }
+        .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::after { content: "" !important; }
+
+        /* Crisp paper scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D5CFCE; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #1C1917 !important; }
+            .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) window.lucide.createIcons();
+        });
+        document.addEventListener('alpine:initialized', function () {
+            if (window.lucide) window.lucide.createIcons();
+        });
+    </script>
+</th:block>
+
+</body>
+</html>
