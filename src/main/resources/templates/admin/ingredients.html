@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Canonical catalog - Atelier Culinaire</title>
+</head>
+<body>
+
+<div id="page-content" class="space-y-8">
+
+    <div class="pb-8 border-b border-stone-300/80">
+        <p class="field-label--meta">Administration</p>
+        <h1 class="page-title">Canonical catalog</h1>
+        <p class="page-sub">
+            Admin only. Inactive ingredients leave new-recipe searches but stay referenced by historical recipes.
+        </p>
+    </div>
+
+    <div class="surface overflow-hidden">
+        <table class="w-full text-xs">
+            <thead class="bg-stone-100 text-stone-500">
+                <tr>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Name</th>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Category</th>
+                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3">kcal / 100 g</th>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Status</th>
+                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="ingredient : ${ingredients}"
+                    class="border-t border-[#EDF0EA] hover:bg-stone-50 transition-colors">
+                    <td class="px-5 py-3 font-medium text-stone-900" th:text="${ingredient.canonicalName}">Flour</td>
+                    <td class="px-5 py-3 text-stone-500" th:text="${ingredient.taxonomyTag}">PANTRY</td>
+                    <td class="px-5 py-3 text-right font-mono tabular-nums text-stone-700"
+                        th:text="${#numbers.formatInteger(ingredient.nominalNutritionPer100g.calories, 1)}">364</td>
+                    <td class="px-5 py-3">
+                        <span th:if="${ingredient.active}"
+                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-semibold">Active</span>
+                        <span th:unless="${ingredient.active}"
+                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-stone-300 bg-stone-100 text-stone-600 text-[11px] font-semibold">Inactive</span>
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                        <form th:action="@{/admin/ingredients/{id}/toggle(id=${ingredient.id})}" method="post" class="inline">
+                            <button type="submit" class="btn btn-secondary"
+                                    th:text="${ingredient.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ingredients)}">
+                    <td colspan="5" class="px-5 py-10 text-center text-stone-500 text-xs notice">No canonical ingredients registered.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

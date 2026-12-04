@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout-auth :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Create account - Atelier Culinaire</title>
+</head>
+<body>
+
+<div id="page-content" class="surface panel">
+
+    <p class="field-label--meta">New diner</p>
+    <h1 class="page-title text-3xl">Create account</h1>
+    <p class="page-sub">
+        New accounts are read-only diners: browse the cookbook, weekly menus and grocery lists.
+    </p>
+
+    <form th:action="@{/register}" th:object="${registerForm}" method="post" class="mt-6 space-y-4">
+        <div>
+            <label for="username" class="field-label">Username</label>
+            <input id="username" type="text" th:field="*{username}" autocomplete="username" required autofocus class="input">
+            <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="field-error"></p>
+        </div>
+        <div>
+            <label for="password" class="field-label">Password</label>
+            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required class="input">
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="field-error"></p>
+        </div>
+        <div>
+            <label for="confirmPassword" class="field-label">Repeat password</label>
+            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required class="input">
+            <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="field-error"></p>
+        </div>
+        <button type="submit" class="btn btn-primary w-full justify-center">
+            <i data-lucide="user-plus"></i>
+            <span>Create account</span>
+        </button>
+    </form>
+
+    <p class="mt-6 text-xs text-stone-500">
+        Already registered?
+        <a th:href="@{/login}" class="font-semibold text-culinary-sage hover:underline">Sign in</a>
+    </p>
+
+</div>
+</body>
+</html>

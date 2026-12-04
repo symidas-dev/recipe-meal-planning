@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
     <title>The Kitchen Cookbook - Atelier Culinaire</title>
@@ -82,7 +83,9 @@
                 No recipes match the selected criteria. Clear your search or caloric limit to browse the full cookbook.
             </p>
             <div class="mt-6">
-                <a th:replace="~{components/ui :: btn-primary(@{/recipes/new}, 'Add first recipe', 'plus')}"></a>
+                <th:block sec:authorize="hasAnyRole('PLANNER','ADMIN')">
+                    <a th:replace="~{components/ui :: btn-primary(@{/recipes/new}, 'Add first recipe', 'plus')}"></a>
+                </th:block>
             </div>
         </div>
 

@@ -9,6 +9,7 @@ import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,6 +70,7 @@ public class WeeklyMenuWebController {
         return "menu/board";
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/create")
     public String createBoardForDate(
             @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -79,6 +81,7 @@ public class WeeklyMenuWebController {
         return "redirect:/menu?date=" + created.weekStartDate();
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/{id}/slot")
     public String assignSlot(
             @PathVariable("id") Long id,
@@ -101,6 +104,7 @@ public class WeeklyMenuWebController {
         return "redirect:/menu?date=" + updated.weekStartDate();
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/{id}/slot/clear")
     public String clearSlot(
             @PathVariable("id") Long id,
@@ -131,6 +135,7 @@ public class WeeklyMenuWebController {
         model.addAttribute("mealTimes", MealTime.values());
     }
 
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/{id}/close")
     public String closeBoard(
             @PathVariable("id") Long id,

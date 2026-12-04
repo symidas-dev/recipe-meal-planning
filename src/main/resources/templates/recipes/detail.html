@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
     <title th:text="${recipe.title} + ' - Atelier Culinaire'">Recipe Detail - Atelier Culinaire</title>
@@ -61,11 +62,13 @@
                         <span>Print</span>
                     </button>
                     <!-- Edit Button -->
-                    <a th:replace="~{components/ui :: btn-secondary(@{/recipes/{id}/edit(id=${recipe.id})}, 'Edit recipe', 'edit-3')}"></a>
+                    <th:block sec:authorize="hasAnyRole('PLANNER','ADMIN')">
+                        <a th:replace="~{components/ui :: btn-secondary(@{/recipes/{id}/edit(id=${recipe.id})}, 'Edit recipe', 'edit-3')}"></a>
+                    </th:block>
 
 
                     <!-- Archive Form -->
-                    <form th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
+                    <form sec:authorize="hasAnyRole('PLANNER','ADMIN')" th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
                         <button type="submit"
                                 class="btn btn-danger">
                             <i data-lucide="archive" class="w-3.5 h-3.5 text-rose-500"></i>

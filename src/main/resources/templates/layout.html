@@ -1,84 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" class="h-full bg-stone-50">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" class="h-full bg-stone-50">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Atelier Culinaire</title>
-    <title id="defaultTitle">Atelier Culinaire - Recipe & Meal Planning</title>
-
-    <!-- One grotesque for the working surface; optical width carries the display voice. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS with Official Plugins -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Archivo"', 'system-ui', '-apple-system', 'sans-serif'],
-                        serif: ['"Archivo"', 'system-ui', 'sans-serif'],
-                        display: ['"Archivo"', 'system-ui', 'sans-serif'],
-                        mono: ['"Archivo"', 'ui-monospace', 'monospace'],
-                    },
-                    colors: {
-                        stone: {
-                            50: '#EEF1E9',
-                            100: '#E6EAE0',
-                            200: '#D7DCCF',
-                            300: '#BDC5B5',
-                            400: '#8C9583',
-                            500: '#697262',
-                            600: '#4F584A',
-                            700: '#3A4336',
-                            800: '#262E24',
-                            900: '#151A14',
-                            950: '#0A0E0A',
-                        },
-                        culinary: {
-                            sage: '#1E4D3A',
-                            sageHover: '#163A2B',
-                            olive: '#3D5A32',
-                            saffron: '#C67C05',
-                            parchment: '#EEF1E9',
-                            card: '#FFFFFF',
-                        }
-                    },
-                    boxShadow: {
-                        'paper': '0 1px 0 0 rgba(21, 26, 20, 0.05)',
-                        'paper-md': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
-                        'paper-lg': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
-                        'spread': '0 1px 0 0 rgba(21, 26, 20, 0.08)',
-                    }
-                }
-            }
-        }
-    </script>
-
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-
-    <style>
-        [x-cloak] { display: none !important; }
-        .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::before { content: "" !important; }
-        .prose :where(code):not(:where([class~="not-prose"],[class~="not-prose"] *))::after { content: "" !important; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #EEF1E9; }
-        ::-webkit-scrollbar-thumb { background: #E8E4DC; border-radius: 9999px; }
-    </style>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (window.lucide) window.lucide.createIcons();
-        });
-        document.addEventListener('alpine:initialized', function () {
-            if (window.lucide) window.lucide.createIcons();
-        });
-    </script>
+    <th:block th:replace="~{components/head :: headContent(${pageTitle})}"></th:block>
 </head>
 <body x-data="{ mobileNavOpen: false }" class="min-h-full bg-stone-50 text-stone-900 font-sans antialiased selection:bg-stone-200 selection:text-stone-900 flex flex-col">
 
@@ -105,7 +29,9 @@
                 </nav>
 
                 <div class="flex items-center gap-3">
-                    <span class="hidden sm:block">
+                    <div th:replace="~{components/auth-nav :: auth-nav}"></div>
+
+                    <span class="hidden sm:block" sec:authorize="hasAnyRole('PLANNER','ADMIN')">
                         <a th:replace="~{components/ui :: btn-primary(@{/recipes/new}, 'New recipe', 'plus')}"></a>
                     </span>
 
@@ -143,10 +69,14 @@
                     </nav>
                 </div>
 
-                <a th:href="@{/recipes/new}" class="flex items-center justify-center gap-1.5 bg-culinary-sage text-white text-xs font-semibold py-2.5 rounded-md">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>New recipe</span>
-                </a>
+                <div class="pt-4 border-t border-stone-200 space-y-3">
+                    <div th:replace="~{components/auth-nav :: auth-nav}" class="justify-center"></div>
+
+                    <a th:href="@{/recipes/new}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="flex items-center justify-center gap-1.5 bg-culinary-sage text-white text-xs font-semibold py-2.5 rounded-md">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New recipe</span>
+                    </a>
+                </div>
             </div>
         </div>
     </header>

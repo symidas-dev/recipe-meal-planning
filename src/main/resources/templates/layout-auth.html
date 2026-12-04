@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="h-full bg-stone-50">
+<head>
+    <th:block th:replace="~{components/head :: headContent(${pageTitle})}"></th:block>
+</head>
+<body class="min-h-full bg-stone-50 text-stone-900 font-sans antialiased flex flex-col">
+
+    <!-- Entry screens carry the brand only: no app navigation, no session actions -->
+    <header class="pt-10 pb-8">
+        <div class="max-w-[1180px] mx-auto px-5 lg:px-8">
+            <a th:href="@{/login}" class="inline-flex items-baseline gap-2.5">
+                <span class="font-display text-[19px] font-semibold text-stone-900">Atelier Culinaire</span>
+                <span class="hidden sm:inline text-[11px] text-stone-500">Recipes, menus, pantry</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-md mx-auto px-5 pb-16">
+        <div th:replace="${content}">
+            <!-- Content fragment injected here -->
+        </div>
+    </main>
+
+</body>
+</html>
