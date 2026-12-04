@@ -29,36 +29,36 @@
                 </p>
             </div>
 
-            <!-- Toolbar: Status Filter & Barcode Lookup -->
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Status Filter Segmented Control -->
-                <div class="flex items-center space-x-1 text-xs bg-stone-100 p-1 rounded-full border border-stone-200">
-                    <button @click="statusFilter = 'ALL'" type="button"
-                            :class="statusFilter === 'ALL' ? 'bg-white text-stone-900 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
-                            class="px-3.5 py-1.5 rounded-md transition">All</button>
-                    <button @click="statusFilter = 'ACTIVE'" type="button"
-                            :class="statusFilter === 'ACTIVE' ? 'bg-white text-culinary-sage font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
-                            class="px-3.5 py-1.5 rounded-md transition">Active</button>
-                    <button @click="statusFilter = 'QUEUED'" type="button"
-                            :class="statusFilter === 'QUEUED' ? 'bg-white text-amber-800 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
-                            class="px-3.5 py-1.5 rounded-md transition">Queued</button>
+            <!-- Toolbar: status filter + primary action, then barcode lookup -->
+            <div class="flex flex-col items-stretch gap-3 sm:items-end">
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Status Filter Segmented Control -->
+                    <div class="flex items-center space-x-1 text-xs bg-stone-100 p-1 rounded-full border border-stone-200">
+                        <button @click="statusFilter = 'ALL'" type="button"
+                                :class="statusFilter === 'ALL' ? 'bg-white text-stone-900 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                                class="px-3.5 py-1.5 rounded-md transition">All</button>
+                        <button @click="statusFilter = 'ACTIVE'" type="button"
+                                :class="statusFilter === 'ACTIVE' ? 'bg-white text-culinary-sage font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                                class="px-3.5 py-1.5 rounded-md transition">Active</button>
+                        <button @click="statusFilter = 'QUEUED'" type="button"
+                                :class="statusFilter === 'QUEUED' ? 'bg-white text-amber-800 font-semibold shadow-paper' : 'text-stone-500 hover:text-stone-900'"
+                                class="px-3.5 py-1.5 rounded-md transition">Queued</button>
+                    </div>
+
+                    <!-- Add physical batch (writers only) -->
+                    <span sec:authorize="hasAnyRole('PLANNER','ADMIN')">
+                        <a th:replace="~{components/ui :: btn-primary(@{/pantry/new}, 'Add batch', 'plus')}"></a>
+                    </span>
                 </div>
 
-                <!-- Add physical batch (writers only) -->
-                <span sec:authorize="hasAnyRole('PLANNER','ADMIN')">
-                    <a th:replace="~{components/ui :: btn-primary(@{/pantry/new}, 'Add batch', 'plus')}"></a>
-                </span>
-
                 <!-- Barcode Lookup Form -->
-                <form th:action="@{/pantry}" method="get" class="flex items-center space-x-2">
-                    <div class="relative">
+                <form th:action="@{/pantry}" method="get" class="flex items-center gap-2">
+                    <div class="relative w-48">
                         <input type="text" name="barcode" th:value="${searchedBarcode}" placeholder="Scan EAN-13..."
-                               class="w-44 sm:w-48 pl-9 pr-3 py-2 text-xs rounded-full bg-white border border-stone-200/90 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 font-mono shadow-paper transition">
-                        <i data-lucide="barcode" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+                               class="input input--sm input--icon font-mono">
+                        <i data-lucide="barcode" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                     </div>
-                    <button type="submit" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold px-4 py-2 rounded-md border border-stone-200/90 transition shadow-paper">
-                        Lookup
-                    </button>
+                    <button type="submit" class="btn btn-secondary">Lookup</button>
                     <a th:if="${searchedBarcode != null and !searchedBarcode.isBlank()}" th:href="@{/pantry}" class="text-xs text-stone-500 hover:text-stone-900 font-medium pl-1">Clear</a>
                 </form>
             </div>
@@ -70,11 +70,11 @@
                 <thead>
                     <tr class="border-b border-stone-200 text-stone-400 font-mono text-[10px] tracking-wider">
                         <th class="pb-3.5 font-semibold">Ingredient &amp; Brand</th>
-                        <th class="pb-3.5 font-semibold">GS1 EAN-13</th>
-                        <th class="pb-3.5 font-semibold">Purchase Date</th>
+                        <th class="pb-3.5 font-semibold hidden md:table-cell">GS1 EAN-13</th>
+                        <th class="pb-3.5 font-semibold hidden md:table-cell">Purchase Date</th>
                         <th class="pb-3.5 font-semibold">Status</th>
                         <th class="pb-3.5 font-semibold text-right">Remaining Mass</th>
-                        <th class="pb-3.5 font-semibold text-right">Initial Lot</th>
+                        <th class="pb-3.5 font-semibold text-right hidden md:table-cell">Initial Lot</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 font-mono">
@@ -90,10 +90,15 @@
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
                                 <span th:text="'Ref: ' + ${batch.theoreticalIngredient.displayName}">Ref: Arroz</span>
                             </span>
+                            <span th:if="${batch.barcodeEan13 != null}" class="md:hidden block text-[10px] text-stone-400 font-mono mt-1">
+                                <span th:text="${batch.barcodeEan13}">8456789012345</span>
+                                <span class="mx-1">·</span>
+                                <span th:text="${batch.purchaseDate}">2026-10-15</span>
+                            </span>
                         </td>
 
                         <!-- Barcode -->
-                        <td class="py-4">
+                        <td class="py-4 hidden md:table-cell">
                             <span class="bg-stone-50 text-stone-700 border border-stone-200 px-2.5 py-1 rounded-md font-mono text-[11px] flex items-center space-x-1.5 w-fit">
                                 <i data-lucide="barcode" class="w-3.5 h-3.5 text-stone-400"></i>
                                 <span th:text="${batch.barcodeEan13}">8456789012345</span>
@@ -101,19 +106,19 @@
                         </td>
 
                         <!-- Purchase Date -->
-                        <td class="py-4 text-stone-500 font-mono" th:text="${batch.purchaseDate}">2026-10-15</td>
+                        <td class="py-4 text-stone-500 font-mono hidden md:table-cell" th:text="${batch.purchaseDate}">2026-10-15</td>
 
                         <!-- FIFO Status Badge -->
                         <td class="py-4">
                             <span th:if="${batch.status == T(hr.algebra.recipemealplanning.domain.enums.InventoryStatus).ACTIVE}"
                                   class="bg-emerald-50 text-culinary-sage border border-emerald-200 px-2.5 py-0.5 rounded-md text-[10px] font-sans font-medium flex items-center space-x-1.5 w-fit">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
-                                <span>Active (In Use)</span>
+                                <span>Active<span class="hidden lg:inline"> (In Use)</span></span>
                             </span>
                             <span th:if="${batch.status == T(hr.algebra.recipemealplanning.domain.enums.InventoryStatus).QUEUED}"
                                   class="bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-md text-[10px] font-sans font-medium flex items-center space-x-1.5 w-fit">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-                                <span>Queued (FIFO)</span>
+                                <span>Queued<span class="hidden lg:inline"> (FIFO)</span></span>
                             </span>
                         </td>
 
@@ -121,7 +126,7 @@
                         <td class="py-4 text-right font-medium text-stone-900 tabular-nums">
                             <div class="flex flex-col items-end">
                                 <span class="text-sm font-semibold text-stone-900" th:text="${batch.remainingGrams} + ' g'">1000.00 g</span>
-                                <div class="w-28 bg-stone-100 rounded-full h-1.5 mt-1.5 overflow-hidden"
+                                <div class="w-20 md:w-28 bg-stone-100 rounded-full h-1.5 mt-1.5 overflow-hidden"
                                      th:with="pct=${(batch.remainingGrams.doubleValue() / batch.initialGrams.doubleValue()) * 100}">
                                     <div class="h-full rounded-full transition-all"
                                          th:style="'width: ' + ${pct} + '%'"
@@ -131,7 +136,7 @@
                         </td>
 
                         <!-- Initial Lot -->
-                        <td class="py-4 text-right text-stone-400 tabular-nums font-mono" th:text="${batch.initialGrams} + ' g'">
+                        <td class="py-4 text-right text-stone-400 tabular-nums font-mono hidden md:table-cell" th:text="${batch.initialGrams} + ' g'">
                             1000.00 g
                         </td>
                     </tr>

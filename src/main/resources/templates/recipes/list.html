@@ -23,18 +23,18 @@
             <!-- Action Controls: Instant Search & Caloric Limit Filter -->
             <div class="flex flex-wrap items-center gap-3">
                 <!-- Client-Side Realtime Search -->
-                <div class="relative">
+                <div class="relative w-52 sm:w-60">
                     <input type="text" x-model="searchQuery" placeholder="Search recipes..."
-                           class="input input--sm w-52 sm:w-60 pl-9">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+                           class="input input--sm input--icon">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 </div>
 
                 <!-- Server Caloric Limit Filter -->
                 <form th:action="@{/recipes}" method="get" class="flex items-center space-x-2">
-                    <div class="relative">
+                    <div class="relative w-28">
                         <input type="number" name="maxCalories" th:value="${maxCalories}" placeholder="Max kcal..."
-                               class="input input--sm w-28 pl-7">
-                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 absolute left-2.5 top-3"></i>
+                               class="input input--sm input--icon">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                     </div>
                     <button type="submit" class="btn btn-secondary">
                         Filter

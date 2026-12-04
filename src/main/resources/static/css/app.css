@@ -104,12 +104,19 @@ textarea:focus-visible {
 }
 .field-label--meta { font-size: 11px; font-weight: 400; color: var(--muted); margin-bottom: 0.25rem; }
 
+/* Dialect guard: @tailwindcss/forms resets [type='text'|'date'|'number'], select and textarea
+   with attribute selectors injected after this file. Matching the element with a class keeps
+   the design system's border, radius, font and padding. */
 .input,
 .select,
-.textarea {
+.textarea,
+input.input,
+select.select,
+textarea.textarea {
   width: 100%;
   padding: 0.55rem 0.75rem;
   font-size: 13px;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -118,13 +125,17 @@ textarea:focus-visible {
 }
 .input:focus,
 .select:focus,
-.textarea:focus {
+.textarea:focus,
+input.input:focus,
+select.select:focus,
+textarea.textarea:focus {
   outline: none;
   border-color: var(--brand);
   box-shadow: 0 0 0 3px rgb(30 77 58 / 0.12);
 }
-.input--lg { padding: 0.75rem 1rem; font-size: 14px; }
-.input--sm { padding: 0.45rem 0.75rem; font-size: 12px; }
+.input.input--lg { padding: 0.75rem 1rem; font-size: 14px; }
+.input.input--sm { padding: 0.45rem 0.75rem; font-size: 12px; }
+.input.input--icon { padding-left: 2.25rem; }
 .textarea { min-height: 8rem; resize: vertical; line-height: 1.6; }
 
 .field-error {
