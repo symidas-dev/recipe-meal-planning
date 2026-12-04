@@ -68,6 +68,7 @@ class RecipeWebControllerTest {
                         new BigDecimal("55.00")
                 ),
                 false,
+                null,
                 List.of(
                         new RecipeIngredientResponseDTO(
                                 10L,

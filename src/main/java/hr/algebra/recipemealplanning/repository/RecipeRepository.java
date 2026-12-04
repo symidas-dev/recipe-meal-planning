@@ -23,6 +23,10 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     Page<Recipe> findByIsArchivedFalse(Pageable pageable);
 
+    boolean existsByExternalSourceAndExternalId(String externalSource, String externalId);
+
+    long countByExternalSource(String externalSource);
+
     @Query("""
             SELECT culinaryRecipe FROM Recipe culinaryRecipe
             WHERE culinaryRecipe.isArchived = false

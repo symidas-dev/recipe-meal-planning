@@ -13,6 +13,7 @@ public record RecipeResponseDTO(
         int cookTimeMinutes,
         NutritionalInformation nominalNutrition,
         boolean isArchived,
+        String imageUrl,
         List<RecipeIngredientResponseDTO> ingredients
 ) {
     public RecipeResponseDTO {
