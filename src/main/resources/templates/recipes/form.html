@@ -35,7 +35,7 @@
         </div>
 
         <!-- Formulation Form -->
-        <form th:action="${isEdit} ? @{/recipes/{id}(id=${recipeId})} : @{/recipes}" th:object="${recipeForm}" method="post" class="space-y-8">
+        <form id="recipe-form" th:action="${isEdit} ? @{/recipes/{id}(id=${recipeId})} : @{/recipes}" th:object="${recipeForm}" method="post" class="space-y-8">
             <input type="hidden" th:field="*{id}" th:if="${isEdit}">
 
             <!-- General Metadata Card -->
@@ -88,12 +88,34 @@
 
                     <!-- Instructions -->
                     <div class="md:col-span-2">
-                        <label class="field-label">
-                            Method &amp; Step-by-Step Instructions (Markdown Supported) <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <label class="field-label mb-0">
+                                Method &amp; Step-by-Step Instructions (Markdown Supported) <span class="text-rose-500">*</span>
+                            </label>
+                            <div th:if="${aiEnabled}" class="flex items-center gap-3">
+                                <button type="button" id="ai-suggest-btn" onclick="suggestMethod()"
+                                        class="btn btn-secondary text-xs font-semibold whitespace-nowrap">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span id="ai-suggest-label">Order steps with AI</span>
+                                </button>
+                                <button type="button" id="ai-toggle-btn" onclick="toggleAiVersion()"
+                                        class="hidden text-xs font-semibold text-culinary-sage hover:underline whitespace-nowrap">Show my draft</button>
+                            </div>
+                        </div>
+                        <!-- sits right below the button: a tall textarea must not hide the failure -->
+                        <p id="ai-error" role="alert" th:if="${aiEnabled}"
+                           class="hidden mb-2 p-3 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-950 text-xs"></p>
                         <textarea th:field="*{instructions}" rows="5" placeholder="1. Calentar el aceite de oliva a fuego medio...&#10;2. Añadir la cebolla picada y pochar..."
-                                  class="input input--lg"></textarea>
+                                  class="input input--lg mt-2"></textarea>
                         <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}" class="field-error"></p>
+
+
+                        <div id="ai-assistant-result" th:if="${aiEnabled}"
+                             class="hidden mt-3 space-y-3" aria-live="polite">
+                            <span id="ai-step-count" class="text-xs font-mono text-stone-500"></span>
+                            <ol id="ai-step-list" class="space-y-3 list-none p-0"></ol>
+                            <p class="text-xs text-stone-500">The instructions and the times in the form have been updated. Switch back at any time to compare with your draft.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -157,6 +179,7 @@
         <!-- Dynamic Row Script -->
         <script>
             let rowIndex = document.querySelectorAll('.ingredient-row').length;
+            let aiVersions = null;
             function addIngredientRow() {
                 const container = document.getElementById('ingredient-rows-container');
                 const rows = container.querySelectorAll('.ingredient-row');
@@ -184,6 +207,101 @@
                 rowIndex++;
                 container.appendChild(clone);
                 if (window.lucide) window.lucide.createIcons();
+            }
+
+            function toggleAiVersion() {
+                const form = document.getElementById('recipe-form');
+                const toggleBtn = document.getElementById('ai-toggle-btn');
+                if (!aiVersions || !form || !toggleBtn) return;
+                aiVersions.showingDraft = !aiVersions.showingDraft;
+                const source = aiVersions.showingDraft ? aiVersions.draft : aiVersions.ai;
+                form.elements['instructions'].value = source.instructions;
+                form.elements['prepTimeMinutes'].value = source.prep;
+                form.elements['cookTimeMinutes'].value = source.cook;
+                toggleBtn.textContent = aiVersions.showingDraft ? 'Show AI steps' : 'Show my draft';
+            }
+
+            async function suggestMethod() {
+                const form = document.getElementById('recipe-form');
+                const button = document.getElementById('ai-suggest-btn');
+                const label = document.getElementById('ai-suggest-label');
+                const errorBox = document.getElementById('ai-error');
+                const result = document.getElementById('ai-assistant-result');
+                const stepList = document.getElementById('ai-step-list');
+                const stepCount = document.getElementById('ai-step-count');
+                const toggleBtn = document.getElementById('ai-toggle-btn');
+                if (!form || !button) return;
+
+                button.disabled = true;
+                label.textContent = 'Ordering steps…';
+                errorBox.classList.add('hidden');
+                result.classList.add('hidden');
+
+                try {
+                    const response = await fetch('/recipes/ai/method', {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    let data = {};
+                    try {
+                        data = await response.json();
+                    } catch (ignored) {
+                        data = {};
+                    }
+                    if (!response.ok) {
+                        // a dead session returns 403 with no message: blaming the bridge would be wrong
+                        if (response.status === 401 || response.status === 403) {
+                            throw new Error('Your session expired. Reload the page and sign in again.');
+                        }
+                        if (response.status === 413) {
+                            throw new Error('That draft is too large to send. Shorten it and try again.');
+                        }
+                        throw new Error(data.message || 'The AI bridge could not draft the method. Try again.');
+                    }
+                    if (!Array.isArray(data.steps) || data.steps.length === 0) {
+                        throw new Error('The AI bridge returned an empty draft. Try again.');
+                    }
+
+                    const steps = data.steps;
+                    const aiInstructions = steps.map((step, index) => (index + 1) + '. ' + step).join('\n');
+                    aiVersions = {
+                        showingDraft: false,
+                        // keep the user's own text: reuse the stored draft unless the AI text is on screen
+                        draft: aiVersions && !aiVersions.showingDraft ? aiVersions.draft : {
+                            instructions: form.elements['instructions'].value,
+                            prep: form.elements['prepTimeMinutes'].value,
+                            cook: form.elements['cookTimeMinutes'].value
+                        },
+                        ai: { instructions: aiInstructions, prep: data.prepMinutes, cook: data.cookMinutes }
+                    };
+                    form.elements['instructions'].value = aiInstructions;
+                    form.elements['prepTimeMinutes'].value = data.prepMinutes;
+                    form.elements['cookTimeMinutes'].value = data.cookMinutes;
+                    toggleBtn.textContent = 'Show my draft';
+                    toggleBtn.classList.remove('hidden');
+
+                    stepList.replaceChildren();
+                    steps.forEach((step, index) => {
+                        const item = document.createElement('li');
+                        item.className = 'flex items-start space-x-3 text-xs text-stone-800';
+                        const badge = document.createElement('span');
+                        badge.className = 'flex-shrink-0 w-5 h-5 rounded-full bg-stone-900 text-white text-[10px] font-mono flex items-center justify-center';
+                        badge.textContent = String(index + 1);
+                        const text = document.createElement('span');
+                        text.textContent = step;
+                        item.append(badge, text);
+                        stepList.appendChild(item);
+                    });
+                    stepCount.textContent = steps.length + ' steps · Focus Cooking Mode';
+                    result.classList.remove('hidden');
+                } catch (error) {
+                    errorBox.textContent = error.message;
+                    errorBox.classList.remove('hidden');
+                } finally {
+                    button.disabled = false;
+                    label.textContent = 'Order steps with AI';
+                }
             }
         </script>
 
