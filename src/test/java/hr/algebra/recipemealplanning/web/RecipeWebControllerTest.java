@@ -1,5 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
@@ -55,6 +56,9 @@ class RecipeWebControllerTest {
 
     @MockitoBean
     private MarkdownRenderer markdownRenderer;
+
+    @MockitoBean
+    private RecipeMethodPort recipeMethodPort;
 
     private RecipeResponseDTO sampleRecipeResponse() {
         return new RecipeResponseDTO(
