@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -79,7 +80,7 @@ class AdminWebTest {
     void adminTogglesIngredient() throws Exception {
         when(catalogService.toggleActive(1L)).thenReturn(true);
 
-        mockMvc.perform(post("/admin/ingredients/1/toggle"))
+        mockMvc.perform(post("/admin/ingredients/1/toggle").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/ingredients"));
 

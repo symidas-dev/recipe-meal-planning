@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -199,7 +200,7 @@ class RecipeWebControllerTest {
             RecipeResponseDTO created = sampleRecipeResponse();
             when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class))).thenReturn(created);
 
-            mockMvc.perform(post("/recipes")
+            mockMvc.perform(post("/recipes").with(csrf())
                             .param("title", "Tortilla de patatas tradicional")
                             .param("instructions", "Cortar patatas y pochar")
                             .param("referenceServings", "4")
@@ -220,7 +221,7 @@ class RecipeWebControllerTest {
             when(recipeService.listActiveCookbook(any(Pageable.class)))
                     .thenReturn(new PageImpl<>(List.of()));
 
-            mockMvc.perform(post("/recipes")
+            mockMvc.perform(post("/recipes").with(csrf())
                             .param("title", "") // blank error
                             .param("referenceServings", "0"))
                     .andExpect(status().isOk())
@@ -238,7 +239,7 @@ class RecipeWebControllerTest {
             when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class)))
                     .thenThrow(new CircularDependencyException("Ciclo detectado en subreceta"));
 
-            mockMvc.perform(post("/recipes")
+            mockMvc.perform(post("/recipes").with(csrf())
                             .param("title", "Receta con Ciclo")
                             .param("instructions", "Instrucciones")
                             .param("referenceServings", "2")
@@ -279,7 +280,7 @@ class RecipeWebControllerTest {
             RecipeResponseDTO updated = sampleRecipeResponse();
             when(recipeService.updateRecipe(eq(1L), any(RecipeCreateCommand.class))).thenReturn(updated);
 
-            mockMvc.perform(post("/recipes/1")
+            mockMvc.perform(post("/recipes/1").with(csrf())
                             .param("title", "Tortilla de patatas actualizada")
                             .param("instructions", "Nuevas instrucciones")
                             .param("referenceServings", "4")
@@ -306,7 +307,7 @@ class RecipeWebControllerTest {
         void shouldArchiveRecipe() throws Exception {
             doNothing().when(recipeService).archiveRecipeFromCookbook(1L);
 
-            mockMvc.perform(post("/recipes/1/archive"))
+            mockMvc.perform(post("/recipes/1/archive").with(csrf()))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/recipes"))
                     .andExpect(flash().attributeExists("successMessage"));
@@ -323,7 +324,7 @@ class RecipeWebControllerTest {
         @WithMockUser(username = "viewer", roles = "VIEWER")
         @DisplayName("POST /recipes con rol VIEWER responde 403")
         void viewerCannotCreateRecipe() throws Exception {
-            mockMvc.perform(post("/recipes")
+            mockMvc.perform(post("/recipes").with(csrf())
                             .param("title", "Intento")
                             .param("instructions", "Sin permiso")
                             .param("referenceServings", "2"))

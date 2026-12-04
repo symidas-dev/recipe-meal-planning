@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -145,7 +146,7 @@ class WeeklyMenuWebControllerTest {
                     eq(2)
             )).thenReturn(updatedMenu);
 
-            mockMvc.perform(post("/menu/1/slot")
+            mockMvc.perform(post("/menu/1/slot").with(csrf())
                             .param("dayOfWeek", "MONDAY")
                             .param("mealTime", "LUNCH")
                             .param("recipeId", "1")
@@ -167,7 +168,7 @@ class WeeklyMenuWebControllerTest {
             when(weeklyMenuService.getWeeklyBoardById(1L)).thenReturn(menu);
             doNothing().when(weeklyMenuService).clearMealSlot(1L, DayOfWeek.MONDAY, MealTime.LUNCH);
 
-            mockMvc.perform(post("/menu/1/slot/clear")
+            mockMvc.perform(post("/menu/1/slot/clear").with(csrf())
                             .param("dayOfWeek", "MONDAY")
                             .param("mealTime", "LUNCH"))
                     .andExpect(status().is3xxRedirection())
@@ -189,7 +190,7 @@ class WeeklyMenuWebControllerTest {
             when(weeklyMenuService.getWeeklyBoardById(1L)).thenReturn(menu);
             doNothing().when(weeklyMenuService).closeWeeklyBoard(1L);
 
-            mockMvc.perform(post("/menu/1/close"))
+            mockMvc.perform(post("/menu/1/close").with(csrf()))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/menu?date=2026-11-02"))
                     .andExpect(flash().attributeExists("successMessage"));

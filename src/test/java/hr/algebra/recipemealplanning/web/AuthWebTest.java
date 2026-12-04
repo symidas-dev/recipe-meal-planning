@@ -22,6 +22,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -93,7 +94,7 @@ class AuthWebTest {
     @Test
     @DisplayName("POST /register valido delega en el servicio y redirige a /login?registered")
     void validRegistrationRedirectsToLogin() throws Exception {
-        mockMvc.perform(post("/register")
+        mockMvc.perform(post("/register").with(csrf())
                         .param("username", "student")
                         .param("password", "secret123")
                         .param("confirmPassword", "secret123"))
@@ -106,7 +107,7 @@ class AuthWebTest {
     @Test
     @DisplayName("POST /register con contrasenas distintas re-renderiza el formulario")
     void passwordMismatchReRendersForm() throws Exception {
-        mockMvc.perform(post("/register")
+        mockMvc.perform(post("/register").with(csrf())
                         .param("username", "student")
                         .param("password", "secret123")
                         .param("confirmPassword", "other"))
@@ -123,7 +124,7 @@ class AuthWebTest {
         doThrow(new IllegalArgumentException("Username already registered."))
                 .when(accountService).register("taken", "secret123");
 
-        mockMvc.perform(post("/register")
+        mockMvc.perform(post("/register").with(csrf())
                         .param("username", "taken")
                         .param("password", "secret123")
                         .param("confirmPassword", "secret123"))
