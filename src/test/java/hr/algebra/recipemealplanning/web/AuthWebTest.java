@@ -113,7 +113,7 @@ class AuthWebTest {
                         .param("confirmPassword", "other"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("auth/register"))
-                .andExpect(model().attributeHasFieldErrors("registerForm", "confirmPassword"));
+                .andExpect(model().attributeHasFieldErrors("registerForm", "passwordConfirmed"));
 
         verifyNoInteractions(accountService);
     }

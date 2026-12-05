@@ -21,4 +21,9 @@ public class RegisterForm {
 
     @NotBlank(message = "Repeat the password")
     private String confirmPassword;
+
+    @jakarta.validation.constraints.AssertTrue(message = "Passwords do not match.")
+    public boolean isPasswordConfirmed() {
+        return java.util.Objects.equals(password, confirmPassword);
+    }
 }

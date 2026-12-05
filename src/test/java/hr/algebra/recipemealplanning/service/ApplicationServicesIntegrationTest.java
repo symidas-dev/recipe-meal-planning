@@ -51,6 +51,15 @@ class ApplicationServicesIntegrationTest {
     class RecipeServiceUseCases {
 
         @Test
+        @WithMockUser(username = "viewer", roles = "VIEWER")
+        @DisplayName("Un VIEWER no puede registrar una receta: el service lanza AccessDeniedException")
+        void viewerCannotRegisterRecipeAtServiceBoundary() {
+            RecipeCreateCommand command = new RecipeCreateCommand("Tortilla", "Batir y cuajar", 4, 10, 20, List.of());
+            assertThatThrownBy(() -> recipeService.registerNewRecipe(command))
+                    .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+        }
+
+        @Test
         @DisplayName("El cocinero registra una receta con ingredientes canónicos y el sistema precomputa sus calorías y macronutrientes nominales")
         void shouldRegisterRecipeAndPrecomputeNominalNutrition() {
             NutritionalInformation potatoNutrition = new NutritionalInformation(

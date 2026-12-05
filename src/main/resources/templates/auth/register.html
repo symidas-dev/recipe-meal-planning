@@ -29,6 +29,7 @@
             <label for="confirmPassword" class="field-label">Repeat password</label>
             <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required class="input">
             <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="field-error"></p>
+            <p th:if="${#fields.hasErrors('passwordConfirmed')}" th:errors="*{passwordConfirmed}" class="field-error"></p>
         </div>
         <button type="submit" class="btn btn-primary w-full justify-center">
             <i data-lucide="user-plus"></i>
