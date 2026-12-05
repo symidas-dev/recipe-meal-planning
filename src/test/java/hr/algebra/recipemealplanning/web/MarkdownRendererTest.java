@@ -21,11 +21,11 @@ class MarkdownRendererTest {
         String html = renderer.render(markdown);
 
         assertThat(html)
-                .contains("<ol")
+                .contains("<ol>")
+                .contains("<li>")
                 .contains("Pelar y cortar las patatas")
-                .contains(">1</span>")
-                .contains(">2</span>")
-                .contains(">3</span>")
+                .contains("Pochar a fuego lento")
+                .contains("Cuajar con los huevos batidos")
                 .contains("</ol>");
     }
 
@@ -41,10 +41,10 @@ class MarkdownRendererTest {
         String html = renderer.render(markdown);
 
         assertThat(html)
-                .contains("<ul")
-                .contains("<strong class=\"font-semibold text-slate-900\">aceite de oliva virgen extra</strong>")
-                .contains("<code class=\"font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-emerald-800 border border-slate-200\">180°C</code>")
-                .contains("<em class=\"italic text-slate-800\">5 minutos</em>")
+                .contains("<ul>")
+                .contains("<strong>aceite de oliva virgen extra</strong>")
+                .contains("<code>180°C</code>")
+                .contains("<em>5 minutos</em>")
                 .contains("</ul>");
     }
 
@@ -53,5 +53,15 @@ class MarkdownRendererTest {
     void shouldHandleNullOrEmptySafely() {
         assertThat(renderer.render(null)).contains("No instructions provided.");
         assertThat(renderer.render("   ")).contains("No instructions provided.");
+    }
+
+    @Test
+    @DisplayName("Escapa el HTML crudo: las instrucciones no pueden inyectar marcado")
+    void escapesRawHtmlSoRecipeInstructionsCannotInjectMarkup() {
+        String html = renderer.render("Paso 1\n\n<script>alert('x')</script>");
+
+        assertThat(html)
+                .contains("&lt;script&gt;")
+                .doesNotContain("<script>");
     }
 }
