@@ -18,6 +18,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -177,6 +178,15 @@ class RecipeWebControllerTest {
                     .andExpect(model().attribute("recipe", recipe))
                     .andExpect(model().attribute("scaledRecipe", scaled))
                     .andExpect(model().attribute("servings", 8));
+        }
+        @Test
+        @DisplayName("GET /recipes/{id} expone backUrl resuelto desde el Referer")
+        void shouldExposeBackUrlFromReferer() throws Exception {
+            when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(sampleRecipeResponse());
+
+            mockMvc.perform(get("/recipes/1").header(HttpHeaders.REFERER, "http://localhost/recipes?page=1"))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("backUrl", "/recipes?page=1"));
         }
     }
 

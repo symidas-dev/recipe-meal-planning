@@ -19,7 +19,9 @@
                     Specify ingredients, portions, preparation times, and step-by-step culinary method.
                 </p>
             </div>
-            <a th:href="@{/recipes}" class="text-xs text-stone-600 hover:text-stone-900 flex items-center space-x-1.5 bg-white border border-stone-200 px-4 py-2 rounded-md shadow-paper transition">
+            <a th:with="fallbackUrl=${isEdit} ? @{/recipes/{id}(id=${recipeId})} : @{/recipes}"
+               th:href="${backUrl} ?: ${fallbackUrl}"
+               class="text-xs text-stone-600 hover:text-stone-900 flex items-center space-x-1.5 bg-white border border-stone-200 px-4 py-2 rounded-md shadow-paper transition">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                 <span>Cancel</span>
             </a>
