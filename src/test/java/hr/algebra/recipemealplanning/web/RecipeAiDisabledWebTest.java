@@ -1,5 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.RecipeService;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(RecipeWebController.class)
 @Import(SecurityConfiguration.class)
+@EnableConfigurationProperties(AiProperties.class)
 @TestPropertySource(properties = "app.ai.enabled=false")
 @WithMockUser(username = "planner", roles = "PLANNER")
 @DisplayName("Asistente IA desactivado")

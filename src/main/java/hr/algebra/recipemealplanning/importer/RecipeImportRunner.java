@@ -1,6 +1,5 @@
 package hr.algebra.recipemealplanning.importer;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -10,24 +9,20 @@ import org.springframework.stereotype.Component;
 public class RecipeImportRunner implements ApplicationRunner {
 
     private final RecipeImportService recipeImportService;
-    private final boolean enabled;
-    private final int limit;
+    private final ImportProperties properties;
 
-    public RecipeImportRunner(RecipeImportService recipeImportService,
-                              @Value("${app.import.enabled:false}") boolean enabled,
-                              @Value("${app.import.limit:40}") int limit) {
+    public RecipeImportRunner(RecipeImportService recipeImportService, ImportProperties properties) {
         this.recipeImportService = recipeImportService;
-        this.enabled = enabled;
-        this.limit = limit;
+        this.properties = properties;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!enabled) {
+        if (!properties.enabled()) {
             return;
         }
         try {
-            recipeImportService.importFromCatalog(limit);
+            recipeImportService.importFromCatalog(properties.limit());
         } catch (RuntimeException exception) {
             org.slf4j.LoggerFactory.getLogger(getClass())
                     .warn("Recipe import skipped: {}", exception.toString());

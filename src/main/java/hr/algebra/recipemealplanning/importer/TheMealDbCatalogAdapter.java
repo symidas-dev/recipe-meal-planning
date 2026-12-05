@@ -2,17 +2,14 @@ package hr.algebra.recipemealplanning.importer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,16 +24,12 @@ public class TheMealDbCatalogAdapter implements RecipeCatalogPort {
             "Chicken", "Beef", "Pasta", "Seafood", "Vegetarian", "Breakfast", "Dessert", "Side");
     private static final int SERVINGS_ASSUMED_BY_CATALOG = 4;
 
-    private final HttpClient httpClient;
+    private final RestClient restClient;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
-    private final String baseUrl;
 
-    public TheMealDbCatalogAdapter(
-            @Value("${app.import.api-base:https://www.themealdb.com/api/json/v1/1}") String baseUrl) {
-        this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
+    public TheMealDbCatalogAdapter(@Qualifier("importRestClient") RestClient restClient, ImportProperties properties) {
+        String base = properties.apiBase();
+        this.restClient = restClient.mutate().baseUrl(base.endsWith("/") ? base : base + "/").build();
     }
 
     @Override
@@ -110,21 +103,12 @@ public class TheMealDbCatalogAdapter implements RecipeCatalogPort {
     }
 
     private JsonNode getJson(String path) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
-                .timeout(Duration.ofSeconds(15))
-                .GET()
-                .build();
         try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                throw new IllegalStateException("HTTP " + response.statusCode() + " for " + request.uri());
-            }
-            return jsonMapper.readTree(response.body());
-        } catch (IOException exception) {
-            throw new IllegalStateException("Catalog request failed: " + request.uri(), exception);
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Catalog request interrupted: " + request.uri(), exception);
+            return jsonMapper.readTree(restClient.get().uri(path).retrieve().body(String.class));
+        } catch (RestClientResponseException ex) {
+            throw new IllegalStateException("HTTP " + ex.getStatusCode().value() + " for " + path, ex);
+        } catch (RestClientException ex) {
+            throw new IllegalStateException("Network failure for " + path, ex);
         }
     }
 

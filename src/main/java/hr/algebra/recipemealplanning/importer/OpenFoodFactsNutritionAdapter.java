@@ -3,20 +3,16 @@ package hr.algebra.recipemealplanning.importer;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Optional;
@@ -33,14 +29,14 @@ public class OpenFoodFactsNutritionAdapter implements IngredientNutritionPort {
     private static final Logger log = LoggerFactory.getLogger(OpenFoodFactsNutritionAdapter.class);
     private static final Set<String> STOP_WORDS = Set.of("with", "and", "the", "of", "in", "a", "an", "raw", "fresh");
 
-    private final HttpClient httpClient;
+    private final RestClient restClient;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
     private final String searchUrl;
 
-    public OpenFoodFactsNutritionAdapter(
-            @Value("${app.import.nutrition-api:https://search.openfoodfacts.org/search}") String searchUrl) {
-        this.searchUrl = searchUrl;
-        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    public OpenFoodFactsNutritionAdapter(@Qualifier("catalogRestClient") RestClient restClient,
+                                         ImportProperties properties) {
+        this.restClient = restClient;
+        this.searchUrl = properties.nutritionApi();
     }
 
     @Override
@@ -49,20 +45,16 @@ public class OpenFoodFactsNutritionAdapter implements IngredientNutritionPort {
         if (query.isEmpty()) {
             return Optional.empty();
         }
-        String url = searchUrl
-                + (searchUrl.contains("?") ? "&" : "?")
-                + "q=" + URLEncoder.encode(query, StandardCharsets.UTF_8)
-                + "&page_size=5&fields=product_name,nutriments";
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(6))
-                .GET()
-                .build();
         try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                return Optional.empty();
-            }
-            JsonNode hits = jsonMapper.readTree(response.body()).path("hits");
+            URI uri = UriComponentsBuilder.fromUriString(searchUrl)
+                    .queryParam("q", query)
+                    .queryParam("page_size", 5)
+                    .queryParam("fields", "product_name,nutriments")
+                    .build()
+                    .encode()
+                    .toUri();
+            String body = restClient.get().uri(uri).retrieve().body(String.class);
+            JsonNode hits = jsonMapper.readTree(body).path("hits");
             for (JsonNode hit : hits) {
                 String productName = hit.path("product_name").asString("");
                 if (!isPlausibleIngredient(query, productName)) {
@@ -85,11 +77,8 @@ public class OpenFoodFactsNutritionAdapter implements IngredientNutritionPort {
                 ));
             }
             return Optional.empty();
-        } catch (IOException exception) {
+        } catch (RestClientException exception) {
             log.debug("Nutrition lookup failed for '{}': {}", query, exception.toString());
-            return Optional.empty();
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
             return Optional.empty();
         }
     }

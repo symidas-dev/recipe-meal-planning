@@ -1,5 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(RecipeWebController.class)
 @Import(SecurityConfiguration.class)
+@EnableConfigurationProperties(AiProperties.class)
 @WithMockUser(username = "planner", roles = "PLANNER")
 class RecipeWebControllerTest {
 

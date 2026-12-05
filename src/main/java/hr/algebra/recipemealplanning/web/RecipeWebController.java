@@ -1,5 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.ai.MethodSuggestion;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
@@ -12,9 +13,9 @@ import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,11 +38,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Controller
+@RequiredArgsConstructor
 public class RecipeWebController {
 
     private static final Logger log = LoggerFactory.getLogger(RecipeWebController.class);
@@ -50,24 +51,11 @@ public class RecipeWebController {
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
     private final MarkdownRenderer markdownRenderer;
     private final RecipeMethodPort recipeMethodPort;
-    private final boolean aiEnabled;
-
-    public RecipeWebController(
-            RecipeService recipeService,
-            TheoreticalIngredientRepository theoreticalIngredientRepository,
-            MarkdownRenderer markdownRenderer,
-            RecipeMethodPort recipeMethodPort,
-            @Value("${app.ai.enabled:true}") boolean aiEnabled) {
-        this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
-        this.theoreticalIngredientRepository = Objects.requireNonNull(theoreticalIngredientRepository, "theoreticalIngredientRepository must not be null");
-        this.markdownRenderer = Objects.requireNonNull(markdownRenderer, "markdownRenderer must not be null");
-        this.recipeMethodPort = Objects.requireNonNull(recipeMethodPort, "recipeMethodPort must not be null");
-        this.aiEnabled = aiEnabled;
-    }
+    private final AiProperties aiProperties;
 
     @ModelAttribute("aiEnabled")
     public boolean aiEnabled() {
-        return aiEnabled;
+        return aiProperties.enabled();
     }
 
     @ModelAttribute("activeNav")
@@ -298,7 +286,7 @@ public class RecipeWebController {
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/recipes/ai/method")
     public ResponseEntity<Map<String, Object>> suggestMethod(@ModelAttribute("recipeForm") RecipeWebForm form) {
-        if (!aiEnabled) {
+        if (!aiProperties.enabled()) {
             return aiError(HttpStatus.SERVICE_UNAVAILABLE, "The AI assistant is disabled.");
         }
         String title = form.getTitle() == null ? "" : form.getTitle().strip();

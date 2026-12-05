@@ -1,16 +1,14 @@
 package hr.algebra.recipemealplanning.ai;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,46 +30,36 @@ public class LiteLlmMethodSuggestionAdapter implements RecipeMethodPort {
     private static final int MINUTES_CEILING = 600;
     private static final Pattern MINUTES_DIGITS = Pattern.compile("-?\\d+");
 
-    private final HttpClient httpClient;
+    private final RestClient restClient;
     private final String completionsUrl;
     private final String model;
     private final String apiKey;
     private final int maxTokens;
 
-    public LiteLlmMethodSuggestionAdapter(
-            @Value("${app.ai.base-url:http://tower:4043/v1}") String baseUrl,
-            @Value("${app.ai.model:pool/auto}") String model,
-            @Value("${app.ai.api-key:pool}") String apiKey,
-            @Value("${app.ai.max-tokens:4000}") int maxTokens) {
-        String trimmedBase = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        this.completionsUrl = trimmedBase + "/chat/completions";
-        this.model = model;
-        this.apiKey = apiKey;
-        this.maxTokens = maxTokens;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
+    public LiteLlmMethodSuggestionAdapter(@Qualifier("aiRestClient") RestClient restClient, AiProperties properties) {
+        String base = properties.baseUrl();
+        this.completionsUrl = (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + "/chat/completions";
+        this.model = properties.model();
+        this.apiKey = properties.apiKey();
+        this.maxTokens = properties.maxTokens();
+        this.restClient = restClient;
     }
 
     @Override
     public MethodSuggestion suggest(String title, int servings, List<String> ingredientLines, String draftInstructions) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(completionsUrl))
-                .timeout(Duration.ofSeconds(60))
-                .header("Content-Type", "application/json")
-                .header("Authorization", "Bearer " + apiKey)
-                .POST(HttpRequest.BodyPublishers.ofString(requestBody(model, maxTokens, title, servings, ingredientLines, draftInstructions)))
-                .build();
         try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() < 200 || response.statusCode() > 299) {
-                throw new IllegalStateException("HTTP " + response.statusCode() + " from AI bridge");
-            }
-            return parseContent(contentOf(response.body()));
-        } catch (IOException exception) {
-            throw new IllegalStateException("AI bridge request failed", exception);
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("AI bridge request interrupted", exception);
+            String body = restClient.post()
+                    .uri(completionsUrl)
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(requestBody(model, maxTokens, title, servings, ingredientLines, draftInstructions))
+                    .retrieve()
+                    .body(String.class);
+            return parseContent(contentOf(body));
+        } catch (RestClientResponseException ex) {
+            throw new IllegalStateException("HTTP " + ex.getStatusCode().value() + " from AI bridge", ex);
+        } catch (RestClientException ex) {
+            throw new IllegalStateException("AI bridge request failed", ex);
         }
     }
 
