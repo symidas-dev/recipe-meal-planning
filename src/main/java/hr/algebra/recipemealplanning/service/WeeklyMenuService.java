@@ -12,6 +12,7 @@ import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
 import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,23 +26,13 @@ import java.util.Optional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class WeeklyMenuService {
 
     private final WeeklyMenuRepository weeklyMenuRepository;
     private final RecipeRepository recipeRepository;
     private final RawIngredientRepository rawIngredientRepository;
     private final GroceryListConsolidator groceryListConsolidator;
-
-    public WeeklyMenuService(
-            WeeklyMenuRepository weeklyMenuRepository,
-            RecipeRepository recipeRepository,
-            RawIngredientRepository rawIngredientRepository,
-            GroceryListConsolidator groceryListConsolidator) {
-        this.weeklyMenuRepository = Objects.requireNonNull(weeklyMenuRepository, "weeklyMenuRepository must not be null");
-        this.recipeRepository = Objects.requireNonNull(recipeRepository, "recipeRepository must not be null");
-        this.rawIngredientRepository = Objects.requireNonNull(rawIngredientRepository, "rawIngredientRepository must not be null");
-        this.groceryListConsolidator = Objects.requireNonNull(groceryListConsolidator, "groceryListConsolidator must not be null");
-    }
 
     public WeeklyMenuResponseDTO createWeeklyBoardForWeek(LocalDate targetDateInWeek) {
         Objects.requireNonNull(targetDateInWeek, "targetDateInWeek must not be null");

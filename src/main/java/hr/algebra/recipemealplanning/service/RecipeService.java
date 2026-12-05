@@ -18,6 +18,7 @@ import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,6 +32,7 @@ import java.util.Objects;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class RecipeService {
 
     private final RecipeRepository recipeRepository;
@@ -38,19 +40,6 @@ public class RecipeService {
     private final SubRecipeCycleDetector subRecipeCycleDetector;
     private final NominalNutritionCalculator nominalNutritionCalculator;
     private final RecipeScalingEngine recipeScalingEngine;
-
-    public RecipeService(
-            RecipeRepository recipeRepository,
-            TheoreticalIngredientRepository theoreticalIngredientRepository,
-            SubRecipeCycleDetector subRecipeCycleDetector,
-            NominalNutritionCalculator nominalNutritionCalculator,
-            RecipeScalingEngine recipeScalingEngine) {
-        this.recipeRepository = Objects.requireNonNull(recipeRepository, "recipeRepository must not be null");
-        this.theoreticalIngredientRepository = Objects.requireNonNull(theoreticalIngredientRepository, "theoreticalIngredientRepository must not be null");
-        this.subRecipeCycleDetector = Objects.requireNonNull(subRecipeCycleDetector, "subRecipeCycleDetector must not be null");
-        this.nominalNutritionCalculator = Objects.requireNonNull(nominalNutritionCalculator, "nominalNutritionCalculator must not be null");
-        this.recipeScalingEngine = Objects.requireNonNull(recipeScalingEngine, "recipeScalingEngine must not be null");
-    }
 
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public RecipeResponseDTO registerNewRecipe(RecipeCreateCommand recipeCreationCommand) {

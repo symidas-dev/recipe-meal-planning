@@ -8,6 +8,7 @@ import hr.algebra.recipemealplanning.domain.service.PantryInventoryService;
 import hr.algebra.recipemealplanning.dto.PantryBatchCommand;
 import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,20 +19,12 @@ import java.util.Objects;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class PantryService {
 
     private final RawIngredientRepository rawIngredientRepository;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
     private final PantryInventoryService pantryInventoryDomainService;
-
-    public PantryService(
-            RawIngredientRepository rawIngredientRepository,
-            TheoreticalIngredientRepository theoreticalIngredientRepository,
-            PantryInventoryService pantryInventoryDomainService) {
-        this.rawIngredientRepository = Objects.requireNonNull(rawIngredientRepository, "rawIngredientRepository must not be null");
-        this.theoreticalIngredientRepository = Objects.requireNonNull(theoreticalIngredientRepository, "theoreticalIngredientRepository must not be null");
-        this.pantryInventoryDomainService = Objects.requireNonNull(pantryInventoryDomainService, "pantryInventoryDomainService must not be null");
-    }
 
     public RawIngredient addBatch(PantryBatchCommand command) {
         Objects.requireNonNull(command, "command must not be null");

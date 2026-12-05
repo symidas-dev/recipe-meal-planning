@@ -6,6 +6,7 @@ import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.PantryService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,24 +20,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 
 @Controller
 @RequestMapping("/pantry")
+@RequiredArgsConstructor
 public class PantryWebController {
 
     private final RawIngredientRepository rawIngredientRepository;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
     private final PantryService pantryService;
-
-    public PantryWebController(
-            RawIngredientRepository rawIngredientRepository,
-            TheoreticalIngredientRepository theoreticalIngredientRepository,
-            PantryService pantryService) {
-        this.rawIngredientRepository = Objects.requireNonNull(rawIngredientRepository, "rawIngredientRepository must not be null");
-        this.theoreticalIngredientRepository = Objects.requireNonNull(theoreticalIngredientRepository, "theoreticalIngredientRepository must not be null");
-        this.pantryService = Objects.requireNonNull(pantryService, "pantryService must not be null");
-    }
 
     @ModelAttribute("activeNav")
     public String activeNav() {

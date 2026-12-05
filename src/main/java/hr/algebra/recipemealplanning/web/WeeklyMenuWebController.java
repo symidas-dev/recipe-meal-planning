@@ -7,6 +7,7 @@ import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
 import hr.algebra.recipemealplanning.service.DailyNutritionCalculator;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,25 +30,16 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 @Controller
 @RequestMapping("/menu")
+@RequiredArgsConstructor
 public class WeeklyMenuWebController {
 
     private final WeeklyMenuService weeklyMenuService;
     private final RecipeService recipeService;
     private final DailyNutritionCalculator dailyNutritionCalculator;
-
-    public WeeklyMenuWebController(
-            WeeklyMenuService weeklyMenuService,
-            RecipeService recipeService,
-            DailyNutritionCalculator dailyNutritionCalculator) {
-        this.weeklyMenuService = Objects.requireNonNull(weeklyMenuService, "weeklyMenuService must not be null");
-        this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
-        this.dailyNutritionCalculator = Objects.requireNonNull(dailyNutritionCalculator, "dailyNutritionCalculator must not be null");
-    }
 
     @ModelAttribute("activeNav")
     public String activeNav() {
