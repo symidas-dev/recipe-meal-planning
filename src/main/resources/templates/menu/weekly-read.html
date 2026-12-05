@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
+<head>
+    <title>Weekly Meal Plan - Atelier Culinaire</title>
+</head>
+<body>
+
+    <div id="page-content" class="space-y-8">
+
+        <!-- Week header -->
+        <div class="pb-6 border-b border-stone-200/90">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                <div>
+                    <div class="flex items-center space-x-2 text-xs font-sans mb-2">
+                        <span th:if="${!menu.isClosed}" class="text-culinary-sage bg-emerald-50 px-3 py-1 rounded-md border border-emerald-200/80 font-medium">Active Plan</span>
+                        <span th:if="${menu.isClosed}" class="text-stone-600 bg-stone-100 px-3 py-1 rounded-md border border-stone-200 font-medium">Completed Week</span>
+                    </div>
+                    <h1 class="page-title">This week&#39;s meals</h1>
+                    <p class="page-sub">
+                        Week starting <span class="font-mono text-stone-800 font-medium" th:text="${menu.weekStartDate}">2026-11-02</span>.
+                        <span th:text="|${#lists.size(menu.slots)} meals planned · ${#numbers.formatInteger(menu.totalWeekNutritionActual.calories, 1, 'COMMA')} kcal this week|">18 meals planned · 19,466 kcal this week</span>
+                    </p>
+                </div>
+
+                <form th:action="@{/menu}" method="get" class="flex items-center space-x-2">
+                    <label for="week-date" class="text-xs text-stone-500 font-sans">Week</label>
+                    <input id="week-date" type="date" name="date" th:value="${menu.weekStartDate}"
+                           onchange="this.form.requestSubmit()"
+                           class="text-xs border border-stone-200/90 rounded-md px-3.5 py-2 bg-white text-stone-900 font-mono shadow-paper focus:outline-none focus:ring-2 focus:ring-stone-400">
+                </form>
+            </div>
+        </div>
+
+        <!-- Seven day cards, meals only -->
+        <div class="space-y-4">
+            <article th:each="daily : ${dailyTotals}"
+                     th:with="daySlots=${slotsByDay.get(daily.day)}"
+                     th:classappend="${todayDay == daily.day} ? 'ring-1 ring-stone-300' : ''"
+                     class="bg-white border border-stone-200/90 rounded-lg p-5 sm:p-6 shadow-paper">
+
+                <div class="flex items-baseline justify-between gap-4 pb-3 border-b border-stone-100">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <h2 class="font-serif text-lg font-medium text-stone-900 tracking-tight"
+                            th:text="${#strings.capitalize(#strings.toLowerCase(daily.day.name()))}">Monday</h2>
+                        <span th:if="${todayDay == daily.day}"
+                              class="text-[10px] font-sans font-semibold text-culinary-sage bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">Today</span>
+                    </div>
+                    <span class="font-mono text-xs font-bold tabular-nums text-amber-800 flex-shrink-0"
+                          th:text="${daily.nutrition.calories.signum() > 0 ? #numbers.formatInteger(daily.nutrition.calories, 1, 'COMMA') + ' kcal' : 'No meals'}">2,270 kcal</span>
+                </div>
+
+                <ul th:if="${!#lists.isEmpty(daySlots)}" class="divide-y divide-stone-100">
+                    <li th:each="slot : ${daySlots}" class="flex items-baseline justify-between gap-4 py-2.5">
+                        <div class="min-w-0">
+                            <a th:href="@{/recipes/{id}(id=${slot.recipeId}, servings=${slot.servings})}"
+                               class="font-serif font-medium text-stone-900 hover:text-culinary-sage text-sm leading-snug transition-colors"
+                               th:text="${slot.recipeTitle}">Tortilla de patatas</a>
+                            <span class="block text-[11px] text-stone-600 font-sans mt-0.5"
+                                  th:text="${slot.mealTime.displayLabel() + ' · ' + slot.servings + (slot.servings == 1 ? ' serving' : ' servings')}">Lunch · 2 servings</span>
+                        </div>
+                        <span class="font-mono text-xs tabular-nums text-stone-600 flex-shrink-0 text-right">
+                            <span class="block font-bold text-amber-800"
+                                  th:text="${#numbers.formatInteger(slot.actualNutrition.calories, 1, 'COMMA')} + ' kcal'">1,150 kcal</span>
+                            <span th:text="|P ${#numbers.formatDecimal(slot.actualNutrition.protein, 1, 0)} · C ${#numbers.formatDecimal(slot.actualNutrition.carbohydrates, 1, 0)} · F ${#numbers.formatDecimal(slot.actualNutrition.fat, 1, 0)}|">P 40 · C 80 · F 50</span>
+                        </span>
+                    </li>
+                </ul>
+
+                <p th:if="${#lists.isEmpty(daySlots)}" class="pt-3 text-xs font-serif italic text-stone-500">Nothing planned.</p>
+            </article>
+        </div>
+
+        <!-- Week totals -->
+        <div th:replace="~{components/macro-pills :: macro-dashboard(${menu.totalWeekNutritionActual}, 'Totals for the meals planned this week', 'Week totals')}"></div>
+
+    </div>
+
+</body>
+</html>

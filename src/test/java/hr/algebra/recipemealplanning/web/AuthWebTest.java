@@ -71,14 +71,14 @@ class AuthWebTest {
     }
 
     @Test
-    @DisplayName("POST /login con credenciales validas autentica y redirige al recetario")
-    void successfulLoginRedirectsToRecipes() throws Exception {
+    @DisplayName("POST /login con credenciales validas autentica y redirige al plan semanal")
+    void successfulLoginRedirectsToWeeklyMenu() throws Exception {
         when(appUserRepository.findByUsername("planner"))
                 .thenReturn(Optional.of(new AppUser("planner", passwordEncoder.encode("Planner123!"), UserRole.PLANNER)));
 
         mockMvc.perform(formLogin().user("planner").password("Planner123!"))
                 .andExpect(authenticated().withUsername("planner"))
-                .andExpect(redirectedUrl("/recipes"));
+                .andExpect(redirectedUrl("/menu"));
     }
 
     @Test

@@ -127,7 +127,7 @@
                     <tr th:each="mealTime : ${mealTimes}">
                         <!-- Meal Time Label Column -->
                         <td class="py-4 px-3 font-serif font-medium text-stone-700 bg-stone-50/60 align-top rounded-l-xl tracking-tight"
-                            th:text="${mealTime.name() == 'BREAKFAST' ? 'Breakfast' : (mealTime.name() == 'MID_MORNING_SNACK' ? 'Mid-Morning' : (mealTime.name() == 'LUNCH' ? 'Lunch' : (mealTime.name() == 'AFTERNOON_SNACK' ? 'Afternoon' : (mealTime.name() == 'DINNER' ? 'Dinner' : mealTime))))}">
+                            th:text="${mealTime.displayLabel()}">
                             Lunch
                         </td>
 
@@ -193,7 +193,7 @@
                                 </div>
 
                                 <!-- Slot Empty State with Instant Modal Trigger -->
-                                <div th:if="${#lists.isEmpty(matchingSlots) and !menu.isClosed}" class="h-full flex items-center justify-center">
+                                <div th:if="${#lists.isEmpty(matchingSlots) and !menu.isClosed}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="h-full flex items-center justify-center">
                                     <button type="button"
                                             th:data-day="${day}"
                                             th:data-time="${mealTime}"

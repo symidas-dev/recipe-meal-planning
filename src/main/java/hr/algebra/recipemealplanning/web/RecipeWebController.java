@@ -82,7 +82,7 @@ public class RecipeWebController {
 
     @GetMapping("/")
     public String rootRedirect() {
-        return "redirect:/recipes";
+        return "redirect:/menu";
     }
 
     @GetMapping("/recipes")

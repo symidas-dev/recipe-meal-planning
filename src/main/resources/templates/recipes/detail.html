@@ -14,9 +14,13 @@
             
             <!-- Breadcrumb Navigation -->
             <div class="flex items-center space-x-2 text-xs font-sans text-stone-500">
-                <a th:href="@{/recipes}" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
+                <a th:href="@{/recipes}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span>Cookbook</span>
+                </a>
+                <a th:href="@{/menu}" sec:authorize="!hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Weekly menu</span>
                 </a>
                 <span class="text-stone-300">/</span>
                 <span class="text-stone-800 font-medium truncate max-w-xs" th:text="${recipe.title}">Recipe Title</span>

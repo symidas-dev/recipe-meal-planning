@@ -95,11 +95,11 @@ class RecipeWebControllerTest {
     class CatalogTests {
 
         @Test
-        @DisplayName("GET / redirige a /recipes")
-        void shouldRedirectRootToRecipes() throws Exception {
+        @DisplayName("GET / redirige a /menu")
+        void shouldRedirectRootToWeeklyMenu() throws Exception {
             mockMvc.perform(get("/"))
                     .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/recipes"));
+                    .andExpect(redirectedUrl("/menu"));
         }
 
         @Test

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -264,4 +265,28 @@ class WeeklyMenuWebControllerTest {
         }
     }
 
+    @Nested
+    @WithMockUser(username = "viewer", roles = "VIEWER")
+    @DisplayName("GET /menu - Vista de lectura para VIEWER")
+    class ViewerReadTests {
+
+        @Test
+        @DisplayName("VIEWER recibe la vista de lectura sin herramientas de planificación")
+        void shouldRenderReadingViewForViewer() throws Exception {
+            WeeklyMenuResponseDTO menu = sampleWeeklyMenuResponse();
+            when(weeklyMenuService.findWeeklyBoardByDate(any(LocalDate.class))).thenReturn(Optional.of(menu));
+
+            mockMvc.perform(get("/menu"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("menu/weekly-read"))
+                    .andExpect(model().attributeExists("slotsByDay"))
+                    .andExpect(content().string(containsString("Tortilla de patatas tradicional")))
+                    .andExpect(content().string(containsString("Lunch · 2 servings")))
+                    .andExpect(content().string(containsString("1,150 kcal")))
+                    .andExpect(content().string(containsString("Nothing planned.")))
+                    .andExpect(content().string(not(containsString("Add Meal"))))
+                    .andExpect(content().string(not(containsString("Shopping List"))))
+                    .andExpect(content().string(not(containsString("calendar-grid-fragment"))));
+        }
+    }
 }
