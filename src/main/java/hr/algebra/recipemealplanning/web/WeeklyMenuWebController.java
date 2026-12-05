@@ -5,6 +5,7 @@ import hr.algebra.recipemealplanning.domain.enums.MealTime;
 import hr.algebra.recipemealplanning.dto.ConsolidatedGroceryItemDTO;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
+import hr.algebra.recipemealplanning.service.DailyNutritionCalculator;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
 import org.springframework.data.domain.PageRequest;
@@ -32,12 +33,15 @@ public class WeeklyMenuWebController {
 
     private final WeeklyMenuService weeklyMenuService;
     private final RecipeService recipeService;
+    private final DailyNutritionCalculator dailyNutritionCalculator;
 
     public WeeklyMenuWebController(
             WeeklyMenuService weeklyMenuService,
-            RecipeService recipeService) {
+            RecipeService recipeService,
+            DailyNutritionCalculator dailyNutritionCalculator) {
         this.weeklyMenuService = Objects.requireNonNull(weeklyMenuService, "weeklyMenuService must not be null");
         this.recipeService = Objects.requireNonNull(recipeService, "recipeService must not be null");
+        this.dailyNutritionCalculator = Objects.requireNonNull(dailyNutritionCalculator, "dailyNutritionCalculator must not be null");
     }
 
     @ModelAttribute("activeNav")
@@ -67,6 +71,7 @@ public class WeeklyMenuWebController {
         model.addAttribute("groceryList", groceryList);
         model.addAttribute("daysOfWeek", DayOfWeek.values());
         model.addAttribute("mealTimes", MealTime.values());
+        model.addAttribute("dailyTotals", dailyNutritionCalculator.totalsFor(menu.slots()));
         return "menu/board";
     }
 
@@ -133,6 +138,7 @@ public class WeeklyMenuWebController {
         model.addAttribute("groceryList", weeklyMenuService.generateWeeklyGroceryList(menu.id()));
         model.addAttribute("daysOfWeek", DayOfWeek.values());
         model.addAttribute("mealTimes", MealTime.values());
+        model.addAttribute("dailyTotals", dailyNutritionCalculator.totalsFor(menu.slots()));
     }
 
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")

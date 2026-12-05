@@ -205,7 +205,7 @@
                 <!-- Editorial Nutrition Ledger -->
                 <div>
                     <th:block th:if="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
-                        <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition}, 'Nutritional profile per batch yield')}"></div>
+                        <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition}, 'Nutritional profile per batch yield', null)}"></div>
                     </th:block>
                     <th:block th:unless="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
                         <div class="surface panel notice">Nutrition data pending: this recipe uses imported ingredients without macro values.</div>

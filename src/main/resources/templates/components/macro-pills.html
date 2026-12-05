@@ -38,7 +38,7 @@
 
     <!-- Editorial Nutrition & Energy Ledger (Used in Detail & Meal Planner) -->
     <!-- Editorial Nutrition & Energy Ledger (FDA & Cronometer / NYT Cooking Editorial Standard) -->
-    <div th:fragment="macro-dashboard(nutrition, caption)" class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-7 shadow-paper space-y-6">
+    <div th:fragment="macro-dashboard(nutrition, caption, badge)" class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-7 shadow-paper space-y-6">
         
         <!-- Header & Explanatory Tag -->
         <div class="flex items-center justify-between pb-4 border-b border-stone-100">
@@ -46,9 +46,9 @@
                 <h3 class="font-serif text-xl font-medium text-stone-900">Nutrition Facts</h3>
                 <p class="text-xs text-stone-500 font-sans mt-0.5"><span th:text="${caption} ?: 'Nutritional profile per batch yield'">Nutritional profile per batch yield</span></p>
             </div>
-            <span class="text-[11px] font-sans text-stone-600 bg-stone-100 px-3 py-1 rounded-md font-medium">
-                Daily Values
-            </span>
+            <span th:if="${badge != null and !#strings.isEmpty(badge)}"
+                  class="text-[11px] font-sans text-stone-600 bg-stone-100 px-3 py-1 rounded-md font-medium"
+                  th:text="${badge}">Week totals</span>
         </div>
 
         <!-- Top Row: Dominant Calories Callout (FDA Nutrition Facts Standard) -->

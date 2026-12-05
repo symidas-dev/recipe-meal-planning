@@ -5,6 +5,7 @@ import hr.algebra.recipemealplanning.domain.enums.MealTime;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.dto.MealSlotResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
+import hr.algebra.recipemealplanning.service.DailyNutritionCalculator;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -32,6 +34,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -39,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(WeeklyMenuWebController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, DailyNutritionCalculator.class})
 @WithMockUser(username = "planner", roles = "PLANNER")
 class WeeklyMenuWebControllerTest {
 
@@ -83,6 +86,20 @@ class WeeklyMenuWebControllerTest {
                                         new BigDecimal("60.00"),
                                         new BigDecimal("55.00")
                                 )
+                        ),
+                        new MealSlotResponseDTO(
+                                101L,
+                                2L,
+                                "Sopa de verduras",
+                                DayOfWeek.MONDAY,
+                                MealTime.DINNER,
+                                1,
+                                new NutritionalInformation(
+                                        new BigDecimal("300.00"),
+                                        new BigDecimal("12.00"),
+                                        new BigDecimal("20.00"),
+                                        new BigDecimal("10.00")
+                                )
                         )
                 )
         );
@@ -108,7 +125,27 @@ class WeeklyMenuWebControllerTest {
                     .andExpect(view().name("menu/board"))
                     .andExpect(model().attribute("menu", menu))
                     .andExpect(model().attributeExists("availableRecipes"))
-                    .andExpect(model().attributeExists("groceryList"));
+                    .andExpect(model().attributeExists("groceryList"))
+                    .andExpect(model().attributeExists("dailyTotals"))
+                    .andExpect(content().string(containsString("Day total")))
+                    .andExpect(content().string(containsString("1,150 kcal")))
+                    .andExpect(content().string(containsString("Week totals")));
+        }
+
+        @Test
+        @DisplayName("GET /menu muestra 0 kcal en días sin casillas")
+        void shouldRenderZeroDayTotalsForEmptyDays() throws Exception {
+            WeeklyMenuResponseDTO menu = sampleWeeklyMenuResponse();
+            when(weeklyMenuService.findWeeklyBoardByDate(any(LocalDate.class)))
+                    .thenReturn(Optional.of(menu));
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+            when(weeklyMenuService.generateWeeklyGroceryList(menu.id()))
+                    .thenReturn(List.of());
+
+            mockMvc.perform(get("/menu"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("P 0 · C 0 · F 0")));
         }
 
         @Test
@@ -158,6 +195,34 @@ class WeeklyMenuWebControllerTest {
     }
 
     @Nested
+    @DisplayName("POST /menu/{id}/slot (AJAX) - Fragmento del grid con totales por día")
+    class AjaxSlotTests {
+
+        @Test
+        @DisplayName("El fragmento devuelto por AJAX incluye la fila Day total")
+        void shouldReturnGridFragmentWithDayTotals() throws Exception {
+            WeeklyMenuResponseDTO updatedMenu = sampleWeeklyMenuResponse();
+            when(weeklyMenuService.assignMealToSlot(eq(1L), eq(DayOfWeek.TUESDAY), eq(MealTime.LUNCH), eq(1L), eq(2)))
+                    .thenReturn(updatedMenu);
+            when(recipeService.listActiveCookbook(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+            when(weeklyMenuService.generateWeeklyGroceryList(1L))
+                    .thenReturn(List.of());
+
+            mockMvc.perform(post("/menu/1/slot").with(csrf())
+                            .header("X-Requested-With", "XMLHttpRequest")
+                            .param("dayOfWeek", "TUESDAY")
+                            .param("mealTime", "LUNCH")
+                            .param("recipeId", "1")
+                            .param("servings", "2"))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("menu/board"))
+                    .andExpect(content().string(containsString("id=\"calendar-grid-fragment\"")))
+                    .andExpect(content().string(containsString("Day total")));
+        }
+    }
+
+    @Nested
     @DisplayName("POST /menu/{id}/slot/clear - Limpieza de Casilla")
     class ClearSlotTests {
 
@@ -198,4 +263,5 @@ class WeeklyMenuWebControllerTest {
             verify(weeklyMenuService).closeWeeklyBoard(1L);
         }
     }
+
 }

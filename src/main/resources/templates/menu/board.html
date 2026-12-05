@@ -46,10 +46,8 @@
                     <!-- Date Jump Form -->
                     <form th:action="@{/menu}" method="get" class="flex items-center space-x-2">
                         <input type="date" name="date" th:value="${menu.weekStartDate}"
+                               onchange="this.form.requestSubmit()"
                                class="text-xs border border-stone-200/90 rounded-md px-3.5 py-2 bg-white text-stone-900 font-mono shadow-paper focus:outline-none focus:ring-2 focus:ring-stone-400">
-                        <button type="submit" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold px-4 py-2 rounded-md border border-stone-200/90 transition shadow-paper">
-                            Go
-                        </button>
                     </form>
 
                     <!-- Lock Week Button -->
@@ -75,12 +73,10 @@
                             </span>
                             <div class="flex items-center space-x-3 mt-2">
                                 <span class="text-xs text-stone-500 font-sans">Daily Goal:</span>
-                                <input type="number" x-model.number="dailyTargetKcal" @input="updateGauge()"
+                                <input type="number" x-model.number="dailyTargetKcal"
                                        min="1000" max="6000" step="50"
                                        class="w-24 text-xs font-mono font-semibold text-stone-900 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 focus:ring-2 focus:ring-stone-400">
                                 <span class="text-xs font-mono text-stone-400">kcal/day</span>
-                                <span class="text-stone-300">→</span>
-                                <span class="text-xs font-mono font-semibold text-stone-700"><span x-text="dailyTargetKcal * 7">14000</span> kcal/week</span>
                             </div>
                         </div>
 
@@ -89,7 +85,7 @@
                             <div class="text-base font-semibold text-stone-900 mt-0.5">
                                 <span id="board-total-calories" th:text="${#numbers.formatInteger(menu.totalWeekNutritionActual.calories, 1, 'COMMA')}">0</span> / <span x-text="(dailyTargetKcal * 7).toLocaleString()">14,000</span> kcal
                                 <span class="text-xs font-medium px-2.5 py-0.5 rounded-md ml-1.5"
-                                      :class="budgetPercentage() > 105 ? 'bg-rose-50 text-rose-800 border border-rose-200' : (budgetPercentage() < 80 ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-culinary-sage border border-emerald-200')"
+                                      :class="budgetBadgeClasses()"
                                       x-text="budgetPercentage() + '%'">0%</span>
                             </div>
                         </div>
@@ -98,14 +94,14 @@
                     <!-- Progress Bar -->
                     <div class="w-full bg-stone-100 rounded-full h-2 mt-4 overflow-hidden">
                         <div class="h-full transition-all duration-300"
-                             :class="budgetPercentage() > 105 ? 'bg-rose-500' : (budgetPercentage() < 80 ? 'bg-amber-500' : 'bg-emerald-600')"
+                             :class="budgetBarClasses()"
                              :style="'width: ' + Math.min(100, budgetPercentage()) + '%'"></div>
                     </div>
                 </div>
 
                 <!-- Accumulated Week Macro Totals -->
                 <div>
-                    <div th:replace="~{components/macro-pills :: macro-dashboard(${menu.totalWeekNutritionActual}, 'Totals for the meals planned this week')}"></div>
+                    <div th:replace="~{components/macro-pills :: macro-dashboard(${menu.totalWeekNutritionActual}, 'Totals for the meals planned this week', 'Week totals')}"></div>
                 </div>
             </div>
         </div>
@@ -216,6 +212,20 @@
                         </td>
                     </tr>
                 </tbody>
+                <tfoot class="border-t-2 border-stone-300/80 font-mono text-[11px]">
+                    <tr>
+                        <td class="py-3 px-3 text-left font-serif italic text-stone-600 bg-stone-50/60 rounded-l-xl">Day total</td>
+                        <td th:each="daily : ${dailyTotals}" class="py-3 px-2 text-center border-l border-stone-100 align-top"
+                            th:attr="data-kcal=${daily.nutrition.calories}">
+                            <span class="block font-bold tabular-nums text-amber-800"
+                                  th:text="${#numbers.formatInteger(daily.nutrition.calories, 1, 'COMMA')} + ' kcal'">0 kcal</span>
+                            <span class="block text-stone-600 tabular-nums"
+                                  th:text="|P ${#numbers.formatDecimal(daily.nutrition.protein, 1, 0)} · C ${#numbers.formatDecimal(daily.nutrition.carbohydrates, 1, 0)} · F ${#numbers.formatDecimal(daily.nutrition.fat, 1, 0)}|">P 0 · C 0 · F 0</span>
+                            <span class="block text-stone-500 tabular-nums"
+                                  x-text="dayPercent($el.closest('td').dataset.kcal)">0%</span>
+                        </td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
 
@@ -494,7 +504,30 @@
                         return Math.round((this.actualTotalCalories / weekBudget) * 100);
                     },
 
-                    updateGauge() {
+                    budgetTone() {
+                        const p = this.budgetPercentage();
+                        return p > 105 ? 'rose' : (p < 80 ? 'amber' : 'emerald');
+                    },
+
+                    budgetBadgeClasses() {
+                        return {
+                            rose: 'bg-rose-50 text-rose-800 border border-rose-200',
+                            amber: 'bg-amber-50 text-amber-800 border border-amber-200',
+                            emerald: 'bg-emerald-50 text-culinary-sage border border-emerald-200'
+                        }[this.budgetTone()];
+                    },
+
+                    budgetBarClasses() {
+                        return {
+                            rose: 'bg-rose-500',
+                            amber: 'bg-amber-500',
+                            emerald: 'bg-emerald-600'
+                        }[this.budgetTone()];
+                    },
+
+                    dayPercent(kcal) {
+                        if (!this.dailyTargetKcal || this.dailyTargetKcal <= 0) return '—';
+                        return Math.round((Number(kcal) || 0) / this.dailyTargetKcal * 100) + '%';
                     },
 
                     async submitSlotForm(form) {
