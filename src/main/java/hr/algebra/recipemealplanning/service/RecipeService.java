@@ -3,6 +3,7 @@ package hr.algebra.recipemealplanning.service;
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.RecipeIngredient;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
+import hr.algebra.recipemealplanning.domain.exception.ResourceNotFoundException;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.Density;
 import hr.algebra.recipemealplanning.domain.model.MeasuredQuantity;
@@ -102,7 +103,7 @@ public class RecipeService {
         Objects.requireNonNull(command, "command must not be null");
 
         Recipe recipe = recipeRepository.findRecipeWithIngredients(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("Recipe not found with id: " + recipeId));
+                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found with id: " + recipeId));
 
         recipe.updateCulinaryDetails(command.title(), command.instructions(), command.prepTimeMinutes(), command.cookTimeMinutes());
         recipe.rebaseServings(command.referenceServings());
@@ -145,7 +146,7 @@ public class RecipeService {
     public RecipeResponseDTO getRecipeTechnicalSheet(Long recipeId) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Recipe recipe = recipeRepository.findRecipeWithIngredients(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("Recipe not found with id: " + recipeId));
+                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found with id: " + recipeId));
         return mapToResponseDTO(recipe);
     }
 
@@ -168,7 +169,7 @@ public class RecipeService {
     public ScaledRecipeDTO scaleRecipeForHeadcount(Long recipeId, int targetServings) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Recipe recipe = recipeRepository.findRecipeWithIngredients(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("Recipe not found with id: " + recipeId));
+                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found with id: " + recipeId));
         return recipeScalingEngine.scaleRecipe(recipe, targetServings);
     }
 
@@ -176,7 +177,7 @@ public class RecipeService {
     public void archiveRecipeFromCookbook(Long recipeId) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Recipe recipe = recipeRepository.findById(recipeId)
-                .orElseThrow(() -> new IllegalArgumentException("Recipe not found with id: " + recipeId));
+                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found with id: " + recipeId));
         recipe.archive();
         recipeRepository.save(recipe);
     }
