@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" lang="en" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title>Canonical catalog - Atelier Culinaire</title>
+    <title th:text="#{admin.ingredients.title}">Canonical catalog - Atelier Culinaire</title>
 </head>
 <body>
 
 <div id="page-content" class="space-y-8">
 
     <div class="pb-8 border-b border-stone-300/80">
-        <p class="field-label--meta">Administration</p>
-        <h1 class="page-title">Canonical catalog</h1>
-        <p class="page-sub">
+        <p class="field-label--meta" th:text="#{admin.ingredients.kicker}">Administration</p>
+        <h1 class="page-title" th:text="#{admin.ingredients.heading}">Canonical catalog</h1>
+        <p class="page-sub" th:text="#{admin.ingredients.subtitle}">
             Admin only. Inactive ingredients leave new-recipe searches but stay referenced by historical recipes.
         </p>
     </div>
@@ -20,11 +20,11 @@
         <table class="w-full text-xs">
             <thead class="bg-stone-100 text-stone-500">
                 <tr>
-                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Name</th>
-                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Category</th>
-                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3">kcal / 100 g</th>
-                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Status</th>
-                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3">Action</th>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3" th:text="#{admin.ingredients.col.name}">Name</th>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3" th:text="#{admin.ingredients.col.category}">Category</th>
+                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3" th:text="#{admin.ingredients.col.kcal}">kcal / 100 g</th>
+                    <th class="text-left font-semibold uppercase tracking-wide text-[11px] px-5 py-3" th:text="#{admin.ingredients.col.status}">Status</th>
+                    <th class="text-right font-semibold uppercase tracking-wide text-[11px] px-5 py-3" th:text="#{admin.ingredients.col.action}">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,19 +36,19 @@
                         th:text="${#numbers.formatInteger(ingredient.nominalNutritionPer100g.calories, 1)}">364</td>
                     <td class="px-5 py-3">
                         <span th:if="${ingredient.active}"
-                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-semibold">Active</span>
+                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-semibold" th:text="#{admin.ingredients.active}">Active</span>
                         <span th:unless="${ingredient.active}"
-                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-stone-300 bg-stone-100 text-stone-600 text-[11px] font-semibold">Inactive</span>
+                              class="inline-flex items-center px-2 py-0.5 rounded-md border border-stone-300 bg-stone-100 text-stone-600 text-[11px] font-semibold" th:text="#{admin.ingredients.inactive}">Inactive</span>
                     </td>
                     <td class="px-5 py-3 text-right">
                         <form th:action="@{/admin/ingredients/{id}/toggle(id=${ingredient.id})}" method="post" class="inline">
                             <button type="submit" class="btn btn-secondary"
-                                    th:text="${ingredient.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                                    th:text="${ingredient.active} ? #{admin.ingredients.deactivate} : #{admin.ingredients.activate}">Deactivate</button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(ingredients)}">
-                    <td colspan="5" class="px-5 py-10 text-center text-stone-500 text-xs notice">No canonical ingredients registered.</td>
+                    <td colspan="5" class="px-5 py-10 text-center text-stone-500 text-xs notice" th:text="#{admin.ingredients.empty}">No canonical ingredients registered.</td>
                 </tr>
             </tbody>
         </table>

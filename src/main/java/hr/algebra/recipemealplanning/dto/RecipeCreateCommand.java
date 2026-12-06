@@ -12,27 +12,27 @@ import java.util.List;
 import java.util.Objects;
 
 public record RecipeCreateCommand(
-        @NotBlank(message = "title must not be blank")
-        @Size(min = 3, max = 150, message = "title must be between 3 and 150 characters")
+        @NotBlank(message = "{validation.recipe.title.blank}")
+        @Size(min = 3, max = 150, message = "{validation.recipe.title.size}")
         String title,
 
-        @NotBlank(message = "instructions must not be blank")
+        @NotBlank(message = "{validation.recipe.instructions.blank}")
         String instructions,
 
-        @NotNull(message = "referenceServings is required")
-        @Min(value = 1, message = "referenceServings must be at least 1")
-        @Max(value = 100, message = "referenceServings must not exceed 100")
+        @NotNull(message = "{validation.recipe.referenceServings.required}")
+        @Min(value = 1, message = "{validation.recipe.referenceServings.min}")
+        @Max(value = 100, message = "{validation.recipe.referenceServings.max}")
         Integer referenceServings,
 
-        @NotNull(message = "prepTimeMinutes is required")
-        @Min(value = 0, message = "prepTimeMinutes cannot be negative")
+        @NotNull(message = "{validation.recipe.prepTime.required}")
+        @Min(value = 0, message = "{validation.recipe.prepTime.min}")
         Integer prepTimeMinutes,
 
-        @NotNull(message = "cookTimeMinutes is required")
-        @Min(value = 0, message = "cookTimeMinutes cannot be negative")
+        @NotNull(message = "{validation.recipe.cookTime.required}")
+        @Min(value = 0, message = "{validation.recipe.cookTime.min}")
         Integer cookTimeMinutes,
 
-        @NotEmpty(message = "recipe must contain at least one ingredient line item")
+        @NotEmpty(message = "{validation.recipe.items.empty}")
         @Valid
         List<RecipeItemCommand> items
 ) {

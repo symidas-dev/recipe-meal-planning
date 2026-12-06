@@ -11,6 +11,7 @@ import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.RecipeService;
+import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(RecipeWebController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, I18nConfiguration.class})
 @EnableConfigurationProperties(AiProperties.class)
 @WithMockUser(username = "planner", roles = "PLANNER")
 class RecipeWebControllerTest {

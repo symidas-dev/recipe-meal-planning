@@ -7,6 +7,7 @@ import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.PantryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/pantry")
@@ -29,6 +31,7 @@ public class PantryWebController {
     private final RawIngredientRepository rawIngredientRepository;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
     private final PantryService pantryService;
+    private final MessageSource messageSource;
 
     @ModelAttribute("activeNav")
     public String activeNav() {
@@ -38,7 +41,8 @@ public class PantryWebController {
     @GetMapping
     public String showPantry(
             @RequestParam(name = "barcode", required = false) String barcode,
-            Model model) {
+            Model model,
+            Locale locale) {
 
         List<RawIngredient> batches;
         if (barcode != null && !barcode.isBlank()) {
@@ -46,7 +50,8 @@ public class PantryWebController {
                 Barcode scanned = new Barcode(barcode.trim());
                 batches = rawIngredientRepository.findByBarcode(scanned);
             } catch (IllegalArgumentException ex) {
-                model.addAttribute("barcodeError", "Invalid GS1 EAN-13 barcode: " + ex.getMessage());
+                model.addAttribute("barcodeError", messageSource.getMessage(
+                        "pantry.list.barcodeError", new Object[]{ex.getMessage()}, locale));
                 batches = rawIngredientRepository.findAllWithTheoretical();
             }
         } else {
@@ -72,7 +77,8 @@ public class PantryWebController {
             @Valid @ModelAttribute("batchForm") PantryBatchForm form,
             BindingResult bindingResult,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
 
         if (form.getBarcodeEan13() != null && !form.getBarcodeEan13().isBlank()) {
             try {
@@ -93,7 +99,8 @@ public class PantryWebController {
             return renderForm(model, form);
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "Batch added to the pantry.");
+        redirectAttributes.addFlashAttribute("successMessage",
+                messageSource.getMessage("flash.pantry.batchAdded", null, locale));
         return "redirect:/pantry";
     }
 

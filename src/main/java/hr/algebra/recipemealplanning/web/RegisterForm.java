@@ -10,19 +10,19 @@ import lombok.Setter;
 @Setter
 public class RegisterForm {
 
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 30, message = "Username must be 3-30 characters")
-    @Pattern(regexp = "[A-Za-z0-9._-]+", message = "Only letters, digits, dots, underscores and hyphens")
+    @NotBlank(message = "{validation.register.username.required}")
+    @Size(min = 3, max = 30, message = "{validation.register.username.size}")
+    @Pattern(regexp = "[A-Za-z0-9._-]+", message = "{validation.register.username.pattern}")
     private String username;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 6, max = 72, message = "Password must be 6-72 characters")
+    @NotBlank(message = "{validation.register.password.required}")
+    @Size(min = 6, max = 72, message = "{validation.register.password.size}")
     private String password;
 
-    @NotBlank(message = "Repeat the password")
+    @NotBlank(message = "{validation.register.confirmPassword.required}")
     private String confirmPassword;
 
-    @jakarta.validation.constraints.AssertTrue(message = "Passwords do not match.")
+    @jakarta.validation.constraints.AssertTrue(message = "{validation.register.passwordConfirmed}")
     public boolean isPasswordConfirmed() {
         return java.util.Objects.equals(password, confirmPassword);
     }

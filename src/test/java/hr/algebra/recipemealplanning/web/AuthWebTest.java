@@ -5,6 +5,7 @@ import hr.algebra.recipemealplanning.domain.enums.UserRole;
 import hr.algebra.recipemealplanning.repository.AppUserRepository;
 import hr.algebra.recipemealplanning.service.UserAccountService;
 import hr.algebra.recipemealplanning.web.security.DatabaseUserDetailsService;
+import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfiguration.class, DatabaseUserDetailsService.class})
+@Import({SecurityConfiguration.class, DatabaseUserDetailsService.class, I18nConfiguration.class})
 class AuthWebTest {
 
     @Autowired

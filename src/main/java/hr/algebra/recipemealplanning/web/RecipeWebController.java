@@ -14,6 +14,7 @@ import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -37,6 +38,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,6 +54,7 @@ public class RecipeWebController {
     private final MarkdownRenderer markdownRenderer;
     private final RecipeMethodPort recipeMethodPort;
     private final AiProperties aiProperties;
+    private final MessageSource messageSource;
 
     @ModelAttribute("aiEnabled")
     public boolean aiEnabled() {
@@ -157,7 +160,8 @@ public class RecipeWebController {
             @Valid @ModelAttribute("recipeForm") RecipeWebForm form,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
-            Model model) {
+            Model model,
+            Locale locale) {
 
         if (bindingResult.hasErrors()) {
             populateFormCatalogs(model);
@@ -180,7 +184,7 @@ public class RecipeWebController {
                             item.getDisplayUnit()
                     ));
                 } else {
-                    bindingResult.reject("item.missingTarget", "Each ingredient row must select an ingredient or a sub-recipe");
+                    bindingResult.reject("validation.recipeForm.items.missingTarget");
                     populateFormCatalogs(model);
                     return "recipes/form";
                 }
@@ -196,7 +200,8 @@ public class RecipeWebController {
             );
 
             RecipeResponseDTO created = recipeService.registerNewRecipe(command);
-            redirectAttributes.addFlashAttribute("successMessage", "Recipe '" + created.title() + "' registered successfully.");
+            redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
+                    "flash.recipe.registered", new Object[]{created.title()}, locale));
             return "redirect:/recipes/" + created.id();
 
         } catch (CircularDependencyException ex) {
@@ -216,7 +221,8 @@ public class RecipeWebController {
             @Valid @ModelAttribute("recipeForm") RecipeWebForm form,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
-            Model model) {
+            Model model,
+            Locale locale) {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("isEdit", true);
@@ -241,7 +247,7 @@ public class RecipeWebController {
                             item.getDisplayUnit()
                     ));
                 } else {
-                    bindingResult.reject("item.missingTarget", "Each ingredient row must select an ingredient or a sub-recipe");
+                    bindingResult.reject("validation.recipeForm.items.missingTarget");
                     model.addAttribute("isEdit", true);
                     model.addAttribute("recipeId", id);
                     populateFormCatalogs(model);
@@ -259,7 +265,8 @@ public class RecipeWebController {
             );
 
             RecipeResponseDTO updated = recipeService.updateRecipe(id, command);
-            redirectAttributes.addFlashAttribute("successMessage", "Recipe '" + updated.title() + "' updated successfully.");
+            redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
+                    "flash.recipe.updated", new Object[]{updated.title()}, locale));
             return "redirect:/recipes/" + updated.id();
 
         } catch (CircularDependencyException | IllegalArgumentException ex) {
@@ -276,10 +283,12 @@ public class RecipeWebController {
     @PostMapping("/recipes/{id}/archive")
     public String archiveRecipe(
             @PathVariable("id") Long id,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
 
         recipeService.archiveRecipeFromCookbook(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Recipe archived from active cookbook.");
+        redirectAttributes.addFlashAttribute("successMessage",
+                messageSource.getMessage("flash.recipe.archived", null, locale));
         return "redirect:/recipes";
     }
 

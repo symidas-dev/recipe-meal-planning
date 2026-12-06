@@ -4,6 +4,7 @@ import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.IngredientCatalogService;
+import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(AdminWebController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, I18nConfiguration.class})
 class AdminWebTest {
 
     @Autowired

@@ -38,7 +38,7 @@ public class AuthController {
         try {
             accountService.register(form.getUsername(), form.getPassword());
         } catch (IllegalArgumentException ex) {
-            bindingResult.rejectValue("username", "username.taken", ex.getMessage());
+            bindingResult.rejectValue("username", "validation.register.username.taken");
             return "auth/register";
         }
         return "redirect:/login?registered";

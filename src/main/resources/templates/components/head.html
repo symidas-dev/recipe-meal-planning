@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:replace="${pageTitle} ?: ~{::defaultTitle}">Atelier Culinaire</title>
-    <title id="defaultTitle">Atelier Culinaire - Recipe & Meal Planning</title>
+    <title id="defaultTitle" th:text="#{layout.defaultTitle}">Atelier Culinaire - Recipe & Meal Planning</title>
 
     <!-- One grotesque for the working surface; optical width carries the display voice. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

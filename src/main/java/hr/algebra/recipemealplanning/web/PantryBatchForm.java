@@ -21,24 +21,24 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class PantryBatchForm {
 
-    @NotNull(message = "Choose a canonical ingredient.")
+    @NotNull(message = "{validation.pantry.ingredient.required}")
     private Long theoreticalIngredientId;
 
-    @NotBlank(message = "Brand name is required.")
-    @Size(max = 120, message = "Brand name must be at most 120 characters.")
+    @NotBlank(message = "{validation.pantry.brand.required}")
+    @Size(max = 120, message = "{validation.pantry.brand.size}")
     private String brandName;
 
-    @Pattern(regexp = "^$|^\\d{13}$", message = "EAN-13 must be exactly 13 digits.")
+    @Pattern(regexp = "^$|^\\d{13}$", message = "{validation.pantry.barcode.pattern}")
     private String barcodeEan13;
 
-    @NotNull(message = "Purchase date is required.")
-    @PastOrPresent(message = "Purchase date cannot be in the future.")
+    @NotNull(message = "{validation.pantry.purchaseDate.required}")
+    @PastOrPresent(message = "{validation.pantry.purchaseDate.pastOrPresent}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate purchaseDate;
 
-    @NotNull(message = "Initial mass is required.")
-    @DecimalMin(value = "1.00", message = "Initial mass must be at least 1 g.")
-    @Digits(integer = 6, fraction = 2, message = "Initial mass allows at most 2 decimals.")
+    @NotNull(message = "{validation.pantry.initialGrams.required}")
+    @DecimalMin(value = "1.00", message = "{validation.pantry.initialGrams.min}")
+    @Digits(integer = 6, fraction = 2, message = "{validation.pantry.initialGrams.digits}")
     private BigDecimal initialGrams;
 
     public PantryBatchCommand toCommand() {

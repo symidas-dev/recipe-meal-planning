@@ -9,10 +9,10 @@ import java.math.BigDecimal;
 public record RecipeItemCommand(
         Long theoreticalIngredientId,
         Long subRecipeId,
-        @NotNull(message = "displayAmount is required")
-        @DecimalMin(value = "0.01", message = "displayAmount must be strictly positive")
+        @NotNull(message = "{validation.recipeItem.amount.required}")
+        @DecimalMin(value = "0.01", message = "{validation.recipeItem.amount.positive}")
         BigDecimal displayAmount,
-        @NotNull(message = "displayUnit is required")
+        @NotNull(message = "{validation.recipeItem.unit.required}")
         MeasurementUnit displayUnit
 ) {
     public RecipeItemCommand {

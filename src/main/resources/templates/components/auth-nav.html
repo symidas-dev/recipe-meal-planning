@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head><title>Auth nav</title></head>
 <body>
@@ -8,15 +8,15 @@
     <div th:fragment="auth-nav" class="flex items-center gap-3 text-xs">
         <th:block sec:authorize="isAuthenticated()">
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/ingredients}"
-               class="font-medium text-stone-600 hover:text-stone-900 transition-colors">Catalog</a>
+               class="font-medium text-stone-600 hover:text-stone-900 transition-colors" th:text="#{layout.action.catalog}">Catalog</a>
             <span class="hidden lg:inline text-stone-500" th:text="${#authentication.name}">user</span>
             <form th:action="@{/logout}" method="post">
-                <button type="submit" class="font-medium text-stone-600 hover:text-stone-900 transition-colors">Sign out</button>
+                <button type="submit" class="font-medium text-stone-600 hover:text-stone-900 transition-colors" th:text="#{layout.action.signOut}">Sign out</button>
             </form>
         </th:block>
         <th:block sec:authorize="isAnonymous()">
-            <a th:href="@{/login}" class="font-medium text-stone-600 hover:text-stone-900 transition-colors">Log in</a>
-            <a th:href="@{/register}" class="font-semibold text-culinary-sage hover:underline">Register</a>
+            <a th:href="@{/login}" class="font-medium text-stone-600 hover:text-stone-900 transition-colors" th:text="#{auth.login.link}">Log in</a>
+            <a th:href="@{/register}" class="font-semibold text-culinary-sage hover:underline" th:text="#{auth.register.link}">Register</a>
         </th:block>
     </div>
 

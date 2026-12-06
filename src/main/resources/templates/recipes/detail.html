@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: html(pageTitle=~{::title}, content=~{::#page-content})}">
 <head>
-    <title th:text="${recipe.title} + ' - Atelier Culinaire'">Recipe Detail - Atelier Culinaire</title>
+    <title th:text="#{recipes.detail.title(${recipe.title})}">Recipe Detail - Atelier Culinaire</title>
 </head>
 <body>
 
@@ -11,16 +11,16 @@
 
         <!-- Recipe Header & Editorial Action Bar -->
         <div class="pb-8 border-b border-stone-200/90 space-y-6">
-            
+
             <!-- Breadcrumb Navigation -->
             <div class="flex items-center space-x-2 text-xs font-sans text-stone-500">
                 <a th:href="${backUrl} ?: @{/recipes}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                    <span>Back</span>
+                    <span th:text="#{common.back}">Back</span>
                 </a>
                 <a th:href="@{/menu}" sec:authorize="!hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                    <span>Weekly menu</span>
+                    <span th:text="#{layout.nav.menu}">Weekly menu</span>
                 </a>
                 <span class="text-stone-300">/</span>
                 <span class="text-stone-800 font-medium truncate max-w-xs" th:text="${recipe.title}">Recipe Title</span>
@@ -32,20 +32,20 @@
                     <h1 class="page-title leading-tight" th:text="${recipe.title}">
                         Tortilla de patatas tradicional
                     </h1>
-                    
+
                     <!-- Metadata Strip (Prep time, Cook time with ID cook-time-display, Servings) -->
                     <div class="flex flex-wrap items-center gap-6 pt-4 text-xs font-sans text-stone-600">
                         <div class="flex items-center space-x-2">
                             <i data-lucide="timer" class="w-4 h-4 text-stone-400"></i>
-                            <span>Prep: <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.prepTimeMinutes > 0 ? recipe.prepTimeMinutes + 'm' : '—'}">20m</strong></span>
+                            <span><span th:text="#{recipes.detail.prep}">Prep:</span> <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.prepTimeMinutes > 0 ? recipe.prepTimeMinutes + 'm' : '—'}">20m</strong></span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
-                            <span>Cook: <strong id="cook-time-display" class="text-stone-900 font-mono font-medium" th:text="${recipe.cookTimeMinutes > 0 ? recipe.cookTimeMinutes + 'm' : '—'}">15m</strong></span>
+                            <span><span th:text="#{recipes.detail.cook}">Cook:</span> <strong id="cook-time-display" class="text-stone-900 font-mono font-medium" th:text="${recipe.cookTimeMinutes > 0 ? recipe.cookTimeMinutes + 'm' : '—'}">15m</strong></span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <i data-lucide="users" class="w-4 h-4 text-emerald-700"></i>
-                            <span>Yield: <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.referenceServings}">4</strong> servings</span>
+                            <span><span th:text="#{recipes.detail.yield}">Yield:</span> <strong class="text-stone-900 font-mono font-medium" th:text="${recipe.referenceServings}">4</strong> <span th:text="#{common.servings}">servings</span></span>
                         </div>
                     </div>
                 </div>
@@ -56,27 +56,27 @@
                     <button @click="openCookingMode()" type="button"
                             class="btn btn-accent">
                         <i data-lucide="play" class="w-3.5 h-3.5 fill-stone-950"></i>
-                        <span>Cook Mode</span>
+                        <span th:text="#{recipes.detail.cookMode}">Cook Mode</span>
                     </button>
 
                     <!-- Print Button -->
                     <button onclick="window.print()" type="button"
                             class="btn btn-secondary">
                         <i data-lucide="printer" class="w-3.5 h-3.5 text-stone-400"></i>
-                        <span>Print</span>
+                        <span th:text="#{common.print}">Print</span>
                     </button>
                     <!-- Edit Button -->
                     <th:block sec:authorize="hasAnyRole('PLANNER','ADMIN')">
-                        <a th:replace="~{components/ui :: btn-secondary(@{/recipes/{id}/edit(id=${recipe.id})}, 'Edit recipe', 'edit-3')}"></a>
+                        <a th:replace="~{components/ui :: btn-secondary(@{/recipes/{id}/edit(id=${recipe.id})}, #{recipes.detail.edit}, 'edit-3')}"></a>
                     </th:block>
 
 
                     <!-- Archive Form -->
-                    <form sec:authorize="hasAnyRole('PLANNER','ADMIN')" th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirm('Archive this recipe?')">
+                    <form sec:authorize="hasAnyRole('PLANNER','ADMIN')" th:action="@{/recipes/{id}/archive(id=${recipe.id})}" method="post" onsubmit="return confirmArchive()">
                         <button type="submit"
                                 class="btn btn-danger">
                             <i data-lucide="archive" class="w-3.5 h-3.5 text-rose-500"></i>
-                            <span>Archive</span>
+                            <span th:text="#{recipes.detail.archive}">Archive</span>
                         </button>
                     </form>
                 </div>
@@ -93,14 +93,14 @@
             <!-- Left Column (5 Cols): Sticky Mise en Place & Interactive Servings Scaler -->
             <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
                 <div class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-8 shadow-paper">
-                    
+
                     <!-- Card Header: Title & Prepped Counter -->
                     <div class="flex items-center justify-between pb-5 border-b border-stone-100">
                         <div>
-                            <h2 class="font-serif text-2xl font-medium text-stone-900 tracking-tight">Ingredients</h2>
-                            <span class="text-xs text-stone-500 font-sans mt-0.5 block">Click items to check off</span>
+                            <h2 class="font-serif text-2xl font-medium text-stone-900 tracking-tight" th:text="#{recipes.detail.ingredients}">Ingredients</h2>
+                            <span class="text-xs text-stone-500 font-sans mt-0.5 block" th:text="#{recipes.detail.ingredientsHint}">Click items to check off</span>
                         </div>
-                        <span x-text="checkedCount() + ' of ' + totalIngredients + ' ready'"
+                        <span x-text="readyLabel()"
                               class="text-[11px] font-sans px-3 py-1 rounded-md bg-emerald-50 text-culinary-sage border border-emerald-200/80 font-medium">
                             0 of 1 ready
                         </span>
@@ -109,8 +109,8 @@
                     <!-- Interactive Servings Scaler (Preserving All Required IDs) -->
                     <div class="py-5 border-b border-stone-100 flex flex-col gap-3">
                         <div>
-                            <span class="font-serif italic text-stone-900 font-medium text-sm">Servings</span>
-                            <span class="text-stone-500 block text-xs mt-0.5">Scale for diners</span>
+                            <span class="font-serif italic text-stone-900 font-medium text-sm" th:text="#{recipes.detail.servings}">Servings</span>
+                            <span class="text-stone-500 block text-xs mt-0.5" th:text="#{recipes.detail.scaleHint}">Scale for diners</span>
                         </div>
 
                         <!-- Stepper & Preset Pills -->
@@ -137,7 +137,8 @@
 
                             <a id="server-sync-link" :href="'/recipes/' + recipeId + '?servings=' + currentServings"
                                th:href="@{/recipes/{id}(id=${recipe.id}, servings=${servings})}"
-                               class="text-[11px] font-sans text-culinary-sage hover:text-culinary-sage underline pl-1">
+                               class="text-[11px] font-sans text-culinary-sage hover:text-culinary-sage underline pl-1"
+                               th:text="#{recipes.detail.sync}">
                                 Sync
                             </a>
                         </div>
@@ -164,7 +165,7 @@
                                     <span class="text-sm font-sans font-medium text-stone-900 group-hover:text-culinary-sage transition-colors"
                                           :class="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx')) ? 'line-through text-stone-400' : ''"
                                           th:text="${item.displayName}">Patata agria</span>
-                                    <span th:if="${item.subRecipeId != null}" class="ml-1 text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-md font-mono">Sub-Recipe</span>
+                                    <span th:if="${item.subRecipeId != null}" class="ml-1 text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-md font-mono" th:text="#{recipes.detail.subRecipe}">Sub-Recipe</span>
                                 </div>
                             </div>
 
@@ -174,11 +175,11 @@
                                     <span class="text-base sm:text-lg font-bold text-stone-900 tabular-nums row-amount"
                                           th:text="${item.displayAmount.stripTrailingZeros().toPlainString()}">500</span>
                                     <span class="text-xs sm:text-sm font-sans font-medium text-stone-600 row-unit"
-                                          th:text="${item.displayUnit.name() == 'TABLESPOON' ? (item.displayAmount.compareTo(T(java.math.BigDecimal).ONE) > 0 ? 'tbsp' : 'tbsp') : (item.displayUnit.name() == 'TEASPOON' ? 'tsp' : (item.displayUnit.name() == 'GRAM' ? 'g' : (item.displayUnit.name() == 'KILOGRAM' ? 'kg' : (item.displayUnit.name() == 'MILLILITER' ? 'ml' : (item.displayUnit.name() == 'LITER' ? 'l' : '')))))}">g</span>
+                                          th:text="${item.displayUnit.name() == 'UNIT'} ? '' : #{__${'unit.' + item.displayUnit.name()}__}">g</span>
                                 </div>
                                 <span class="text-stone-400 block text-xs tabular-nums row-grams mt-0.5"
                                       th:if="${item.displayUnit.name() != 'GRAM' and item.displayUnit.name() != 'UNIT'}"
-                                      th:text="${item.canonicalGrams.stripTrailingZeros().toPlainString()} + ' g'">500 g</span>
+                                      th:text="#{common.grams(${item.canonicalGrams.stripTrailingZeros().toPlainString()})}">500 g</span>
                             </div>
                         </div>
                     </div>
@@ -188,14 +189,14 @@
 
             <!-- Right Column (7 Cols): Preparation Method & Nutritional Ledger -->
             <div class="lg:col-span-7 space-y-8">
-                
+
                 <!-- Preparation Section -->
                 <div class="bg-white rounded-lg border border-stone-200/90 p-6 sm:p-8 shadow-paper">
                     <div class="flex items-center justify-between pb-5 border-b border-stone-100 mb-6">
-                        <h2 class="font-serif text-2xl font-medium text-stone-900 tracking-tight">Preparation</h2>
+                        <h2 class="font-serif text-2xl font-medium text-stone-900 tracking-tight" th:text="#{recipes.detail.preparation}">Preparation</h2>
                         <button @click="openCookingMode()" type="button" class="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1 font-sans">
                             <i data-lucide="expand" class="w-3.5 h-3.5"></i>
-                            <span>Focus Mode</span>
+                            <span th:text="#{recipes.detail.focusMode}">Focus Mode</span>
                         </button>
                     </div>
 
@@ -209,10 +210,10 @@
                 <!-- Editorial Nutrition Ledger -->
                 <div>
                     <th:block th:if="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
-                        <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition}, 'Nutritional profile per batch yield', null)}"></div>
+                        <div th:replace="~{components/macro-pills :: macro-dashboard(${scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition}, #{macro.caption.default}, null)}"></div>
                     </th:block>
                     <th:block th:unless="${(scaledRecipe != null ? scaledRecipe.scaledNutrition : recipe.nominalNutrition).calories.signum() > 0}">
-                        <div class="surface panel notice">Nutrition data pending: this recipe uses imported ingredients without macro values.</div>
+                        <div class="surface panel notice" th:text="#{recipes.detail.nutritionPending}">Nutrition data pending: this recipe uses imported ingredients without macro values.</div>
                     </th:block>
                 </div>
 
@@ -232,14 +233,14 @@
                     <span class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
                     <div>
                         <h2 class="font-serif text-lg font-medium text-white tracking-tight" th:text="${recipe.title}">Recipe</h2>
-                        <span class="text-xs text-stone-400 font-sans">Focus Cooking Mode</span>
+                        <span class="text-xs text-stone-400 font-sans" th:text="#{recipes.detail.cookingMode}">Focus Cooking Mode</span>
                     </div>
                 </div>
 
                 <div class="flex items-center space-x-4">
                     <div class="flex items-center space-x-2 text-xs font-mono text-stone-400 bg-stone-900/80 border border-stone-800 px-3.5 py-1.5 rounded-md">
                         <span class="w-2 h-2 rounded-full" :class="wakeLockActive ? 'bg-emerald-400' : 'bg-stone-600'"></span>
-                        <span x-text="wakeLockActive ? 'Screen Awake' : 'Normal Timeout'">Screen Awake</span>
+                        <span x-text="wakeLockActive ? i18n.screenAwake : i18n.normalTimeout">Screen Awake</span>
                     </div>
 
                     <button @click="closeCookingMode()" type="button"
@@ -251,31 +252,31 @@
 
             <!-- Focus Center Stage: Split Screen (Left: Huge Step, Right: Ingredients Reference) -->
             <div class="my-auto py-8 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                
+
                 <!-- Main Step Instruction (2/3 width) -->
                 <div class="lg:col-span-8 space-y-6">
                     <div class="inline-flex items-center space-x-2 text-xs font-serif italic text-amber-400 bg-amber-950/40 border border-amber-800/60 px-4 py-1.5 rounded-md">
-                        <span>Step <span x-text="activeStepIndex + 1">1</span> of <span x-text="parsedSteps.length">1</span></span>
+                        <span x-text="stepLabel()">Step 1 of 1</span>
                     </div>
 
                     <p class="font-serif text-2xl sm:text-4xl lg:text-5xl font-normal text-stone-100 leading-snug tracking-tight"
-                       x-text="parsedSteps[activeStepIndex] || 'Loading instructions...'">
+                       x-text="parsedSteps[activeStepIndex] || i18n.loadingInstructions">
                         Cooking instruction text...
                     </p>
 
                     <div class="flex items-center space-x-3 pt-4 text-xs font-mono text-stone-500">
-                        <span>Use Keyboard</span>
+                        <span th:text="#{recipes.detail.useKeyboard}">Use Keyboard</span>
                         <kbd class="px-2 py-1 bg-stone-900 rounded border border-stone-800 text-stone-300">←</kbd>
                         <kbd class="px-2 py-1 bg-stone-900 rounded border border-stone-800 text-stone-300">→</kbd>
-                        <span>or Esc to exit</span>
+                        <span th:text="#{recipes.detail.orEsc}">or Esc to exit</span>
                     </div>
                 </div>
 
                 <!-- Sticky Ingredients Reference Panel (1/3 width, Mela Benchmark) -->
                 <div class="lg:col-span-4 bg-stone-900/60 border border-stone-800/80 rounded-lg p-6 backdrop-blur-md">
                     <div class="flex items-center justify-between pb-3 border-b border-stone-800 mb-4">
-                        <h4 class="font-serif text-base font-medium text-stone-200">Ingredients Reference</h4>
-                        <span class="text-xs font-mono text-amber-400" x-text="currentServings + ' servings'">4 servings</span>
+                        <h4 class="font-serif text-base font-medium text-stone-200" th:text="#{recipes.detail.ingredientsReference}">Ingredients Reference</h4>
+                        <span class="text-xs font-mono text-amber-400" x-text="servingsLabel()">4 servings</span>
                     </div>
                     <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
                         <div th:each="item : ${recipe.ingredients}" class="text-xs flex justify-between gap-2 text-stone-300 font-sans"
@@ -288,7 +289,7 @@
                                 <span class="ref-row-amount font-semibold text-stone-200"
                                       th:text="${item.displayAmount.stripTrailingZeros().toPlainString()}">500</span>
                                 <span class="ref-row-unit"
-                                      th:text="${item.displayUnit.name() == 'TABLESPOON' ? 'tbsp' : (item.displayUnit.name() == 'TEASPOON' ? 'tsp' : (item.displayUnit.name() == 'GRAM' ? 'g' : (item.displayUnit.name() == 'KILOGRAM' ? 'kg' : (item.displayUnit.name() == 'MILLILITER' ? 'ml' : (item.displayUnit.name() == 'LITER' ? 'l' : '')))))}">g</span>
+                                      th:text="${item.displayUnit.name() == 'UNIT'} ? '' : #{__${'unit.' + item.displayUnit.name()}__}">g</span>
                             </span>
                         </div>
                     </div>
@@ -301,7 +302,7 @@
                 <button :disabled="activeStepIndex === 0" @click="prevStep()" type="button"
                         class="px-6 py-3 rounded-md bg-stone-900 hover:bg-stone-800 disabled:opacity-30 disabled:hover:bg-stone-900 text-stone-300 text-xs font-semibold flex items-center space-x-2 transition">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Previous Step</span>
+                    <span th:text="#{common.previousStep}">Previous Step</span>
                 </button>
 
                 <div class="flex items-center space-x-2">
@@ -315,20 +316,43 @@
 
                 <button x-show="activeStepIndex < parsedSteps.length - 1" @click="nextStep()" type="button"
                         class="btn btn-accent">
-                    <span>Next Step</span>
+                    <span th:text="#{common.nextStep}">Next Step</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
 
                 <button x-show="activeStepIndex >= parsedSteps.length - 1" @click="closeCookingMode()" type="button"
                         class="px-6 py-3 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center space-x-2 transition">
                     <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>Finish Cooking</span>
+                    <span th:text="#{recipes.detail.finishCooking}">Finish Cooking</span>
                 </button>
             </div>
         </div>
 
         <!-- Alpine.js Dynamic Controller -->
         <script th:inline="javascript">
+            const i18n = {
+                locale: /*[[${#locale.language}]]*/ 'en',
+                screenAwake: /*[[#{recipes.detail.screenAwake}]]*/ '',
+                normalTimeout: /*[[#{recipes.detail.normalTimeout}]]*/ '',
+                loadingInstructions: /*[[#{recipes.detail.loadingInstructions}]]*/ '',
+                ready: /*[[#{recipes.detail.ready}]]*/ '',
+                servings: /*[[#{card.servings}]]*/ '',
+                stepOf: /*[[#{recipes.detail.stepOf}]]*/ '',
+                confirmArchive: /*[[#{js.recipes.detail.confirmArchive}]]*/ '',
+                unit: {
+                    GRAM: /*[[#{js.unit.GRAM}]]*/ 'g',
+                    KILOGRAM: /*[[#{js.unit.KILOGRAM}]]*/ 'kg',
+                    MILLILITER: /*[[#{js.unit.MILLILITER}]]*/ 'ml',
+                    LITER: /*[[#{js.unit.LITER}]]*/ 'l',
+                    TEASPOON: /*[[#{js.unit.TEASPOON}]]*/ 'tsp',
+                    TABLESPOON: /*[[#{js.unit.TABLESPOON}]]*/ 'tbsp'
+                }
+            };
+
+            function confirmArchive() {
+                return window.confirm(i18n.confirmArchive);
+            }
+
             function recipeDetailController() {
                 return {
                     baseServings: /*[[${recipe.referenceServings}]]*/ 4,
@@ -351,6 +375,18 @@
                         this.parseStepsFromInstructions();
                         this.updateScalingUI();
                         if (window.lucide) window.lucide.createIcons();
+                    },
+
+                    readyLabel() {
+                        return i18n.ready.replace('{0}', this.checkedCount()).replace('{1}', this.totalIngredients);
+                    },
+
+                    servingsLabel() {
+                        return i18n.servings.replace('{0}', this.currentServings);
+                    },
+
+                    stepLabel() {
+                        return i18n.stepOf.replace('{0}', this.activeStepIndex + 1).replace('{1}', this.parsedSteps.length);
                     },
 
                     parseStepsFromInstructions() {
@@ -421,6 +457,7 @@
                             this.wakeLockSentinel = null;
                             this.wakeLockActive = false;
                         }
+                        this.activeStepIndex = 0;
                     },
 
                     nextStep() {
@@ -446,7 +483,7 @@
                         // Macros with natural integer/1-decimal display (no awkward .00)
                         const formatMacroValue = (val) => {
                             const rounded = Math.round(val * 10) / 10;
-                            return rounded % 1 === 0 ? Math.round(val).toLocaleString('en-US') : rounded.toFixed(1);
+                            return rounded % 1 === 0 ? Math.round(val).toLocaleString(i18n.locale) : rounded.toFixed(1);
                         };
 
                         const curCal = this.baseCalories * factor;
@@ -455,7 +492,7 @@
                         const curFat = this.baseFat * factor;
 
                         const calElem = document.getElementById('macro-calories');
-                        if (calElem) calElem.textContent = Math.round(curCal).toLocaleString('en-US');
+                        if (calElem) calElem.textContent = Math.round(curCal).toLocaleString(i18n.locale);
                         const protElem = document.getElementById('macro-protein');
                         if (protElem) protElem.textContent = formatMacroValue(curProt);
                         const carbElem = document.getElementById('macro-carbs');
@@ -510,18 +547,7 @@
                             return whole > 0 ? (fraction.startsWith('0.') ? `${(whole + parseFloat(fraction)).toFixed(1)}` : `${whole} ${fraction}`) : fraction;
                         };
 
-                        const formatUnit = (unitName, amt) => {
-                            switch (unitName) {
-                                case 'TABLESPOON': return amt > 1 ? 'tbsp' : 'tbsp';
-                                case 'TEASPOON': return amt > 1 ? 'tsp' : 'tsp';
-                                case 'GRAM': return 'g';
-                                case 'KILOGRAM': return 'kg';
-                                case 'MILLILITER': return 'ml';
-                                case 'LITER': return 'l';
-                                case 'UNIT': return '';
-                                default: return (unitName || '').toLowerCase();
-                            }
-                        };
+                        const formatUnit = (unitName) => i18n.unit[unitName] || '';
 
                         document.querySelectorAll('.ingredient-row').forEach(row => {
                             const baseAmount = parseFloat(row.getAttribute('data-base-amount')) || 0;
@@ -534,7 +560,7 @@
                             const rowAmount = row.querySelector('.row-amount');
                             if (rowAmount) rowAmount.textContent = formatCulinaryNumber(scaledAmt, unitName, itemName);
                             const rowUnit = row.querySelector('.row-unit');
-                            if (rowUnit) rowUnit.textContent = formatUnit(unitName, scaledAmt);
+                            if (rowUnit) rowUnit.textContent = formatUnit(unitName);
                             const rowGrams = row.querySelector('.row-grams');
                             if (rowGrams) rowGrams.textContent = Math.round(scaledGrams) + ' g';
                         });
@@ -549,7 +575,7 @@
                             const scaledAmt = baseAmount * factor;
                             el.textContent = formatCulinaryNumber(scaledAmt, unitName, itemName);
                             const unitEl = parent.querySelector('.ref-row-unit');
-                            if (unitEl) unitEl.textContent = formatUnit(unitName, scaledAmt);
+                            if (unitEl) unitEl.textContent = formatUnit(unitName);
                         });
 
                     }

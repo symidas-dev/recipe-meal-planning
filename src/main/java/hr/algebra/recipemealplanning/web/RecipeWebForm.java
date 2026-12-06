@@ -18,27 +18,27 @@ public class RecipeWebForm {
 
     private Long id;
 
-    @NotBlank(message = "Title is required")
-    @Size(min = 3, max = 150, message = "Title must be between 3 and 150 characters")
+    @NotBlank(message = "{validation.recipeForm.title.blank}")
+    @Size(min = 3, max = 150, message = "{validation.recipeForm.title.size}")
     private String title;
 
-    @NotBlank(message = "Instructions are required")
+    @NotBlank(message = "{validation.recipeForm.instructions.blank}")
     private String instructions;
 
-    @NotNull(message = "Reference servings is required")
-    @Min(value = 1, message = "Servings must be at least 1")
-    @Max(value = 100, message = "Servings cannot exceed 100")
+    @NotNull(message = "{validation.recipeForm.servings.required}")
+    @Min(value = 1, message = "{validation.recipeForm.servings.min}")
+    @Max(value = 100, message = "{validation.recipeForm.servings.max}")
     private Integer referenceServings = 4;
 
-    @NotNull(message = "Prep time is required")
-    @Min(value = 0, message = "Prep time cannot be negative")
+    @NotNull(message = "{validation.recipeForm.prepTime.required}")
+    @Min(value = 0, message = "{validation.recipeForm.prepTime.min}")
     private Integer prepTimeMinutes = 15;
 
-    @NotNull(message = "Cook time is required")
-    @Min(value = 0, message = "Cook time cannot be negative")
+    @NotNull(message = "{validation.recipeForm.cookTime.required}")
+    @Min(value = 0, message = "{validation.recipeForm.cookTime.min}")
     private Integer cookTimeMinutes = 20;
 
-    @NotEmpty(message = "At least one ingredient is required")
+    @NotEmpty(message = "{validation.recipeForm.items.empty}")
     @Valid
     private List<RecipeItemWebForm> items = new ArrayList<>();
 
@@ -107,11 +107,11 @@ public class RecipeWebForm {
         private Long theoreticalIngredientId;
         private Long subRecipeId;
 
-        @NotNull(message = "Amount is required")
-        @DecimalMin(value = "0.01", message = "Amount must be strictly positive")
+        @NotNull(message = "{validation.recipeForm.item.amount.required}")
+        @DecimalMin(value = "0.01", message = "{validation.recipeForm.item.amount.positive}")
         private BigDecimal displayAmount;
 
-        @NotNull(message = "Unit is required")
+        @NotNull(message = "{validation.recipeForm.item.unit.required}")
         private MeasurementUnit displayUnit = MeasurementUnit.GRAM;
 
         public RecipeItemWebForm() {

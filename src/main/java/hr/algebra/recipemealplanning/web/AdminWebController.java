@@ -3,6 +3,7 @@ package hr.algebra.recipemealplanning.web;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/admin/ingredients")
@@ -22,6 +24,7 @@ public class AdminWebController {
 
     private final IngredientCatalogService catalogService;
     private final TheoreticalIngredientRepository ingredientRepository;
+    private final MessageSource messageSource;
 
     @GetMapping
     public String catalog(Model model) {
@@ -30,10 +33,14 @@ public class AdminWebController {
     }
 
     @PostMapping("/{id}/toggle")
-    public String toggle(@PathVariable("id") Long ingredientId, RedirectAttributes redirectAttributes) {
+    public String toggle(
+            @PathVariable("id") Long ingredientId,
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
+
         boolean active = catalogService.toggleActive(ingredientId);
-        redirectAttributes.addFlashAttribute("successMessage",
-                active ? "Canonical ingredient activated." : "Canonical ingredient deactivated.");
+        redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
+                active ? "flash.admin.ingredientActivated" : "flash.admin.ingredientDeactivated", null, locale));
         return "redirect:/admin/ingredients";
     }
 }

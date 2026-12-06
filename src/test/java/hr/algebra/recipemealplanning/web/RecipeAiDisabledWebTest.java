@@ -4,6 +4,7 @@ import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.RecipeService;
+import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(RecipeWebController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, I18nConfiguration.class})
 @EnableConfigurationProperties(AiProperties.class)
 @TestPropertySource(properties = "app.ai.enabled=false")
 @WithMockUser(username = "planner", roles = "PLANNER")

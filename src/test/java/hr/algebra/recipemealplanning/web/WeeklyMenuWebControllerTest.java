@@ -8,6 +8,7 @@ import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
 import hr.algebra.recipemealplanning.service.DailyNutritionCalculator;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
+import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(WeeklyMenuWebController.class)
-@Import({SecurityConfiguration.class, DailyNutritionCalculator.class})
+@Import({SecurityConfiguration.class, DailyNutritionCalculator.class, I18nConfiguration.class})
 @WithMockUser(username = "planner", roles = "PLANNER")
 class WeeklyMenuWebControllerTest {
 

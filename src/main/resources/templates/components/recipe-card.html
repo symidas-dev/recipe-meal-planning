@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head><title>Recipe Card Component</title></head>
 <body>
 
@@ -13,9 +13,10 @@
             <div class="card-meta">
                 <span>
                     <i data-lucide="clock"></i>
-                    <span th:text="${(recipe.prepTimeMinutes + recipe.cookTimeMinutes) > 0 ? (recipe.prepTimeMinutes + recipe.cookTimeMinutes) + ' min' : 'Time not listed'}">35 min</span>
+                    <span th:with="totalMinutes=${recipe.prepTimeMinutes + recipe.cookTimeMinutes}"
+                          th:text="${totalMinutes > 0} ? #{card.timeMinutes(${totalMinutes})} : #{card.timeNotListed}">35 min</span>
                 </span>
-                <span th:text="${recipe.referenceServings} + ' servings'">4 servings</span>
+                <span th:text="#{card.servings(${recipe.referenceServings})}">4 servings</span>
             </div>
 
             <h2 class="card-title">
@@ -25,36 +26,36 @@
             <p class="card-ingredients">
                 <span th:each="ing, stat : ${recipe.ingredients}" th:if="${stat.index < 4}">
                     <span th:text="${ing.displayName}">Onion</span><span th:if="${stat.index < 3 and stat.index < #lists.size(recipe.ingredients) - 1}">, </span>
-                </span><span th:if="${#lists.size(recipe.ingredients) > 4}" th:text="${' and ' + (#lists.size(recipe.ingredients) - 4) + ' more'}"> and 2 more</span>
+                </span><span th:if="${#lists.size(recipe.ingredients) > 4}" th:text="#{card.more(${#lists.size(recipe.ingredients) - 4})}"> and 2 more</span>
             </p>
         </div>
 
         <div th:with="n=${recipe.nominalNutrition}">
         <div th:if="${n != null and n.calories.signum() > 0}" class="card-macros">
             <div>
-                <div class="macro-label">Calories</div>
+                <div class="macro-label" th:text="#{common.macro.calories}">Calories</div>
                 <div class="macro-value" th:text="${n != null ? #numbers.formatDecimal(n.calories, 1, 0) : '—'}">384</div>
             </div>
             <div>
-                <div class="macro-label">Protein</div>
+                <div class="macro-label" th:text="#{common.macro.protein}">Protein</div>
                 <div class="macro-value" th:text="${n != null ? #numbers.formatDecimal(n.protein, 1, 0) + ' g' : '—'}">12 g</div>
             </div>
             <div>
-                <div class="macro-label">Carbs</div>
+                <div class="macro-label" th:text="#{common.macro.carbs}">Carbs</div>
                 <div class="macro-value" th:text="${n != null ? #numbers.formatDecimal(n.carbohydrates, 1, 0) + ' g' : '—'}">40 g</div>
             </div>
             <div>
-                <div class="macro-label">Fat</div>
+                <div class="macro-label" th:text="#{common.macro.fat}">Fat</div>
                 <div class="macro-value" th:text="${n != null ? #numbers.formatDecimal(n.fat, 1, 0) + ' g' : '—'}">18 g</div>
             </div>
         </div>
 
-        <div th:unless="${n != null and n.calories.signum() > 0}" class="notice px-5">Nutrition data pending</div>
+        <div th:unless="${n != null and n.calories.signum() > 0}" class="notice px-5" th:text="#{common.nutritionPending}">Nutrition data pending</div>
         </div>
 
         <div class="card-foot">
             <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="card-link">
-                <span>View recipe</span>
+                <span th:text="#{card.view}">View recipe</span>
                 <i data-lucide="arrow-right"></i>
             </a>
         </div>

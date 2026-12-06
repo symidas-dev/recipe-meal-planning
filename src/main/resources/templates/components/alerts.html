@@ -10,7 +10,7 @@
              class="flex items-center justify-between p-4 bg-emerald-50/90 border border-emerald-200/90 rounded-md text-emerald-950 text-xs shadow-sm backdrop-blur-sm" role="alert">
             <div class="flex items-center space-x-3">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700 flex-shrink-0"></i>
-                <span th:text="${successMessage}" class="font-medium">Operation completed successfully.</span>
+                <span th:text="${successMessage}" class="font-medium"></span>
             </div>
             <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-950 p-1 transition-colors">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -22,7 +22,7 @@
              class="flex items-center justify-between p-4 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-950 text-xs shadow-sm backdrop-blur-sm" role="alert">
             <div class="flex items-center space-x-3">
                 <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 flex-shrink-0"></i>
-                <span th:text="${errorMessage}" class="font-medium">An error occurred.</span>
+                <span th:text="${errorMessage}" class="font-medium"></span>
             </div>
             <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-950 p-1 transition-colors">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
