@@ -96,7 +96,7 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 
 ## 4. Technology Stack and Architectural Decisions
 
-- **Runtime & Core Framework:** Java 21 LTS / Spring Boot 4.1
+- **Runtime & Core Framework:** Java 25 LTS / Spring Boot 4.1
 - **Security:** Spring Security 7 (BCrypt password hashing, CSRF protection, method-level `@PreAuthorize`)
 - **Persistence & ORM:** Spring Data JPA over Hibernate 7, PostgreSQL 16+, Flyway database migrations
 - **Presentation Layer:** Thymeleaf with Layout Dialect and Spring Security Dialect
@@ -113,7 +113,10 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 ## 5. Local Setup and Execution Instructions
 
 ### 5.1 Prerequisites
-- Java Development Kit (JDK) 21 or higher.
+- JDK 25 (Temurin 25 tested). With an older JDK the build fails, by design.
+  ```bash
+  export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+  ```
 - Docker & Docker Compose (for containerized PostgreSQL and testcontainers integration).
 
 ### 5.2 Running with Docker Compose

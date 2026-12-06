@@ -52,6 +52,6 @@ The development paradigm strictly rejects autonomous, unconstrained code generat
 
 ## 5. Verification and Anti-Hallucination Policy
 
-1. **Compilation Guarantee:** No AI-assisted code is merged without passing a clean Maven build (`./mvnw clean test-compile`) on Java 21 LTS.
+1. **Compilation Guarantee:** No AI-assisted code is merged without passing a clean Maven build (`./mvnw clean test-compile`) on Java 25 LTS.
 2. **Deterministic Database Verification:** Every database schema modification is managed exclusively through deterministic Flyway migrations (`V1__init_schema.sql`, `V2__seed_data.sql`) and verified against PostgreSQL 18 in Testcontainers.
 3. **Zero Blind Trust & Human Accountability:** AI models served exclusively as high-speed implementation copilots for human-designed architectural plans. All domain modeling, class hierarchies, and algorithmic bounds were directed, verified, and audited by the student.

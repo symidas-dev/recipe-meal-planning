@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-jammy AS builder
+FROM eclipse-temurin:25-jdk-jammy AS builder
 
 WORKDIR /build
 
@@ -14,7 +14,7 @@ RUN ./mvnw clean package -DskipTests -B
 RUN java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination target/extracted || \
     cp target/*.jar target/app.jar
 
-FROM eclipse-temurin:21-jre-jammy AS runner
+FROM eclipse-temurin:25-jre-jammy AS runner
 
 RUN groupadd -r spring && useradd -r -g spring spring
 
