@@ -47,6 +47,46 @@ public class WeeklyMenuService {
         return mapToResponseDTO(newWeeklyBoard);
     }
 
+    /**
+     * Idempotent counterpart of {@link #createWeeklyBoardForWeek}: scheduling must never fail because the
+     * planner opened the same week first.
+     */
+    public WeeklyMenuResponseDTO ensureWeeklyBoardForWeek(LocalDate targetDateInWeek) {
+        Objects.requireNonNull(targetDateInWeek, "targetDateInWeek must not be null");
+        LocalDate mondayOfWeek = targetDateInWeek.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+
+        return weeklyMenuRepository.findByWeekStartDate(mondayOfWeek)
+                .map(this::mapToResponseDTO)
+                .orElseGet(() -> mapToResponseDTO(weeklyMenuRepository.save(new WeeklyMenu(mondayOfWeek))));
+    }
+
+    /**
+     * Closes every board whose week started before the given Monday. Uses the entity directly: the public
+     * {@link #closeWeeklyBoard(Long)} is role-protected and a scheduled job has no SecurityContext.
+     */
+    public int closeBoardsEndedBefore(LocalDate mondayExclusive) {
+        Objects.requireNonNull(mondayExclusive, "mondayExclusive must not be null");
+
+        List<WeeklyMenu> openBoards = weeklyMenuRepository.findOpenBoardsStartingBefore(mondayExclusive);
+        openBoards.forEach(WeeklyMenu::close);
+        weeklyMenuRepository.saveAll(openBoards);
+        return openBoards.size();
+    }
+
+    /**
+     * Deletes closed boards older than the cutoff, entity by entity so the session cascade removes their slots.
+     */
+    public int purgeClosedBoardsOlderThan(LocalDate cutoff) {
+        Objects.requireNonNull(cutoff, "cutoff must not be null");
+
+        List<WeeklyMenu> closedBoards = weeklyMenuRepository.findClosedBoardsStartingBefore(cutoff);
+        if (closedBoards.isEmpty()) {
+            return 0;
+        }
+        weeklyMenuRepository.deleteAll(closedBoards);
+        return closedBoards.size();
+    }
+
     @Transactional(readOnly = true)
     public Optional<WeeklyMenuResponseDTO> findWeeklyBoardByDate(LocalDate targetDateInWeek) {
         Objects.requireNonNull(targetDateInWeek, "targetDateInWeek must not be null");

@@ -8,11 +8,25 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 public interface WeeklyMenuRepository extends JpaRepository<WeeklyMenu, Long> {
 
     Optional<WeeklyMenu> findByWeekStartDate(LocalDate targetWeekStartDate);
+
+    // Explicit queries: the entity field is `isClosed`, and a derived name would read as `findByIsClosed...`
+    @Query("""
+            SELECT openMenu FROM WeeklyMenu openMenu
+            WHERE openMenu.weekStartDate < :cutoff AND openMenu.isClosed = false
+            """)
+    List<WeeklyMenu> findOpenBoardsStartingBefore(@Param("cutoff") LocalDate cutoff);
+
+    @Query("""
+            SELECT closedMenu FROM WeeklyMenu closedMenu
+            WHERE closedMenu.weekStartDate < :cutoff AND closedMenu.isClosed = true
+            """)
+    List<WeeklyMenu> findClosedBoardsStartingBefore(@Param("cutoff") LocalDate cutoff);
 
     Page<WeeklyMenu> findByIsClosedFalse(Pageable pageable);
 
