@@ -76,4 +76,6 @@ MealSlot "0..*" --> "1" Recipe : schedules >
 - **Positive:** Full compliance with course requirements and architectural evaluation criteria. Clean separation of concerns between gastronomic design and calendar scheduling.
 - **Positive:** Constant-time read performance ($O(1)$) on recipe browsing and nutrition queries via persistent precomputed columns.
 - **Negative:** Slightly higher insertion complexity due to cycle detection and precomputed summary updates.
-- **Risk Mitigation:** Mitigate JPA $N+1$ query issues by utilizing explicit Entity Graphs and Fetch Joins on multi-tier aggregates.
+- **Risk Mitigation:** JPA $N+1$ traversal on the paginated cookbook is bounded by
+  `hibernate.default_batch_fetch_size` rather than by fetch joins; a fetch join over a collection
+  with `Pageable` forces in-memory pagination. See ADR 005 for the measured statement counts.

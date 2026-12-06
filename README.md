@@ -64,6 +64,16 @@ MealSlot --> Recipe : assigned meal
 @enduml
 ```
 
+#### Mapping to the P20 aggregate
+
+| P20 vocabulary | Implementation | Why |
+| :--- | :--- | :--- |
+| Recipe aggregate | `Recipe` + `RecipeIngredient` (association entity carrying amount, unit and canonical grams; exclusive reference to a canonical ingredient or to a sub-recipe) | An ingredient line has its own attributes; a bare many-to-many cannot carry them (ADR 001) |
+| Canonical catalog | `TheoreticalIngredient` | Stable nutrition per 100 g that recipes reference, independent of any physical purchase |
+| Pantry scope | `RawIngredient` batch (FIFO, remaining grams) | The grocery list must deduct what is already on the shelf; a separate aggregate stops stock from mutating recipe nutrition (ADR 004) |
+| Weekly planner | `WeeklyMenu` + `MealSlot` | Scheduling references `Recipe` by id with per-slot servings, so a recipe is never owned by a week |
+| Recipe removal | `Recipe.archive()` / `isArchived`; `DELETE /api/v1/recipes/{id}` answers `204` | Archived, not deleted: historical menus and pantry lines must keep resolving the recipe, and physical deletion would break those references |
+
 ### Advanced Specialized Capabilities
 1. **Dimension-Aware Recipe Scaling:** Dynamic scaling of ingredient quantities across arbitrary headcount targets with physical volume-to-mass conversions ($\rho$).
 2. **Nutritional Aggregation:** Real-time consolidated nutritional balance (calories, macronutrients) computed across complex multi-course meals and weekly schedules.
@@ -107,6 +117,9 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 ### Architectural Decision Records (ADRs)
 - [`docs/adr/001-persistence-association-and-subrecipes.md`](docs/adr/001-persistence-association-and-subrecipes.md): Modeling association entities with attributes and recursive sub-recipe trees.
 - [`docs/adr/002-write-time-normalization-and-discrete-units.md`](docs/adr/002-write-time-normalization-and-discrete-units.md): Write-time normalization to canonical grams and discrete unit scaling.
+- [`docs/adr/003-domain-value-objects-and-polymorphism.md`](docs/adr/003-domain-value-objects-and-polymorphism.md): Value objects and polymorphic ingredient resolution in the domain layer.
+- [`docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md`](docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md): Decoupling canonical recipe contracts from physical pantry inventory.
+- [`docs/adr/005-query-strategy-and-connection-budget.md`](docs/adr/005-query-strategy-and-connection-budget.md): Batch-fetch read strategy (N+1 measured 105 → 5 statements) and explicit connection budget.
 
 ---
 
@@ -128,7 +141,7 @@ docker compose up -d
 ### 5.3 Running with Maven Wrapper
 To build, run the verification test suite, and launch the development server:
 ```bash
-# Execute unit and integration tests with coverage reporting
+# Execute unit and integration tests, enforce the JaCoCo gate and write the coverage report
 ./mvnw clean verify
 
 # Launch application with local development profile
