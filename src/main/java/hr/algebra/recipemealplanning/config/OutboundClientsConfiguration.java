@@ -9,23 +9,10 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 
 /**
- * One client per outbound dependency: the AI route legitimately needs 60 s while a catalog
- * lookup must fail in seconds, so a single global timeout cannot serve both.
+ * Outbound HTTP clients configured with explicit connection and read timeouts.
  */
 @Configuration
 public class OutboundClientsConfiguration {
-
-    /** Open Food Facts: keyless nutrition lookup, must fail fast. */
-    @Bean
-    RestClient catalogRestClient() {
-        return client(Duration.ofSeconds(3), Duration.ofSeconds(6));
-    }
-
-    /** TheMealDB: catalog import, tolerant of a slow public API. */
-    @Bean
-    RestClient importRestClient() {
-        return client(Duration.ofSeconds(5), Duration.ofSeconds(15));
-    }
 
     /** LiteLLM pool bridge: reasoning models answer slowly. */
     @Bean

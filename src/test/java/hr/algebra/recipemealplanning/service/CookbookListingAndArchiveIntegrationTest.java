@@ -5,7 +5,6 @@ import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
-import hr.algebra.recipemealplanning.domain.model.RecipeProvenance;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
@@ -33,8 +32,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional
 @WithMockUser(username = "planner", roles = "PLANNER")
 class CookbookListingAndArchiveIntegrationTest {
-
-    private static final String SOURCE = "THE_MEAL_DB_TEST";
 
     @Autowired
     private RecipeService recipeService;
@@ -118,18 +115,13 @@ class CookbookListingAndArchiveIntegrationTest {
     }
 
     @Test
-    @DisplayName("Una receta importada conserva su procedencia externa y las unidades contables no se convierten a gramos")
-    void shouldPersistImportedProvenanceAndKeepCountUnitsLiteral() {
-        RecipeResponseDTO imported = recipeService.registerImportedRecipe(
-                new RecipeCreateCommand("Importada", "Cocer", 1, 0, 5,
-                        List.of(RecipeItemCommand.ofCanonical(potato.getId(), new BigDecimal("3"), MeasurementUnit.UNIT))),
-                new RecipeProvenance(SOURCE, "external-42", "https://img.test/42.jpg"));
+    @DisplayName("Las unidades contables no se convierten a gramos al registrar una receta")
+    void shouldKeepCountUnitsLiteral() {
+        RecipeResponseDTO created = recipeService.registerNewRecipe(
+                new RecipeCreateCommand("Contables", "Cocer", 1, 0, 5,
+                        List.of(RecipeItemCommand.ofCanonical(potato.getId(), new BigDecimal("3"), MeasurementUnit.UNIT))));
 
-        Recipe reloaded = recipeRepository.findById(imported.id()).orElseThrow();
-        assertThat(reloaded.getExternalSource()).isEqualTo(SOURCE);
-        assertThat(reloaded.getExternalId()).isEqualTo("external-42");
-        assertThat(reloaded.getImageUrl()).isEqualTo("https://img.test/42.jpg");
-        assertThat(imported.ingredients()).hasSize(1);
-        assertThat(imported.ingredients().getFirst().canonicalGrams()).isEqualByComparingTo(new BigDecimal("3"));
+        assertThat(created.ingredients()).hasSize(1);
+        assertThat(created.ingredients().getFirst().canonicalGrams()).isEqualByComparingTo(new BigDecimal("3"));
     }
 }

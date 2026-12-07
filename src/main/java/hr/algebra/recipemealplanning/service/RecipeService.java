@@ -8,7 +8,6 @@ import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.Density;
 import hr.algebra.recipemealplanning.domain.model.MeasuredQuantity;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
-import hr.algebra.recipemealplanning.domain.model.RecipeProvenance;
 import hr.algebra.recipemealplanning.domain.service.NominalNutritionCalculator;
 import hr.algebra.recipemealplanning.domain.service.RecipeScalingEngine;
 import hr.algebra.recipemealplanning.domain.service.SubRecipeCycleDetector;
@@ -44,15 +43,6 @@ public class RecipeService {
 
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     public RecipeResponseDTO registerNewRecipe(RecipeCreateCommand recipeCreationCommand) {
-        return persistRecipe(recipeCreationCommand, null);
-    }
-
-    public RecipeResponseDTO registerImportedRecipe(RecipeCreateCommand recipeCreationCommand, RecipeProvenance provenance) {
-        Objects.requireNonNull(provenance, "provenance must not be null");
-        return persistRecipe(recipeCreationCommand, provenance);
-    }
-
-    private RecipeResponseDTO persistRecipe(RecipeCreateCommand recipeCreationCommand, RecipeProvenance provenance) {
         Objects.requireNonNull(recipeCreationCommand, "recipeCreationCommand must not be null");
 
         Recipe newRecipe = new Recipe(
@@ -89,10 +79,6 @@ public class RecipeService {
 
         NutritionalInformation precomputedNominalNutrition = nominalNutritionCalculator.computeNominalNutrition(ingredientLines);
         newRecipe.updateNominalNutrition(precomputedNominalNutrition);
-
-        if (provenance != null) {
-            newRecipe.markAsImported(provenance.source(), provenance.externalId(), provenance.imageUrl());
-        }
 
         Recipe savedRecipe = recipeRepository.save(newRecipe);
         return mapToResponseDTO(savedRecipe);

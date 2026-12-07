@@ -57,12 +57,6 @@ public class Recipe implements NutritionalComponent {
     @Column(name = "is_archived", nullable = false)
     private boolean isArchived = false;
 
-    @Column(name = "external_source", length = 40)
-    private String externalSource;
-
-    @Column(name = "external_id", length = 40)
-    private String externalId;
-
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
@@ -103,15 +97,6 @@ public class Recipe implements NutritionalComponent {
         }
         this.prepTimeMinutes = prepTimeMinutes;
         this.cookTimeMinutes = cookTimeMinutes;
-    }
-
-    public void markAsImported(String externalSource, String externalId, String imageUrl) {
-        if (this.externalId != null) {
-            throw new IllegalStateException("Recipe already linked to an external catalog entry");
-        }
-        this.externalSource = Objects.requireNonNull(externalSource, "externalSource must not be null").trim();
-        this.externalId = Objects.requireNonNull(externalId, "externalId must not be null").trim();
-        this.imageUrl = imageUrl;
     }
 
     public void rebaseServings(int newReferenceServings) {
