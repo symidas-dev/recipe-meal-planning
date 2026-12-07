@@ -1,8 +1,8 @@
 package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.ai.AiProperties;
-import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
@@ -48,23 +48,7 @@ class RecipeAiDisabledWebTest {
     private TheoreticalIngredientRepository theoreticalIngredientRepository;
 
     @MockitoBean
-    private MarkdownRenderer markdownRenderer;
-
-    @MockitoBean
-    private RecipeMethodPort recipeMethodPort;
-
-    @Test
-    @DisplayName("POST /recipes/ai/method responde 503 sin llamar al puente")
-    void endpointReturnsServiceUnavailable() throws Exception {
-        mockMvc.perform(post("/recipes/ai/method").with(csrf())
-                        .param("title", "Tortilla de patatas tradicional")
-                        .param("items[0].theoreticalIngredientId", "1")
-                        .param("items[0].displayAmount", "500.00"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("The AI assistant is disabled."));
-
-        verifyNoInteractions(recipeMethodPort);
-    }
+    private IngredientNormalizationService ingredientNormalizationService;
 
     @Test
     @DisplayName("El formulario de creación no renderiza la tarjeta del asistente")
@@ -75,6 +59,17 @@ class RecipeAiDisabledWebTest {
         mockMvc.perform(get("/recipes/new"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(
-                        org.hamcrest.Matchers.containsString("id=\"ai-suggest-btn\""))));
+                        org.hamcrest.Matchers.containsString("id=\"ai-extract-btn\""))));
+    }
+
+    @Test
+    @DisplayName("POST /recipes/ai/ingredients returns 503 without calling the normalizer")
+    void ingredientsEndpointReturnsServiceUnavailable() throws Exception {
+        mockMvc.perform(post("/recipes/ai/ingredients").with(csrf())
+                        .param("rawText", "2 vel. žlice maslinovog ulja"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value("The AI assistant is disabled."));
+
+        verifyNoInteractions(ingredientNormalizationService);
     }
 }

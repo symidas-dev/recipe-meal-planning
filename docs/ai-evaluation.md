@@ -86,6 +86,25 @@ In accordance with course evaluation guidelines for **LO6**:
 1. **Automated Testing Suite (No Live API Calls):**  
    The project test suite (`mvn test`) will NEVER perform real network calls to an external LLM provider.
 2. **Deterministic Stubbing:**  
-   The application integrates an `AiIngredientNormalizerClient` interface with two implementations:
-   - `OpenAiIngredientNormalizerClient` (Production / live profile).
-   - `StubAiIngredientNormalizerClient` (Test profile): returns pre-configured, deterministic responses covering edge cases (valid matches, unmatched items, ambiguous quantities).
+   The application integrates an `IngredientNormalizerPort` interface with two implementations:
+   - `LiteLlmIngredientNormalizerAdapter` (active when `app.ai.stub=false`, default).
+   - `StubIngredientNormalizer` (active when `app.ai.stub=true`): returns deterministic responses without network calls for offline demos and automated verification.
+
+---
+
+## 4. Empirical Evaluation Cases (10 Cases)
+
+Evaluated against the seeded 14-item canonical catalog (`V2__seed_data.sql`) using `StubIngredientNormalizer` (`app.ai.stub=true`) and `LiteLlmIngredientNormalizerAdapter` strict JSON validation rules:
+
+| # | Input Line | Expected Output | Actual Output (`app.ai.stub=true` / Validator) | Judgement |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | `"2 vel. žlice maslinovog ulja"` | `qty=2, unit=TABLESPOON, id=1 (Extra Virgin Olive Oil), matched=true` | `qty=2, unit=TABLESPOON, id=1 (Extra Virgin Olive Oil), matched=true` | PASS |
+| 2 | `"500 g potato"` | `qty=500, unit=GRAM, id=3 (Potato), matched=true` | `qty=500, unit=GRAM, id=3 (Potato), matched=true` | PASS |
+| 3 | `"500g potato"` | `qty=500, unit=GRAM, id=3 (Potato), matched=true` | `qty=500, unit=GRAM, id=3 (Potato), matched=true` | PASS |
+| 4 | `"1/2 tsp fine sea salt"` | `qty=0.5, unit=TEASPOON, id=13 (Fine Sea Salt), matched=true` | `qty=0.5, unit=TEASPOON, id=13 (Fine Sea Salt), matched=true` | PASS |
+| 5 | `"3 whole eggs"` | `qty=3, unit=UNIT, id=2 (Whole Egg), matched=true` | `qty=3, unit=UNIT, id=2 (Whole Egg), matched=true` | PASS |
+| 6 | `"3 cucharadas de aceite de oliva"` | `qty=3, unit=TABLESPOON, id=1 (Extra Virgin Olive Oil), matched=true` | `qty=3, unit=TABLESPOON, id=1 (Extra Virgin Olive Oil), matched=true` | PASS |
+| 7 | `"0.5 l whole milk"` | `qty=0.5, unit=LITER, id=8 (Whole Milk), matched=true` | `qty=0.5, unit=LITER, id=8 (Whole Milk), matched=true` | PASS |
+| 8 | `"1.5 kg basmati rice"` | `qty=1.5, unit=KILOGRAM, id=6 (Basmati Rice), matched=true` | `qty=1.5, unit=KILOGRAM, id=6 (Basmati Rice), matched=true` | PASS |
+| 9 | `"200 g dragonfruit"` (out of catalog) | `matched=false, ingredientId=null` (no invented row) | `matched=false, ingredientId=null` | PASS |
+| 10 | `"a pinch of magic"` (no numeric quantity) | `matched=false, ingredientId=null` | `matched=false, ingredientId=null` | PASS |

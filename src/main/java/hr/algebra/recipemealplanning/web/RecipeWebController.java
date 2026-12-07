@@ -1,15 +1,14 @@
 package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.ai.AiProperties;
-import hr.algebra.recipemealplanning.ai.MethodSuggestion;
-import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
-import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
+import hr.algebra.recipemealplanning.dto.IngredientNormalizeResponse;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,12 +34,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
@@ -50,8 +46,7 @@ public class RecipeWebController {
 
     private final RecipeService recipeService;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
-    private final MarkdownRenderer markdownRenderer;
-    private final RecipeMethodPort recipeMethodPort;
+    private final IngredientNormalizationService ingredientNormalizationService;
     private final AiProperties aiProperties;
     private final MessageSource messageSource;
 
@@ -108,7 +103,7 @@ public class RecipeWebController {
         }
 
         model.addAttribute("recipe", recipe);
-        model.addAttribute("instructionsHtml", markdownRenderer.render(recipe.instructions()));
+        model.addAttribute("instructionSteps", parseSteps(recipe.instructions()));
         model.addAttribute("servings", effectiveServings);
         return "recipes/detail";
     }
@@ -131,6 +126,7 @@ public class RecipeWebController {
         form.setId(recipe.id());
         form.setTitle(recipe.title());
         form.setInstructions(recipe.instructions());
+        form.setSteps(parseSteps(recipe.instructions()));
         form.setReferenceServings(recipe.referenceServings());
         form.setPrepTimeMinutes(recipe.prepTimeMinutes());
         form.setCookTimeMinutes(recipe.cookTimeMinutes());
@@ -170,6 +166,7 @@ public class RecipeWebController {
         }
 
         try {
+            String normalizedInstructions = resolveInstructions(form, bindingResult);
             List<RecipeItemCommand> commandItems = toCommandItems(form, bindingResult);
             if (bindingResult.hasErrors()) {
                 prepareFormForRendering(form);
@@ -177,7 +174,7 @@ public class RecipeWebController {
                 return "recipes/form";
             }
 
-            RecipeCreateCommand command = form.toCommand(commandItems);
+            RecipeCreateCommand command = form.toCommand(normalizedInstructions, commandItems);
 
             RecipeResponseDTO created = recipeService.registerNewRecipe(command);
             redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
@@ -210,6 +207,7 @@ public class RecipeWebController {
         }
 
         try {
+            String normalizedInstructions = resolveInstructions(form, bindingResult);
             List<RecipeItemCommand> commandItems = toCommandItems(form, bindingResult);
             if (bindingResult.hasErrors()) {
                 prepareFormForRendering(form);
@@ -219,7 +217,7 @@ public class RecipeWebController {
                 return "recipes/form";
             }
 
-            RecipeCreateCommand command = form.toCommand(commandItems);
+            RecipeCreateCommand command = form.toCommand(normalizedInstructions, commandItems);
 
             RecipeResponseDTO updated = recipeService.updateRecipe(id, command);
             redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
@@ -251,32 +249,27 @@ public class RecipeWebController {
     }
 
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
-    @PostMapping("/recipes/ai/method")
-    public ResponseEntity<Map<String, Object>> suggestMethod(@ModelAttribute("recipeForm") RecipeWebForm form) {
+    @PostMapping("/recipes/ai/ingredients")
+    public ResponseEntity<?> normalizeIngredients(
+            @RequestParam(name = "rawText", required = false) String rawText,
+            Locale locale) {
         if (!aiProperties.enabled()) {
-            return aiError(HttpStatus.SERVICE_UNAVAILABLE, "The AI assistant is disabled.");
+            return aiError(HttpStatus.SERVICE_UNAVAILABLE,
+                    messageSource.getMessage("api.error.unavailable", null, locale));
         }
-        String title = form.getTitle() == null ? "" : form.getTitle().strip();
-        if (title.isEmpty()) {
-            return aiError(HttpStatus.BAD_REQUEST, "Add a recipe title before asking the assistant.");
+        if (rawText == null || rawText.isBlank()) {
+            return aiError(HttpStatus.BAD_REQUEST,
+                    messageSource.getMessage("api.error.missingRawIngredients", null, locale));
         }
-        List<String> ingredientLines = ingredientLines(form);
-        if (ingredientLines.isEmpty()) {
-            return aiError(HttpStatus.BAD_REQUEST, "Add at least one ingredient before asking the assistant.");
-        }
-        Integer requestedServings = form.getReferenceServings();
-        int servings = requestedServings != null && requestedServings >= 1 ? requestedServings : 4;
-
         try {
-            MethodSuggestion suggestion = recipeMethodPort.suggest(
-                    title, servings, ingredientLines, form.getInstructions());
-            return ResponseEntity.ok(Map.of(
-                    "steps", suggestion.steps(),
-                    "prepMinutes", suggestion.prepMinutes(),
-                    "cookMinutes", suggestion.cookMinutes()));
+            return ResponseEntity.ok(new IngredientNormalizeResponse(
+                    ingredientNormalizationService.normalizeRawText(rawText)));
+        } catch (IllegalArgumentException ex) {
+            return aiError(HttpStatus.BAD_REQUEST, ex.getMessage());
         } catch (RuntimeException ex) {
-            log.warn("AI method draft failed: {}", ex.toString());
-            return aiError(HttpStatus.BAD_GATEWAY, "The AI bridge could not draft the method. Try again.");
+            log.warn("AI ingredient normalization failed: {}", ex.toString());
+            return aiError(HttpStatus.BAD_GATEWAY,
+                    messageSource.getMessage("api.error.normalizeBridge", null, locale));
         }
     }
 
@@ -319,7 +312,7 @@ public class RecipeWebController {
         return commandItems;
     }
 
-    /** Drops the trailing blank row the browser submitted and appends exactly one back for the re-render. */
+    /** Drops trailing blank rows for both ingredients and steps and appends one blank row to each. */
     private void prepareFormForRendering(RecipeWebForm form) {
         List<RecipeWebForm.RecipeItemWebForm> rows = new ArrayList<>();
         for (RecipeWebForm.RecipeItemWebForm item : form.getItems()) {
@@ -332,36 +325,51 @@ public class RecipeWebController {
                 rows.add(item);
             }
         }
-        rows.add(new RecipeWebForm.RecipeItemWebForm());
+        rows.add(0, new RecipeWebForm.RecipeItemWebForm());
         form.setItems(rows);
+
+        List<String> stepRows = new ArrayList<>();
+        for (String step : form.getSteps()) {
+            if (step != null && !step.isBlank()) {
+                stepRows.add(step.strip());
+            }
+        }
+        if (stepRows.isEmpty() && form.getInstructions() != null && !form.getInstructions().isBlank()) {
+            stepRows.addAll(parseSteps(form.getInstructions()));
+        }
+        stepRows.add("");
+        form.setSteps(stepRows);
     }
 
-    private List<String> ingredientLines(RecipeWebForm form) {
-        List<RecipeWebForm.RecipeItemWebForm> rows = form.getItems().stream()
-                .filter(item -> item.getTheoreticalIngredientId() != null && item.getDisplayAmount() != null)
-                .toList();
-        if (rows.isEmpty()) {
+    private String resolveInstructions(RecipeWebForm form, BindingResult bindingResult) {
+        List<String> cleaned = new ArrayList<>();
+        for (String step : form.getSteps()) {
+            if (step != null && !step.isBlank()) {
+                cleaned.add(step.strip().replaceFirst("^\\d+[.)]\\s*", ""));
+            }
+        }
+        if (cleaned.isEmpty() && form.getInstructions() != null && !form.getInstructions().isBlank()) {
+            cleaned.addAll(parseSteps(form.getInstructions()));
+        }
+        if (cleaned.isEmpty()) {
+            bindingResult.rejectValue("steps", "validation.recipeForm.instructions.blank");
+            return null;
+        }
+        return String.join("\n", cleaned);
+    }
+
+    private static List<String> parseSteps(String instructions) {
+        if (instructions == null || instructions.isBlank()) {
             return List.of();
         }
-
-        Set<Long> ids = rows.stream()
-                .map(RecipeWebForm.RecipeItemWebForm::getTheoreticalIngredientId)
-                .collect(Collectors.toSet());
-        Map<Long, String> names = new HashMap<>();
-        for (TheoreticalIngredient ingredient : theoreticalIngredientRepository.findAllById(ids)) {
-            names.put(ingredient.getId(), ingredient.getDisplayName());
-        }
-
-        List<String> lines = new ArrayList<>();
-        for (RecipeWebForm.RecipeItemWebForm row : rows) {
-            String name = names.get(row.getTheoreticalIngredientId());
-            if (name == null || name.isBlank()) {
-                continue;
+        List<String> steps = new ArrayList<>();
+        for (String line : instructions.split("\\r?\\n")) {
+            String stripped = line.strip().replaceFirst("^\\d+[.)]\\s*", "");
+            if (!stripped.isEmpty()) {
+                steps.add(stripped);
             }
-            MeasurementUnit unit = row.getDisplayUnit() == null ? MeasurementUnit.GRAM : row.getDisplayUnit();
-            lines.add(row.getDisplayAmount().stripTrailingZeros().toPlainString() + " " + unit.name() + " " + name);
         }
-        return lines;
+        return steps;
     }
 
     private void populateFormCatalogs(Model model) {

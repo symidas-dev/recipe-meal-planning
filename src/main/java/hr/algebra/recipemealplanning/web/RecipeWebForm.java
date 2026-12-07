@@ -27,8 +27,9 @@ public class RecipeWebForm {
     @Size(min = 3, max = 150, message = "{validation.recipeForm.title.size}")
     private String title;
 
-    @NotBlank(message = "{validation.recipeForm.instructions.blank}")
     private String instructions;
+
+    private List<String> steps = new ArrayList<>();
 
     @NotNull(message = "{validation.recipeForm.servings.required}")
     @Min(value = 1, message = "{validation.recipeForm.servings.min}")
@@ -52,8 +53,16 @@ public class RecipeWebForm {
         this.items = items != null ? items : new ArrayList<>();
     }
 
+    public void setSteps(List<String> steps) {
+        this.steps = steps != null ? steps : new ArrayList<>();
+    }
+
     public RecipeCreateCommand toCommand(List<RecipeItemCommand> items) {
         return new RecipeCreateCommand(title, instructions, referenceServings, prepTimeMinutes, cookTimeMinutes, items);
+    }
+
+    public RecipeCreateCommand toCommand(String normalizedInstructions, List<RecipeItemCommand> items) {
+        return new RecipeCreateCommand(title, normalizedInstructions, referenceServings, prepTimeMinutes, cookTimeMinutes, items);
     }
 
     @Getter

@@ -1,7 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.ai.AiProperties;
-import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
@@ -9,6 +8,7 @@ import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.config.I18nConfiguration;
 import org.junit.jupiter.api.DisplayName;
@@ -64,10 +64,7 @@ class RecipeWebControllerTest {
         private TheoreticalIngredientRepository theoreticalIngredientRepository;
 
         @MockitoBean
-        private MarkdownRenderer markdownRenderer;
-
-        @MockitoBean
-        private RecipeMethodPort recipeMethodPort;
+        private IngredientNormalizationService ingredientNormalizationService;
 
         private RecipeResponseDTO sampleRecipeResponse() {
                 return new RecipeResponseDTO(

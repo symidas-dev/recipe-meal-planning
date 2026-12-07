@@ -199,10 +199,11 @@
                         </button>
                     </div>
 
-                    <!-- Rendered Markdown Steps (Comfortable Editorial Reading Measure) -->
-                    <div class="text-sm text-stone-800 leading-relaxed font-sans recipe-steps"
-                         th:utext="${instructionsHtml}">
-                        1. Preparación de ingredientes.
+                    <!-- Numbered Preparation Steps -->
+                    <div class="text-sm text-stone-800 leading-relaxed font-sans recipe-steps">
+                        <ol>
+                            <li th:each="step : ${instructionSteps}" th:text="${step}">Preparación de ingredientes.</li>
+                        </ol>
                     </div>
                 </div>
 

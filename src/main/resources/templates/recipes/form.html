@@ -88,37 +88,32 @@
                         <p th:if="${#fields.hasErrors('cookTimeMinutes')}" th:errors="*{cookTimeMinutes}" class="field-error"></p>
                     </div>
 
-                    <!-- Instructions -->
-                    <div class="md:col-span-2">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <label class="field-label mb-0">
-                                <span th:text="#{recipes.form.instructions}">Method &amp; Step-by-Step Instructions (Markdown Supported)</span> <span class="text-rose-500">*</span>
-                            </label>
-                            <div th:if="${aiEnabled}" class="flex items-center gap-3">
-                                <button type="button" id="ai-suggest-btn" onclick="suggestMethod()"
-                                        class="btn btn-secondary text-xs font-semibold whitespace-nowrap">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                    <span id="ai-suggest-label" th:text="#{recipes.form.aiSuggest}">Order steps with AI</span>
+                    <!-- Instructions (Dynamic Numbered Step Rows) -->
+                    <div class="md:col-span-2 space-y-3">
+                        <label class="field-label mb-0">
+                            <span th:text="#{recipes.form.instructions}">Method &amp; Step-by-Step Instructions</span> <span class="text-rose-500">*</span>
+                        </label>
+                        <div id="step-rows-container" class="space-y-2.5">
+                            <div th:each="step, stat : *{steps}" class="step-row flex items-center gap-3">
+                                <span class="step-number flex-shrink-0 w-6 h-6 rounded-full bg-stone-900 text-white text-[11px] font-mono flex items-center justify-center"
+                                      th:text="${stat.index + 1}">1</span>
+                                <input type="text"
+                                       th:name="'steps[' + ${stat.index} + ']'"
+                                       th:value="${step}"
+                                       th:placeholder="#{recipes.form.instructionsPlaceholder}"
+                                       class="input input--sm flex-1">
+                                <button type="button" onclick="removeStepRow(this)"
+                                        th:hidden="${step == null or step.isBlank()}"
+                                        class="remove-step p-2 text-stone-400 hover:text-rose-600 transition"
+                                        th:title="#{recipes.form.removeStep}">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
-                                <button type="button" id="ai-toggle-btn" onclick="toggleAiVersion()"
-                                        class="hidden text-xs font-semibold text-culinary-sage hover:underline whitespace-nowrap"
-                                        th:text="#{recipes.form.aiShowDraft}">Show my draft</button>
                             </div>
                         </div>
-                        <!-- sits right below the button: a tall textarea must not hide the failure -->
-                        <p id="ai-error" role="alert" th:if="${aiEnabled}"
-                           class="hidden mb-2 p-3 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-950 text-xs"></p>
-                        <textarea th:field="*{instructions}" rows="5" th:placeholder="#{recipes.form.instructionsPlaceholder}"
-                                  class="input input--lg mt-2"></textarea>
-                        <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}" class="field-error"></p>
-
-
-                        <div id="ai-assistant-result" th:if="${aiEnabled}"
-                             class="hidden mt-3 space-y-3" aria-live="polite">
-                            <span id="ai-step-count" class="text-xs font-mono text-stone-500"></span>
-                            <ol id="ai-step-list" class="space-y-3 list-none p-0"></ol>
-                            <p class="text-xs text-stone-500" th:text="#{recipes.form.aiResultHint}">The instructions and the times in the form have been updated. Switch back at any time to compare with your draft.</p>
-                        </div>
+                        <p th:if="${#fields.hasErrors('steps')}" th:errors="*{steps}" class="field-error"></p>
+                        <p class="text-[11px] text-stone-500" th:text="#{recipes.form.stepsHint}">
+                            Type a step in the last row and the next numbered step appears automatically.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -134,6 +129,30 @@
 
                 <div th:if="${#fields.hasGlobalErrors()}" class="p-3 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-900 text-xs space-y-1">
                     <p th:each="message : ${#fields.globalErrors()}" th:text="${message}">At least one ingredient is required</p>
+                </div>
+
+                <!-- AI Ingredient Line Normalizer -->
+                <div th:if="${aiEnabled}" class="p-4 rounded-md bg-stone-50 border border-stone-200/90 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <label for="ai-ingredients-input" class="field-label mb-0" th:text="#{recipes.form.aiPasteLabel}">
+                            Paste ingredient lines
+                        </label>
+                        <button type="button" id="ai-extract-btn" onclick="extractIngredients()"
+                                class="btn btn-secondary text-xs font-semibold whitespace-nowrap">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span id="ai-extract-label" th:text="#{recipes.form.aiExtract}">Extract ingredients</span>
+                        </button>
+                    </div>
+                    <textarea id="ai-ingredients-input" rows="3"
+                              th:placeholder="#{recipes.form.aiPastePlaceholder}"
+                              class="input input--sm"></textarea>
+                    <p id="ai-ingredients-error" role="alert"
+                       class="hidden p-3 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-950 text-xs"></p>
+                    <div id="ai-ingredients-unmatched" role="status"
+                         class="hidden p-3 bg-amber-50/90 border border-amber-200/90 rounded-md text-amber-950 text-xs space-y-1.5">
+                        <p class="font-semibold" th:text="#{recipes.form.aiUnmatchedTitle}">Unmatched lines (review or select manually):</p>
+                        <ul id="ai-ingredients-unmatched-list" class="list-disc list-inside space-y-0.5"></ul>
+                    </div>
                 </div>
 
                 <div id="ingredient-rows-container" class="space-y-4">
@@ -190,18 +209,13 @@
         <!-- Dynamic Row Script -->
         <script th:inline="javascript">
             const i18n = {
-                aiSuggest: /*[[#{recipes.form.aiSuggest}]]*/ '',
-                aiShowDraft: /*[[#{recipes.form.aiShowDraft}]]*/ '',
-                aiShowAi: /*[[#{recipes.form.aiShowAi}]]*/ '',
-                ordering: /*[[#{js.recipes.form.ordering}]]*/ '',
                 sessionExpired: /*[[#{js.recipes.form.sessionExpired}]]*/ '',
                 tooLarge: /*[[#{js.recipes.form.tooLarge}]]*/ '',
-                bridgeFailed: /*[[#{js.recipes.form.bridgeFailed}]]*/ '',
-                emptyDraft: /*[[#{js.recipes.form.emptyDraft}]]*/ '',
-                stepCount: /*[[#{js.recipes.form.stepCount}]]*/ ''
+                aiExtract: /*[[#{recipes.form.aiExtract}]]*/ '',
+                extracting: /*[[#{js.recipes.form.extracting}]]*/ '',
+                extractFailed: /*[[#{js.recipes.form.extractFailed}]]*/ '',
+                missingRawIngredients: /*[[#{api.error.missingRawIngredients}]]*/ ''
             };
-
-            let aiVersions = null;
 
             // The ingredient list ends with one empty row. Typing in it appends the next empty row,
             // so the list grows without a button and can never be left with nothing to type into.
@@ -234,20 +248,20 @@
                 });
             }
 
-            function ensureTrailingDraftRow() {
+            function ensureLeadingDraftRow() {
                 const rows = Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'));
-                const last = rows[rows.length - 1];
-                if (!last || isBlankRow(last)) return;
-                const clone = last.cloneNode(true);
+                const first = rows[0];
+                if (!first || isBlankRow(first)) return;
+                const clone = first.cloneNode(true);
                 const fields = rowFields(clone);
                 if (fields.select) fields.select.value = '';
                 if (fields.amount) fields.amount.value = '';
-                ingredientRowsContainer.appendChild(clone);
+                ingredientRowsContainer.prepend(clone);
                 if (window.lucide) window.lucide.createIcons();
             }
 
             function refreshIngredientRows() {
-                ensureTrailingDraftRow();
+                ensureLeadingDraftRow();
                 reindexIngredientRows();
             }
 
@@ -262,38 +276,93 @@
                 refreshIngredientRows();
             }
 
-            function toggleAiVersion() {
-                const form = document.getElementById('recipe-form');
-                const toggleBtn = document.getElementById('ai-toggle-btn');
-                if (!aiVersions || !form || !toggleBtn) return;
-                aiVersions.showingDraft = !aiVersions.showingDraft;
-                const source = aiVersions.showingDraft ? aiVersions.draft : aiVersions.ai;
-                form.elements['instructions'].value = source.instructions;
-                form.elements['prepTimeMinutes'].value = source.prep;
-                form.elements['cookTimeMinutes'].value = source.cook;
-                toggleBtn.textContent = aiVersions.showingDraft ? i18n.aiShowAi : i18n.aiShowDraft;
+            // Dynamic numbered step rows (mirrors ingredient rows: always ends with one blank step)
+            const stepRowsContainer = document.getElementById('step-rows-container');
+
+            function stepRowFields(row) {
+                return {
+                    badge: row.querySelector('.step-number'),
+                    input: row.querySelector('input[type="text"]'),
+                    remove: row.querySelector('.remove-step')
+                };
             }
 
-            async function suggestMethod() {
+            function isBlankStepRow(row) {
+                const fields = stepRowFields(row);
+                return !fields.input || fields.input.value.trim() === '';
+            }
+
+            function reindexStepRows() {
+                const rows = Array.from(stepRowsContainer.querySelectorAll('.step-row'));
+                rows.forEach((row, index) => {
+                    const fields = stepRowFields(row);
+                    if (fields.badge) fields.badge.textContent = String(index + 1);
+                    if (fields.input) fields.input.name = `steps[${index}]`;
+                    if (fields.remove) fields.remove.hidden = isBlankStepRow(row);
+                });
+            }
+
+            function ensureTrailingStepRow() {
+                const rows = Array.from(stepRowsContainer.querySelectorAll('.step-row'));
+                const last = rows[rows.length - 1];
+                if (!last || isBlankStepRow(last)) return;
+                const clone = last.cloneNode(true);
+                const fields = stepRowFields(clone);
+                if (fields.input) fields.input.value = '';
+                stepRowsContainer.appendChild(clone);
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            function refreshStepRows() {
+                ensureTrailingStepRow();
+                reindexStepRows();
+            }
+
+            function removeStepRow(button) {
+                button.closest('.step-row').remove();
+                refreshStepRows();
+            }
+
+            if (stepRowsContainer) {
+                stepRowsContainer.addEventListener('input', refreshStepRows);
+                refreshStepRows();
+            }
+
+            async function extractIngredients() {
                 const form = document.getElementById('recipe-form');
-                const button = document.getElementById('ai-suggest-btn');
-                const label = document.getElementById('ai-suggest-label');
-                const errorBox = document.getElementById('ai-error');
-                const result = document.getElementById('ai-assistant-result');
-                const stepList = document.getElementById('ai-step-list');
-                const stepCount = document.getElementById('ai-step-count');
-                const toggleBtn = document.getElementById('ai-toggle-btn');
-                if (!form || !button) return;
+                const input = document.getElementById('ai-ingredients-input');
+                const button = document.getElementById('ai-extract-btn');
+                const label = document.getElementById('ai-extract-label');
+                const errorBox = document.getElementById('ai-ingredients-error');
+                const unmatchedBox = document.getElementById('ai-ingredients-unmatched');
+                const unmatchedList = document.getElementById('ai-ingredients-unmatched-list');
+                if (!form || !input || !button || !ingredientRowsContainer) return;
+
+                errorBox.classList.add('hidden');
+                unmatchedBox.classList.add('hidden');
+                unmatchedList.replaceChildren();
+
+                const rawText = input.value.trim();
+                if (!rawText) {
+                    errorBox.textContent = i18n.missingRawIngredients;
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
 
                 button.disabled = true;
-                label.textContent = i18n.ordering;
-                errorBox.classList.add('hidden');
-                result.classList.add('hidden');
+                label.textContent = i18n.extracting;
 
                 try {
-                    const response = await fetch('/recipes/ai/method', {
+                    const formData = new FormData();
+                    const csrfInput = form.querySelector('input[name="_csrf"]');
+                    if (csrfInput) {
+                        formData.append('_csrf', csrfInput.value);
+                    }
+                    formData.append('rawText', rawText);
+
+                    const response = await fetch('/recipes/ai/ingredients', {
                         method: 'POST',
-                        body: new FormData(form),
+                        body: formData,
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }
                     });
                     let data = {};
@@ -303,57 +372,55 @@
                         data = {};
                     }
                     if (!response.ok) {
-                        // a dead session returns 403 with no message: blaming the bridge would be wrong
                         if (response.status === 401 || response.status === 403) {
                             throw new Error(i18n.sessionExpired);
                         }
                         if (response.status === 413) {
                             throw new Error(i18n.tooLarge);
                         }
-                        throw new Error(data.message || i18n.bridgeFailed);
-                    }
-                    if (!Array.isArray(data.steps) || data.steps.length === 0) {
-                        throw new Error(i18n.emptyDraft);
+                        throw new Error(data.message || i18n.extractFailed);
                     }
 
-                    const steps = data.steps;
-                    const aiInstructions = steps.map((step, index) => (index + 1) + '. ' + step).join('\n');
-                    aiVersions = {
-                        showingDraft: false,
-                        // keep the user's own text: reuse the stored draft unless the AI text is on screen
-                        draft: aiVersions && !aiVersions.showingDraft ? aiVersions.draft : {
-                            instructions: form.elements['instructions'].value,
-                            prep: form.elements['prepTimeMinutes'].value,
-                            cook: form.elements['cookTimeMinutes'].value
-                        },
-                        ai: { instructions: aiInstructions, prep: data.prepMinutes, cook: data.cookMinutes }
-                    };
-                    form.elements['instructions'].value = aiInstructions;
-                    form.elements['prepTimeMinutes'].value = data.prepMinutes;
-                    form.elements['cookTimeMinutes'].value = data.cookMinutes;
-                    toggleBtn.textContent = i18n.aiShowDraft;
-                    toggleBtn.classList.remove('hidden');
+                    const existingIds = new Set(
+                        Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'))
+                            .map((row) => rowFields(row).select?.value)
+                            .filter((val) => val && val !== '')
+                    );
 
-                    stepList.replaceChildren();
-                    steps.forEach((step, index) => {
-                        const item = document.createElement('li');
-                        item.className = 'flex items-start space-x-3 text-xs text-stone-800';
-                        const badge = document.createElement('span');
-                        badge.className = 'flex-shrink-0 w-5 h-5 rounded-full bg-stone-900 text-white text-[10px] font-mono flex items-center justify-center';
-                        badge.textContent = String(index + 1);
-                        const text = document.createElement('span');
-                        text.textContent = step;
-                        item.append(badge, text);
-                        stepList.appendChild(item);
+                    const items = Array.isArray(data.ingredients) ? data.ingredients : [];
+                    items.forEach((item) => {
+                        if (item.matched && item.ingredientId != null) {
+                            const idStr = String(item.ingredientId);
+                            if (existingIds.has(idStr)) {
+                                return;
+                            }
+                            existingIds.add(idStr);
+                            refreshIngredientRows();
+                            const rows = Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'));
+                            const targetRow = rows[0];
+                            if (targetRow) {
+                                const fields = rowFields(targetRow);
+                                if (fields.select) fields.select.value = idStr;
+                                if (fields.amount && item.quantity != null) fields.amount.value = item.quantity;
+                                if (fields.unit && item.unit) fields.unit.value = item.unit;
+                                refreshIngredientRows();
+                            }
+                        } else if (item.rawText) {
+                            const li = document.createElement('li');
+                            li.textContent = item.rawText;
+                            unmatchedList.appendChild(li);
+                        }
                     });
-                    stepCount.textContent = i18n.stepCount.replace('{0}', steps.length);
-                    result.classList.remove('hidden');
+
+                    if (unmatchedList.children.length > 0) {
+                        unmatchedBox.classList.remove('hidden');
+                    }
                 } catch (error) {
                     errorBox.textContent = error.message;
                     errorBox.classList.remove('hidden');
                 } finally {
                     button.disabled = false;
-                    label.textContent = i18n.aiSuggest;
+                    label.textContent = i18n.aiExtract;
                 }
             }
         </script>

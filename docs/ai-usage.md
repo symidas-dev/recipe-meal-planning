@@ -48,6 +48,10 @@ The development paradigm strictly rejects autonomous, unconstrained code generat
 - **Assistance provided:** Drafting regular expressions and parsing logic for the GS1 EAN-13 barcode Modulo 10 check digit verification algorithm.
 - **Human decision:** Encapsulated in the immutable Domain Primitive `Barcode.java` with explicit `IllegalArgumentException` bounds.
 
+### 3.4. P20 Ingredient-Line Normalizer (Issue #1)
+- **Assistance provided:** Designing the hexagonal `IngredientNormalizerPort`, `LiteLlmIngredientNormalizerAdapter` system prompt (injecting active catalog JSON, `MeasurementUnit` enum, and Croatian worked example `"2 vel. žlice maslinovog ulja"`), deterministic `StubIngredientNormalizer` (`app.ai.stub=true`), `IngredientNormalizationService`, REST/web endpoints, and form auto-fill JS.
+- **Human decision:** Enforced strict non-hallucination validation in both adapter and service layers (demoting unknown catalog IDs to `matched=false`), kept AI output strictly inside the editable recipe form rows prior to user submission, and ensured zero live LLM calls during `./mvnw clean test`.
+
 ---
 
 ## 5. Verification and Anti-Hallucination Policy
