@@ -10,7 +10,6 @@ public record RecipeIngredientResponseDTO(
         BigDecimal displayAmount,
         MeasurementUnit displayUnit,
         BigDecimal canonicalGrams,
-        Long theoreticalIngredientId,
-        Long subRecipeId
+        Long theoreticalIngredientId
 ) {
 }

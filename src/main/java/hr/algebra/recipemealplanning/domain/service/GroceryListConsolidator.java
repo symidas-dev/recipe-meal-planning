@@ -43,7 +43,7 @@ public class GroceryListConsolidator {
             BigDecimal scaleFactor = BigDecimal.valueOf(slot.getServings())
                     .divide(BigDecimal.valueOf(recipe.getReferenceServings()), 6, RoundingMode.HALF_UP);
 
-            extractIngredientsRecursively(recipe, scaleFactor, grossMassMap);
+            accumulateIngredients(recipe, scaleFactor, grossMassMap);
         });
 
         // Phase 3: Convert the gross demand per ingredient to its purchase unit
@@ -82,24 +82,16 @@ public class GroceryListConsolidator {
         return result;
     }
 
-    private void extractIngredientsRecursively(
+    private void accumulateIngredients(
             Recipe recipe,
             BigDecimal scaleFactor,
             Map<TheoreticalIngredient, BigDecimal> grossMassMap) {
 
         for (RecipeIngredient line : recipe.getIngredients()) {
-            if (line.getTheoreticalIngredient() != null) {
-                TheoreticalIngredient theoretical = line.getTheoreticalIngredient();
+            TheoreticalIngredient theoretical = line.getTheoreticalIngredient();
+            if (theoretical != null) {
                 BigDecimal scaledGrams = line.getCanonicalGrams().multiply(scaleFactor);
                 grossMassMap.merge(theoretical, scaledGrams, BigDecimal::add);
-            } else if (line.getSubRecipe() != null) {
-                Recipe sub = line.getSubRecipe();
-                if (sub.getReferenceServings() > 0) {
-                    BigDecimal subScale = line.getDisplayAmount()
-                            .divide(BigDecimal.valueOf(sub.getReferenceServings()), 6, RoundingMode.HALF_UP)
-                            .multiply(scaleFactor);
-                    extractIngredientsRecursively(sub, subScale, grossMassMap);
-                }
             }
         }
     }

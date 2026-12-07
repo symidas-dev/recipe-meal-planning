@@ -1,7 +1,6 @@
 package hr.algebra.recipemealplanning.domain.entity;
 
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
-import hr.algebra.recipemealplanning.domain.model.NutritionalComponent;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,13 +30,9 @@ public class RecipeIngredient {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipe recipe;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "theoretical_ingredient_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "theoretical_ingredient_id", nullable = false)
     private TheoreticalIngredient theoreticalIngredient;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sub_recipe_id")
-    private Recipe subRecipe;
 
     @Column(name = "display_amount", nullable = false, precision = 8, scale = 2)
     private BigDecimal displayAmount;
@@ -65,25 +60,8 @@ public class RecipeIngredient {
         return item;
     }
 
-    public static RecipeIngredient ofSubRecipe(
-            Recipe subRecipe,
-            BigDecimal displayAmount,
-            MeasurementUnit displayUnit,
-            BigDecimal canonicalGrams) {
-        RecipeIngredient item = new RecipeIngredient();
-        item.subRecipe = Objects.requireNonNull(subRecipe, "subRecipe must not be null");
-        item.displayAmount = Objects.requireNonNull(displayAmount, "displayAmount must not be null");
-        item.displayUnit = Objects.requireNonNull(displayUnit, "displayUnit must not be null");
-        item.canonicalGrams = Objects.requireNonNull(canonicalGrams, "canonicalGrams must not be null");
-        return item;
-    }
-
-    public NutritionalComponent getNutritionalComponent() {
-        return subRecipe != null ? subRecipe : theoreticalIngredient;
-    }
-
     public String getItemDisplayName() {
-        return getNutritionalComponent().getDisplayName();
+        return theoreticalIngredient.getDisplayName();
     }
 
     void bindToRecipe(Recipe recipe) {

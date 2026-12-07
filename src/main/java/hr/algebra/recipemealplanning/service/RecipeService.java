@@ -11,7 +11,6 @@ import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.domain.model.RecipeProvenance;
 import hr.algebra.recipemealplanning.domain.service.NominalNutritionCalculator;
 import hr.algebra.recipemealplanning.domain.service.RecipeScalingEngine;
-import hr.algebra.recipemealplanning.domain.service.SubRecipeCycleDetector;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
@@ -38,7 +37,6 @@ public class RecipeService {
 
     private final RecipeRepository recipeRepository;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
-    private final SubRecipeCycleDetector subRecipeCycleDetector;
     private final NominalNutritionCalculator nominalNutritionCalculator;
     private final RecipeScalingEngine recipeScalingEngine;
 
@@ -63,29 +61,7 @@ public class RecipeService {
                 recipeCreationCommand.cookTimeMinutes()
         );
 
-        List<RecipeIngredient> ingredientLines = new ArrayList<>();
-        for (RecipeItemCommand lineItemCommand : recipeCreationCommand.items()) {
-            if (lineItemCommand.subRecipeId() != null) {
-                Recipe subRecipe = recipeRepository.findRecipeWithIngredients(lineItemCommand.subRecipeId())
-                        .orElseThrow(() -> new IllegalArgumentException("Sub-recipe not found with id: " + lineItemCommand.subRecipeId()));
-
-                subRecipeCycleDetector.validateAcyclicity(newRecipe, subRecipe);
-
-                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), null);
-                RecipeIngredient subRecipeLine = RecipeIngredient.ofSubRecipe(subRecipe, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
-                newRecipe.addIngredient(subRecipeLine);
-                ingredientLines.add(subRecipeLine);
-            } else {
-                TheoreticalIngredient canonicalIngredient = theoreticalIngredientRepository.findById(lineItemCommand.theoreticalIngredientId())
-                        .orElseThrow(() -> new IllegalArgumentException("Canonical food not found with id: " + lineItemCommand.theoreticalIngredientId()));
-
-                Density physicalDensity = Density.of(canonicalIngredient.getStandardDensity());
-                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), physicalDensity);
-                RecipeIngredient canonicalLine = RecipeIngredient.ofCanonical(canonicalIngredient, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
-                newRecipe.addIngredient(canonicalLine);
-                ingredientLines.add(canonicalLine);
-            }
-        }
+        List<RecipeIngredient> ingredientLines = toIngredientEntities(newRecipe, recipeCreationCommand.items());
 
         NutritionalInformation precomputedNominalNutrition = nominalNutritionCalculator.computeNominalNutrition(ingredientLines);
         newRecipe.updateNominalNutrition(precomputedNominalNutrition);
@@ -110,29 +86,7 @@ public class RecipeService {
 
         recipe.clearIngredients();
 
-        List<RecipeIngredient> ingredientLines = new ArrayList<>();
-        for (RecipeItemCommand lineItemCommand : command.items()) {
-            if (lineItemCommand.subRecipeId() != null) {
-                Recipe subRecipe = recipeRepository.findRecipeWithIngredients(lineItemCommand.subRecipeId())
-                        .orElseThrow(() -> new IllegalArgumentException("Sub-recipe not found with id: " + lineItemCommand.subRecipeId()));
-
-                subRecipeCycleDetector.validateAcyclicity(recipe, subRecipe);
-
-                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), null);
-                RecipeIngredient subRecipeLine = RecipeIngredient.ofSubRecipe(subRecipe, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
-                recipe.addIngredient(subRecipeLine);
-                ingredientLines.add(subRecipeLine);
-            } else {
-                TheoreticalIngredient canonicalIngredient = theoreticalIngredientRepository.findById(lineItemCommand.theoreticalIngredientId())
-                        .orElseThrow(() -> new IllegalArgumentException("Canonical food not found with id: " + lineItemCommand.theoreticalIngredientId()));
-
-                Density physicalDensity = Density.of(canonicalIngredient.getStandardDensity());
-                BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), physicalDensity);
-                RecipeIngredient canonicalLine = RecipeIngredient.ofCanonical(canonicalIngredient, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
-                recipe.addIngredient(canonicalLine);
-                ingredientLines.add(canonicalLine);
-            }
-        }
+        List<RecipeIngredient> ingredientLines = toIngredientEntities(recipe, command.items());
 
         NutritionalInformation precomputedNominalNutrition = nominalNutritionCalculator.computeNominalNutrition(ingredientLines);
         recipe.updateNominalNutrition(precomputedNominalNutrition);
@@ -182,6 +136,21 @@ public class RecipeService {
         recipeRepository.save(recipe);
     }
 
+    private List<RecipeIngredient> toIngredientEntities(Recipe recipe, List<RecipeItemCommand> items) {
+        List<RecipeIngredient> ingredientLines = new ArrayList<>();
+        for (RecipeItemCommand lineItemCommand : items) {
+            TheoreticalIngredient canonicalIngredient = theoreticalIngredientRepository.findById(lineItemCommand.theoreticalIngredientId())
+                    .orElseThrow(() -> new IllegalArgumentException("Canonical food not found with id: " + lineItemCommand.theoreticalIngredientId()));
+
+            Density physicalDensity = Density.of(canonicalIngredient.getStandardDensity());
+            BigDecimal canonicalGrams = computeCanonicalGrams(lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), physicalDensity);
+            RecipeIngredient canonicalLine = RecipeIngredient.ofCanonical(canonicalIngredient, lineItemCommand.displayAmount(), lineItemCommand.displayUnit(), canonicalGrams);
+            recipe.addIngredient(canonicalLine);
+            ingredientLines.add(canonicalLine);
+        }
+        return ingredientLines;
+    }
+
     private BigDecimal computeCanonicalGrams(BigDecimal amount, MeasurementUnit unit, Density density) {
         MeasuredQuantity quantity = MeasuredQuantity.of(amount, unit);
         if (unit.getMagnitudeType() == MeasurementUnit.MagnitudeType.MASS) {
@@ -197,12 +166,11 @@ public class RecipeService {
         List<RecipeIngredientResponseDTO> ingredientDTOs = recipe.getIngredients().stream()
                 .map(ingredientLine -> new RecipeIngredientResponseDTO(
                         ingredientLine.getId(),
-                        ingredientLine.getNutritionalComponent().getDisplayName(),
+                        ingredientLine.getTheoreticalIngredient().getDisplayName(),
                         ingredientLine.getDisplayAmount(),
                         ingredientLine.getDisplayUnit(),
                         ingredientLine.getCanonicalGrams(),
-                        ingredientLine.getTheoreticalIngredient() != null ? ingredientLine.getTheoreticalIngredient().getId() : null,
-                        ingredientLine.getSubRecipe() != null ? ingredientLine.getSubRecipe().getId() : null
+                        ingredientLine.getTheoreticalIngredient().getId()
                 ))
                 .toList();
 

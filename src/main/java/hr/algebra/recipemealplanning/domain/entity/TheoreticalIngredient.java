@@ -1,6 +1,5 @@
 package hr.algebra.recipemealplanning.domain.entity;
 
-import hr.algebra.recipemealplanning.domain.model.NutritionalComponent;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -20,7 +19,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "theoretical_ingredients")
 @Getter
-public class TheoreticalIngredient implements NutritionalComponent {
+public class TheoreticalIngredient {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -76,12 +75,10 @@ public class TheoreticalIngredient implements NutritionalComponent {
     public void activate() {
         this.isActive = true;
     }
-    @Override
     public String getDisplayName() {
         return this.canonicalName;
     }
 
-    @Override
     public NutritionalInformation computeNutritionForGrams(BigDecimal grams) {
         Objects.requireNonNull(grams, "grams must not be null");
         BigDecimal factor = grams.divide(new BigDecimal("100.00"), 4, java.math.RoundingMode.HALF_UP);

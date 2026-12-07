@@ -5,9 +5,7 @@ import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
 import hr.algebra.recipemealplanning.domain.enums.MealTime;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
-import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
-import hr.algebra.recipemealplanning.domain.service.SubRecipeCycleDetector;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
@@ -98,64 +96,6 @@ class ApplicationServicesIntegrationTest {
             // 600g patatas = 6 * 77 = 462 kcal; 300g huevos = 3 * 155 = 465 kcal -> Total = 927.00 kcal
             assertThat(createdRecipe.nominalNutrition().calories()).isEqualByComparingTo(new BigDecimal("927.00"));
             assertThat(createdRecipe.nominalNutrition().protein()).isEqualByComparingTo(new BigDecimal("51.00"));
-        }
-
-        @Test
-        @DisplayName("Prevención de ciclos en subrecetas: el sistema detecta dependencias circulares mediante DFS y lanza CircularDependencyException")
-        void shouldRejectCircularDependencyInSubRecipesViaDfs() {
-            NutritionalInformation flourNutrition = new NutritionalInformation(
-                    new BigDecimal("364.00"), new BigDecimal("10.00"), new BigDecimal("76.00"), new BigDecimal("1.00")
-            );
-            TheoreticalIngredient flour = theoreticalIngredientRepository.save(
-                    new TheoreticalIngredient("Harina de Trigo", "en:flours", new BigDecimal("0.60"), flourNutrition)
-            );
-
-            RecipeResponseDTO doughBase = recipeService.registerNewRecipe(new RecipeCreateCommand(
-                    "Masa Base",
-                    "Amasar harina con agua",
-                    2,
-                    10,
-                    0,
-                    List.of(RecipeItemCommand.ofCanonical(flour.getId(), new BigDecimal("200.00"), MeasurementUnit.GRAM))
-            ));
-
-            RecipeResponseDTO rusticBread = recipeService.registerNewRecipe(new RecipeCreateCommand(
-                    "Pan Rústico",
-                    "Hornear masa fermentada",
-                    4,
-                    20,
-                    45,
-                    List.of(RecipeItemCommand.ofSubRecipe(doughBase.id(), new BigDecimal("200.00"), MeasurementUnit.GRAM))
-            ));
-
-            SubRecipeCycleDetector detector = new SubRecipeCycleDetector();
-            assertThatThrownBy(() -> {
-                detector.validateAcyclicity(
-                        new hr.algebra.recipemealplanning.domain.entity.Recipe("Dough", "inst", 2, 5, 0) {
-                            @Override
-                            public Long getId() {
-                                return doughBase.id();
-                            }
-                        },
-                        new hr.algebra.recipemealplanning.domain.entity.Recipe("Rustic", "inst", 4, 10, 20) {
-                            @Override
-                            public Long getId() {
-                                return rusticBread.id();
-                            }
-                            @Override
-                            public List<hr.algebra.recipemealplanning.domain.entity.Recipe> getNestedRecipes() {
-                                return List.of(
-                                        new hr.algebra.recipemealplanning.domain.entity.Recipe("Dough", "inst", 2, 5, 0) {
-                                            @Override
-                                            public Long getId() {
-                                                return doughBase.id();
-                                            }
-                                        }
-                                );
-                            }
-                        }
-                );
-            }).isInstanceOf(CircularDependencyException.class);
         }
 
         @Test

@@ -165,7 +165,6 @@
                                     <span class="text-sm font-sans font-medium text-stone-900 group-hover:text-culinary-sage transition-colors"
                                           :class="isIngredientChecked($el.closest('.ingredient-row').getAttribute('data-idx')) ? 'line-through text-stone-400' : ''"
                                           th:text="${item.displayName}">Patata agria</span>
-                                    <span th:if="${item.subRecipeId != null}" class="ml-1 text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-md font-mono" th:text="#{recipes.detail.subRecipe}">Sub-Recipe</span>
                                 </div>
                             </div>
 

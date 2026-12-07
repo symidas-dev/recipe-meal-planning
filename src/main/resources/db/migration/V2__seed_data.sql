@@ -56,43 +56,43 @@ SELECT setval('recipes_id_seq', (SELECT MAX(id) FROM recipes));
 
 -- 3. Inserción de Líneas de Ingredientes de Receta (Recipe Ingredients)
 INSERT INTO recipe_ingredients (
-    id, recipe_id, theoretical_ingredient_id, sub_recipe_id,
+    id, recipe_id, theoretical_ingredient_id,
     display_amount, display_unit, canonical_grams
 ) VALUES
 -- Líneas para Tortilla de patatas tradicional (Receta 1)
-(1, 1, 3, NULL, 600.00, 'GRAM', 600.00),         -- Patata (600g)
-(2, 1, 2, NULL, 5.00, 'UNIT', 300.00),           -- 5 Huevos (~300g)
-(3, 1, 4, NULL, 1.00, 'UNIT', 150.00),           -- 1 Cebolla (~150g)
-(4, 1, 1, NULL, 2.00, 'TABLESPOON', 30.00),      -- 2 Cucharadas AOVE (~30g)
+(1, 1, 3, 600.00, 'GRAM', 600.00),         -- Patata (600g)
+(2, 1, 2, 5.00, 'UNIT', 300.00),           -- 5 Huevos (~300g)
+(3, 1, 4, 1.00, 'UNIT', 150.00),           -- 1 Cebolla (~150g)
+(4, 1, 1, 2.00, 'TABLESPOON', 30.00),      -- 2 Cucharadas AOVE (~30g)
 
 -- Líneas para Pechuga de pollo con arroz basmati y verduras (Receta 2)
-(5, 2, 5, NULL, 300.00, 'GRAM', 300.00),         -- Pechuga de pollo (300g)
-(6, 2, 6, NULL, 150.00, 'GRAM', 150.00),         -- Arroz basmati (150g)
-(7, 2, 7, NULL, 1.00, 'UNIT', 100.00),           -- 1 Zanahoria (~100g)
-(8, 2, 1, NULL, 1.00, 'TABLESPOON', 15.00),      -- 1 Cucharada AOVE (~15g)
+(5, 2, 5, 300.00, 'GRAM', 300.00),         -- Pechuga de pollo (300g)
+(6, 2, 6, 150.00, 'GRAM', 150.00),         -- Arroz basmati (150g)
+(7, 2, 7, 1.00, 'UNIT', 100.00),           -- 1 Zanahoria (~100g)
+(8, 2, 1, 1.00, 'TABLESPOON', 15.00),      -- 1 Cucharada AOVE (~15g)
 
 -- Líneas para Porridge de avena templada (Receta 3)
-(9, 3, 14, NULL, 100.00, 'GRAM', 100.00),        -- Avena (100g)
-(10, 3, 8, NULL, 300.00, 'MILLILITER', 309.00),  -- Leche entera (300ml -> ~309g con densidad 1.03)
+(9, 3, 14, 100.00, 'GRAM', 100.00),        -- Avena (100g)
+(10, 3, 8, 300.00, 'MILLILITER', 309.00),  -- Leche entera (300ml -> ~309g con densidad 1.03)
 
 -- Líneas para Lentejas pardinas estofadas (Receta 4)
-(11, 4, 12, NULL, 200.00, 'GRAM', 200.00),       -- Lenteja pardina (200g)
-(12, 4, 4, NULL, 1.00, 'UNIT', 150.00),          -- Cebolla (150g)
-(13, 4, 7, NULL, 1.50, 'UNIT', 150.00),          -- Zanahoria (150g)
-(14, 4, 11, NULL, 2.00, 'UNIT', 200.00),         -- Tomate (200g)
-(15, 4, 10, NULL, 2.00, 'UNIT', 10.00),          -- Ajo (10g)
-(16, 4, 1, NULL, 1.00, 'TABLESPOON', 15.00),     -- AOVE (15g)
+(11, 4, 12, 200.00, 'GRAM', 200.00),       -- Lenteja pardina (200g)
+(12, 4, 4, 1.00, 'UNIT', 150.00),          -- Cebolla (150g)
+(13, 4, 7, 1.50, 'UNIT', 150.00),          -- Zanahoria (150g)
+(14, 4, 11, 2.00, 'UNIT', 200.00),         -- Tomate (200g)
+(15, 4, 10, 2.00, 'UNIT', 10.00),          -- Ajo (10g)
+(16, 4, 1, 1.00, 'TABLESPOON', 15.00),     -- AOVE (15g)
 
 -- Líneas para Tostada rústica de tomate (Receta 5)
-(17, 5, 9, NULL, 120.00, 'GRAM', 120.00),        -- Harina de trigo / Pan rústico (120g)
-(18, 5, 11, NULL, 1.00, 'UNIT', 100.00),         -- Tomate (100g)
-(19, 5, 1, NULL, 1.00, 'TABLESPOON', 15.00),     -- AOVE (15g)
+(17, 5, 9, 120.00, 'GRAM', 120.00),        -- Harina de trigo / Pan rústico (120g)
+(18, 5, 11, 1.00, 'UNIT', 100.00),         -- Tomate (100g)
+(19, 5, 1, 1.00, 'TABLESPOON', 15.00),     -- AOVE (15g)
 
 -- Líneas para Huevos revueltos cremosos (Receta 6)
-(20, 6, 2, NULL, 3.00, 'UNIT', 180.00),          -- 3 Huevos (180g)
-(21, 6, 11, NULL, 1.00, 'UNIT', 100.00),         -- Tomate (100g)
-(22, 6, 4, NULL, 0.50, 'UNIT', 50.00),           -- Cebolla (50g)
-(23, 6, 1, NULL, 0.70, 'TABLESPOON', 10.00);     -- AOVE (10g)
+(20, 6, 2, 3.00, 'UNIT', 180.00),          -- 3 Huevos (180g)
+(21, 6, 11, 1.00, 'UNIT', 100.00),         -- Tomate (100g)
+(22, 6, 4, 0.50, 'UNIT', 50.00),           -- Cebolla (50g)
+(23, 6, 1, 0.70, 'TABLESPOON', 10.00);     -- AOVE (10g)
 
 SELECT setval('recipe_ingredients_id_seq', (SELECT MAX(id) FROM recipe_ingredients));
 

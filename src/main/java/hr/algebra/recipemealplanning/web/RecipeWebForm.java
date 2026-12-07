@@ -60,9 +60,8 @@ public class RecipeWebForm {
     @Setter
     public static class RecipeItemWebForm {
         private Long theoreticalIngredientId;
-        private Long subRecipeId;
 
-        // Required only for rows that name an ingredient or a sub-recipe: the form always carries one
+        // Required only for rows that name an ingredient: the form always carries one
         // trailing blank row so the next line starts typing itself, and that row has no amount.
         @DecimalMin(value = "0.01", message = "{validation.recipeForm.item.amount.positive}")
         private BigDecimal displayAmount;
@@ -73,9 +72,8 @@ public class RecipeWebForm {
         public RecipeItemWebForm() {
         }
 
-        public RecipeItemWebForm(Long theoreticalIngredientId, Long subRecipeId, BigDecimal displayAmount, MeasurementUnit displayUnit) {
+        public RecipeItemWebForm(Long theoreticalIngredientId, BigDecimal displayAmount, MeasurementUnit displayUnit) {
             this.theoreticalIngredientId = theoreticalIngredientId;
-            this.subRecipeId = subRecipeId;
             this.displayAmount = displayAmount;
             this.displayUnit = displayUnit;
         }
