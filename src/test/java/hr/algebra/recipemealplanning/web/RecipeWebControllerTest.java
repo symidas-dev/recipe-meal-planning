@@ -206,8 +206,33 @@ class RecipeWebControllerTest {
                                         .andExpect(view().name("recipes/form"))
                                         .andExpect(model().attributeExists("recipeForm"))
                                         .andExpect(model().attributeExists("availableIngredients"))
+                                        .andExpect(model().attributeExists("ingredientOptions"))
+                                        .andExpect(content().string(containsString("ingredient-search-input")))
                                         .andExpect(content().string(containsString("items[0].theoreticalIngredientId")))
                                         .andExpect(content().string(not(containsString("items[1].theoreticalIngredientId"))));
+                }
+
+                @Test
+                @DisplayName("GET /recipes/new localiza los ingredientes según el idioma activo")
+                void shouldLocalizeIngredientOptionsByLocale() throws Exception {
+                        var oliveOil = org.mockito.Mockito.mock(hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient.class);
+                        when(oliveOil.getId()).thenReturn(1L);
+                        when(oliveOil.getDisplayName()).thenReturn("Extra Virgin Olive Oil");
+                        var custom = org.mockito.Mockito.mock(hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient.class);
+                        when(custom.getId()).thenReturn(999L);
+                        when(custom.getDisplayName()).thenReturn("Custom Secret Spice");
+                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of(oliveOil, custom));
+
+                        mockMvc.perform(get("/recipes/new").locale(java.util.Locale.forLanguageTag("es")))
+                                        .andExpect(status().isOk())
+                                        .andExpect(content().string(containsString("Aceite de oliva virgen extra")))
+                                        .andExpect(content().string(containsString("Custom Secret Spice")));
+
+                        mockMvc.perform(get("/recipes/new").locale(java.util.Locale.forLanguageTag("hr")))
+                                        .andExpect(status().isOk())
+                                        .andExpect(model().attribute("ingredientNamesById",
+                                                        org.hamcrest.Matchers.hasEntry(1L, "Ekstra djevičansko maslinovo ulje")))
+                                        .andExpect(content().string(containsString("Custom Secret Spice")));
                 }
 
                 @Test
@@ -328,8 +353,11 @@ class RecipeWebControllerTest {
                 @DisplayName("GET /recipes/{id}/edit carga formulario precargado para edición")
                 void shouldLoadEditRecipeForm() throws Exception {
                         RecipeResponseDTO recipe = sampleRecipeResponse();
+                        var ingredient = org.mockito.Mockito.mock(hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient.class);
+                        when(ingredient.getId()).thenReturn(10L);
+                        when(ingredient.getDisplayName()).thenReturn("Patata agria");
                         when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(recipe);
-                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of(ingredient));
                         when(recipeService.listActiveCookbook(any(Pageable.class)))
                                         .thenReturn(new PageImpl<>(List.of()));
 
@@ -338,7 +366,9 @@ class RecipeWebControllerTest {
                                         .andExpect(view().name("recipes/form"))
                                         .andExpect(model().attributeExists("recipeForm"))
                                         .andExpect(model().attribute("isEdit", true))
-                                        .andExpect(model().attribute("recipeId", 1L));
+                                        .andExpect(model().attribute("recipeId", 1L))
+                                        .andExpect(content().string(containsString("ingredient-search-input")))
+                                        .andExpect(content().string(containsString("Patata agria")));
                 }
 
                 @Test
