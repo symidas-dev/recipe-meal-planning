@@ -140,10 +140,21 @@
                     <div th:each="item, stat : *{items}" class="ingredient-row p-4 rounded-md bg-[#EEF1E9] border border-stone-200/80 flex flex-col md:flex-row md:items-center gap-3">
                         <div class="flex-1">
                             <label class="field-label field-label--meta" th:text="#{recipes.form.baseIngredient}">Base Ingredient</label>
-                            <select th:name="'items[' + ${stat.index} + '].theoreticalIngredientId'" class="input input--sm">
-                                <option value="" th:text="#{recipes.form.chooseIngredient}">-- Choose Ingredient --</option>
-                                <option th:each="ing : ${availableIngredients}" th:value="${ing.id}" th:text="${ing.displayName}" th:selected="${ing.id == item.theoreticalIngredientId}">Olive oil</option>
-                            </select>
+                            <div class="ingredient-combobox">
+                                <input type="hidden"
+                                       th:name="'items[' + ${stat.index} + '].theoreticalIngredientId'"
+                                       th:value="${item.theoreticalIngredientId}"
+                                       class="ingredient-id-input">
+                                <input type="text"
+                                       autocomplete="off"
+                                       role="combobox"
+                                       aria-autocomplete="list"
+                                       aria-expanded="false"
+                                       th:placeholder="#{recipes.form.searchIngredient}"
+                                       th:value="${item.theoreticalIngredientId != null ? ingredientNamesById[item.theoreticalIngredientId] : ''}"
+                                       class="input input--sm ingredient-search-input">
+                                <ul role="listbox" class="ingredient-fuzzy-dropdown hidden"></ul>
+                            </div>
                             <p th:each="message : ${#fields.errors('items[' + stat.index + '].theoreticalIngredientId')}"
                                th:text="${message}" class="field-error"></p>
                         </div>
@@ -198,8 +209,11 @@
                 tooLarge: /*[[#{js.recipes.form.tooLarge}]]*/ '',
                 bridgeFailed: /*[[#{js.recipes.form.bridgeFailed}]]*/ '',
                 emptyDraft: /*[[#{js.recipes.form.emptyDraft}]]*/ '',
-                stepCount: /*[[#{js.recipes.form.stepCount}]]*/ ''
+                stepCount: /*[[#{js.recipes.form.stepCount}]]*/ '',
+                noIngredientsFound: /*[[#{js.recipes.form.noIngredientsFound}]]*/ ''
             };
+
+            const ingredientCatalog = /*[[${ingredientOptions}]]*/ [];
 
             let aiVersions = null;
 
@@ -209,7 +223,9 @@
 
             function rowFields(row) {
                 return {
-                    select: row.querySelector('select[name$=".theoreticalIngredientId"]'),
+                    idInput: row.querySelector('input[name$=".theoreticalIngredientId"]'),
+                    searchInput: row.querySelector('.ingredient-search-input'),
+                    dropdown: row.querySelector('.ingredient-fuzzy-dropdown'),
                     amount: row.querySelector('input[name$=".displayAmount"]'),
                     unit: row.querySelector('select[name$=".displayUnit"]'),
                     remove: row.querySelector('.remove-row')
@@ -218,16 +234,17 @@
 
             function isBlankRow(row) {
                 const fields = rowFields(row);
-                const noIngredient = !fields.select || fields.select.value === '';
+                const noIngredient = !fields.idInput || fields.idInput.value === '';
+                const noSearch = !fields.searchInput || fields.searchInput.value.trim() === '';
                 const noAmount = !fields.amount || fields.amount.value.trim() === '';
-                return noIngredient && noAmount;
+                return noIngredient && noSearch && noAmount;
             }
 
             function reindexIngredientRows() {
                 const rows = Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'));
                 rows.forEach((row, index) => {
                     const fields = rowFields(row);
-                    if (fields.select) fields.select.name = `items[${index}].theoreticalIngredientId`;
+                    if (fields.idInput) fields.idInput.name = `items[${index}].theoreticalIngredientId`;
                     if (fields.amount) fields.amount.name = `items[${index}].displayAmount`;
                     if (fields.unit) fields.unit.name = `items[${index}].displayUnit`;
                     if (fields.remove) fields.remove.hidden = isBlankRow(row);
@@ -240,15 +257,175 @@
                 if (!last || isBlankRow(last)) return;
                 const clone = last.cloneNode(true);
                 const fields = rowFields(clone);
-                if (fields.select) fields.select.value = '';
+                if (fields.idInput) fields.idInput.value = '';
+                if (fields.searchInput) {
+                    fields.searchInput.value = '';
+                    fields.searchInput.setAttribute('aria-expanded', 'false');
+                }
+                if (fields.dropdown) {
+                    fields.dropdown.classList.add('hidden');
+                    fields.dropdown.replaceChildren();
+                }
                 if (fields.amount) fields.amount.value = '';
                 ingredientRowsContainer.appendChild(clone);
                 if (window.lucide) window.lucide.createIcons();
             }
 
-            function refreshIngredientRows() {
-                ensureTrailingDraftRow();
-                reindexIngredientRows();
+            function normalizeText(text) {
+                return (text || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+            }
+
+            function fuzzyMatchIngredient(name, query) {
+                const normQuery = normalizeText(query).trim();
+                if (!normQuery) {
+                    return { score: 0, indices: [] };
+                }
+
+                // Map each normalized character back to its original index in `name`
+                const normChars = [];
+                const origIndices = [];
+                for (let i = 0; i < name.length; i++) {
+                    const stripped = name[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                    for (let j = 0; j < stripped.length; j++) {
+                        normChars.push(stripped[j]);
+                        origIndices.push(i);
+                    }
+                }
+                const normName = normChars.join('');
+
+                if (normName === normQuery) {
+                    return { score: 1000, indices: origIndices };
+                }
+                if (normName.startsWith(normQuery)) {
+                    return { score: 800, indices: origIndices.slice(0, normQuery.length) };
+                }
+                const subIdx = normName.indexOf(normQuery);
+                if (subIdx !== -1) {
+                    const wordStart = subIdx === 0 || normName[subIdx - 1] === ' ';
+                    return {
+                        score: wordStart ? 700 : 500 - subIdx,
+                        indices: origIndices.slice(subIdx, subIdx + normQuery.length)
+                    };
+                }
+
+                // Subsequence fuzzy match (ignoring spaces in query)
+                const compactQuery = normQuery.replace(/\s+/g, '');
+                if (!compactQuery) return { score: 0, indices: [] };
+
+                const matchedIndices = [];
+                let qIdx = 0;
+                let consecutive = 0;
+                let score = 100;
+                for (let i = 0; i < normName.length && qIdx < compactQuery.length; i++) {
+                    if (normName[i] === compactQuery[qIdx]) {
+                        matchedIndices.push(origIndices[i]);
+                        if (i === 0 || normName[i - 1] === ' ') score += 15;
+                        score += consecutive * 10;
+                        consecutive++;
+                        qIdx++;
+                    } else {
+                        consecutive = 0;
+                    }
+                }
+                if (qIdx < compactQuery.length) {
+                    return null;
+                }
+                return { score, indices: matchedIndices };
+            }
+
+            function searchIngredients(query) {
+                const trimmed = (query || '').trim();
+                if (!trimmed) {
+                    return ingredientCatalog
+                        .slice()
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                        .slice(0, 50)
+                        .map(item => ({ item, score: 0, indices: [] }));
+                }
+                const results = [];
+                for (const item of ingredientCatalog) {
+                    const match = fuzzyMatchIngredient(item.name, trimmed);
+                    if (match) {
+                        results.push({ item, score: match.score, indices: match.indices });
+                    }
+                }
+                results.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+                return results.slice(0, 50);
+            }
+
+            function buildHighlightedName(name, indices) {
+                const fragment = document.createDocumentFragment();
+                const highlightSet = new Set(indices);
+                let buffer = '';
+                let inMark = false;
+
+                const flush = () => {
+                    if (!buffer) return;
+                    if (inMark) {
+                        const mark = document.createElement('mark');
+                        mark.textContent = buffer;
+                        fragment.appendChild(mark);
+                    } else {
+                        fragment.appendChild(document.createTextNode(buffer));
+                    }
+                    buffer = '';
+                };
+
+                for (let i = 0; i < name.length; i++) {
+                    const isMarked = highlightSet.has(i);
+                    if (isMarked !== inMark) {
+                        flush();
+                        inMark = isMarked;
+                    }
+                    buffer += name[i];
+                }
+                flush();
+                return fragment;
+            }
+
+            function closeIngredientDropdown(row) {
+                const fields = rowFields(row);
+                if (fields.dropdown) fields.dropdown.classList.add('hidden');
+                if (fields.searchInput) fields.searchInput.setAttribute('aria-expanded', 'false');
+            }
+
+            function openIngredientDropdown(row, query) {
+                const fields = rowFields(row);
+                if (!fields.dropdown || !fields.searchInput) return;
+
+                const matches = searchIngredients(query);
+                fields.dropdown.replaceChildren();
+
+                if (matches.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'ingredient-fuzzy-empty';
+                    empty.textContent = i18n.noIngredientsFound;
+                    fields.dropdown.appendChild(empty);
+                } else {
+                    matches.forEach((match, idx) => {
+                        const li = document.createElement('li');
+                        li.className = 'ingredient-fuzzy-option' + (idx === 0 ? ' is-active' : '');
+                        li.setAttribute('role', 'option');
+                        li.dataset.id = String(match.item.id);
+                        li.dataset.name = match.item.name;
+                        li.appendChild(buildHighlightedName(match.item.name, match.indices));
+                        fields.dropdown.appendChild(li);
+                    });
+                }
+
+                fields.dropdown.classList.remove('hidden');
+                fields.searchInput.setAttribute('aria-expanded', 'true');
+            }
+
+            function selectIngredientOption(row, id, name) {
+                const fields = rowFields(row);
+                if (fields.idInput) fields.idInput.value = id;
+                if (fields.searchInput) fields.searchInput.value = name;
+                closeIngredientDropdown(row);
+                refreshIngredientRows();
             }
 
             function removeIngredientRow(button) {
@@ -257,8 +434,100 @@
             }
 
             if (ingredientRowsContainer) {
-                ingredientRowsContainer.addEventListener('input', refreshIngredientRows);
+                ingredientRowsContainer.addEventListener('focusin', (event) => {
+                    const searchInput = event.target.closest('.ingredient-search-input');
+                    if (!searchInput) return;
+                    const row = searchInput.closest('.ingredient-row');
+                    openIngredientDropdown(row, searchInput.value);
+                });
+
+                ingredientRowsContainer.addEventListener('input', (event) => {
+                    const searchInput = event.target.closest('.ingredient-search-input');
+                    if (searchInput) {
+                        const row = searchInput.closest('.ingredient-row');
+                        const fields = rowFields(row);
+                        if (fields.idInput) {
+                            const selected = ingredientCatalog.find(i => String(i.id) === fields.idInput.value);
+                            if (!selected || normalizeText(selected.name) !== normalizeText(searchInput.value)) {
+                                fields.idInput.value = '';
+                            }
+                        }
+                        openIngredientDropdown(row, searchInput.value);
+                    }
+                    refreshIngredientRows();
+                });
+
                 ingredientRowsContainer.addEventListener('change', refreshIngredientRows);
+
+                ingredientRowsContainer.addEventListener('mousedown', (event) => {
+                    const option = event.target.closest('.ingredient-fuzzy-option');
+                    if (!option) return;
+                    event.preventDefault();
+                    const row = option.closest('.ingredient-row');
+                    selectIngredientOption(row, option.dataset.id, option.dataset.name);
+                });
+
+                ingredientRowsContainer.addEventListener('keydown', (event) => {
+                    const searchInput = event.target.closest('.ingredient-search-input');
+                    if (!searchInput) return;
+                    const row = searchInput.closest('.ingredient-row');
+                    const fields = rowFields(row);
+                    if (!fields.dropdown || fields.dropdown.classList.contains('hidden')) {
+                        if (event.key === 'ArrowDown') {
+                            event.preventDefault();
+                            openIngredientDropdown(row, searchInput.value);
+                        }
+                        return;
+                    }
+
+                    const options = Array.from(fields.dropdown.querySelectorAll('.ingredient-fuzzy-option'));
+                    if (options.length === 0) {
+                        if (event.key === 'Escape') closeIngredientDropdown(row);
+                        return;
+                    }
+
+                    let activeIdx = options.findIndex(opt => opt.classList.contains('is-active'));
+                    if (event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        if (activeIdx >= 0) options[activeIdx].classList.remove('is-active');
+                        activeIdx = (activeIdx + 1) % options.length;
+                        options[activeIdx].classList.add('is-active');
+                        options[activeIdx].scrollIntoView({ block: 'nearest' });
+                    } else if (event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        if (activeIdx >= 0) options[activeIdx].classList.remove('is-active');
+                        activeIdx = (activeIdx - 1 + options.length) % options.length;
+                        options[activeIdx].classList.add('is-active');
+                        options[activeIdx].scrollIntoView({ block: 'nearest' });
+                    } else if (event.key === 'Enter') {
+                        event.preventDefault();
+                        const target = activeIdx >= 0 ? options[activeIdx] : options[0];
+                        if (target) {
+                            selectIngredientOption(row, target.dataset.id, target.dataset.name);
+                        }
+                    } else if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeIngredientDropdown(row);
+                    }
+                });
+
+                ingredientRowsContainer.addEventListener('focusout', (event) => {
+                    const searchInput = event.target.closest('.ingredient-search-input');
+                    if (!searchInput) return;
+                    const row = searchInput.closest('.ingredient-row');
+                    const fields = rowFields(row);
+                    if (fields.idInput && !fields.idInput.value && searchInput.value.trim()) {
+                        const norm = normalizeText(searchInput.value).trim();
+                        const exact = ingredientCatalog.find(i => normalizeText(i.name) === norm);
+                        if (exact) {
+                            fields.idInput.value = String(exact.id);
+                            searchInput.value = exact.name;
+                            refreshIngredientRows();
+                        }
+                    }
+                    closeIngredientDropdown(row);
+                });
+
                 refreshIngredientRows();
             }
 

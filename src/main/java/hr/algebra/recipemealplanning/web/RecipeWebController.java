@@ -14,6 +14,7 @@ import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -365,8 +367,35 @@ public class RecipeWebController {
     }
 
     private void populateFormCatalogs(Model model) {
+        Locale locale = LocaleContextHolder.getLocale();
         List<TheoreticalIngredient> ingredients = theoreticalIngredientRepository.findAll();
         model.addAttribute("availableIngredients", ingredients);
         model.addAttribute("canonicalIngredients", ingredients);
+        List<Map<String, Object>> ingredientOptions = ingredients.stream()
+                .map(ing -> Map.<String, Object>of(
+                        "id", ing.getId(),
+                        "name", localizeIngredientName(ing.getDisplayName(), locale)))
+                .toList();
+        Map<Long, String> ingredientNamesById = new HashMap<>();
+        for (TheoreticalIngredient ing : ingredients) {
+            ingredientNamesById.put(ing.getId(), localizeIngredientName(ing.getDisplayName(), locale));
+        }
+        model.addAttribute("ingredientOptions", ingredientOptions);
+        model.addAttribute("ingredientNamesById", ingredientNamesById);
+    }
+
+    private String localizeIngredientName(String canonicalName, Locale locale) {
+        if (canonicalName == null || canonicalName.isBlank()) {
+            return "";
+        }
+        String slug = Normalizer.normalize(canonicalName, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_|_$", "");
+        if (slug.isEmpty()) {
+            return canonicalName;
+        }
+        return messageSource.getMessage("ingredient." + slug, null, canonicalName, locale);
     }
 }
