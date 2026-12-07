@@ -657,7 +657,7 @@
 
                     const existingIds = new Set(
                         Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'))
-                            .map((row) => rowFields(row).select?.value)
+                            .map((row) => rowFields(row).idInput?.value)
                             .filter((val) => val && val !== '')
                     );
 
