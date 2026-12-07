@@ -1,5 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
+import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
 import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,8 @@ public class AdminWebController {
 
     @GetMapping
     public String catalog(Model model) {
-        model.addAttribute("ingredients", ingredientRepository.findAll(Sort.by("canonicalName")));
+        model.addAttribute("ingredients",
+                ingredientRepository.findAll(Sort.by(TheoreticalIngredient::getCanonicalName)));
         return "admin/ingredients";
     }
 

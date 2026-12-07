@@ -190,14 +190,7 @@ public class RecipeWebController {
                 }
             }
 
-            RecipeCreateCommand command = new RecipeCreateCommand(
-                    form.getTitle(),
-                    form.getInstructions(),
-                    form.getReferenceServings(),
-                    form.getPrepTimeMinutes(),
-                    form.getCookTimeMinutes(),
-                    commandItems
-            );
+            RecipeCreateCommand command = form.toCommand(commandItems);
 
             RecipeResponseDTO created = recipeService.registerNewRecipe(command);
             redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
@@ -255,14 +248,7 @@ public class RecipeWebController {
                 }
             }
 
-            RecipeCreateCommand command = new RecipeCreateCommand(
-                    form.getTitle(),
-                    form.getInstructions(),
-                    form.getReferenceServings(),
-                    form.getPrepTimeMinutes(),
-                    form.getCookTimeMinutes(),
-                    commandItems
-            );
+            RecipeCreateCommand command = form.toCommand(commandItems);
 
             RecipeResponseDTO updated = recipeService.updateRecipe(id, command);
             redirectAttributes.addFlashAttribute("successMessage", messageSource.getMessage(
