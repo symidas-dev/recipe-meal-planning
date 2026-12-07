@@ -120,6 +120,7 @@ public class RecipeWebController {
         if (!model.containsAttribute("recipeForm")) {
             model.addAttribute("recipeForm", new RecipeWebForm());
         }
+        prepareFormForRendering((RecipeWebForm) model.getAttribute("recipeForm"));
         populateFormCatalogs(model);
         return "recipes/form";
     }
@@ -145,6 +146,7 @@ public class RecipeWebController {
             formItems.add(item);
         }
         form.setItems(formItems);
+        prepareFormForRendering(form);
 
         model.addAttribute("recipeForm", form);
         model.addAttribute("isEdit", true);
@@ -164,30 +166,17 @@ public class RecipeWebController {
             Locale locale) {
 
         if (bindingResult.hasErrors()) {
+            prepareFormForRendering(form);
             populateFormCatalogs(model);
             return "recipes/form";
         }
 
         try {
-            List<RecipeItemCommand> commandItems = new ArrayList<>();
-            for (RecipeWebForm.RecipeItemWebForm item : form.getItems()) {
-                if (item.getTheoreticalIngredientId() != null) {
-                    commandItems.add(RecipeItemCommand.ofCanonical(
-                            item.getTheoreticalIngredientId(),
-                            item.getDisplayAmount(),
-                            item.getDisplayUnit()
-                    ));
-                } else if (item.getSubRecipeId() != null) {
-                    commandItems.add(RecipeItemCommand.ofSubRecipe(
-                            item.getSubRecipeId(),
-                            item.getDisplayAmount(),
-                            item.getDisplayUnit()
-                    ));
-                } else {
-                    bindingResult.reject("validation.recipeForm.items.missingTarget");
-                    populateFormCatalogs(model);
-                    return "recipes/form";
-                }
+            List<RecipeItemCommand> commandItems = toCommandItems(form, bindingResult);
+            if (bindingResult.hasErrors()) {
+                prepareFormForRendering(form);
+                populateFormCatalogs(model);
+                return "recipes/form";
             }
 
             RecipeCreateCommand command = form.toCommand(commandItems);
@@ -199,10 +188,12 @@ public class RecipeWebController {
 
         } catch (CircularDependencyException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
+            prepareFormForRendering(form);
             populateFormCatalogs(model);
             return "recipes/form";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
+            prepareFormForRendering(form);
             populateFormCatalogs(model);
             return "recipes/form";
         }
@@ -218,6 +209,7 @@ public class RecipeWebController {
             Locale locale) {
 
         if (bindingResult.hasErrors()) {
+            prepareFormForRendering(form);
             model.addAttribute("isEdit", true);
             model.addAttribute("recipeId", id);
             populateFormCatalogs(model);
@@ -225,27 +217,13 @@ public class RecipeWebController {
         }
 
         try {
-            List<RecipeItemCommand> commandItems = new ArrayList<>();
-            for (RecipeWebForm.RecipeItemWebForm item : form.getItems()) {
-                if (item.getTheoreticalIngredientId() != null) {
-                    commandItems.add(RecipeItemCommand.ofCanonical(
-                            item.getTheoreticalIngredientId(),
-                            item.getDisplayAmount(),
-                            item.getDisplayUnit()
-                    ));
-                } else if (item.getSubRecipeId() != null) {
-                    commandItems.add(RecipeItemCommand.ofSubRecipe(
-                            item.getSubRecipeId(),
-                            item.getDisplayAmount(),
-                            item.getDisplayUnit()
-                    ));
-                } else {
-                    bindingResult.reject("validation.recipeForm.items.missingTarget");
-                    model.addAttribute("isEdit", true);
-                    model.addAttribute("recipeId", id);
-                    populateFormCatalogs(model);
-                    return "recipes/form";
-                }
+            List<RecipeItemCommand> commandItems = toCommandItems(form, bindingResult);
+            if (bindingResult.hasErrors()) {
+                prepareFormForRendering(form);
+                model.addAttribute("isEdit", true);
+                model.addAttribute("recipeId", id);
+                populateFormCatalogs(model);
+                return "recipes/form";
             }
 
             RecipeCreateCommand command = form.toCommand(commandItems);
@@ -257,6 +235,7 @@ public class RecipeWebController {
 
         } catch (CircularDependencyException | IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
+            prepareFormForRendering(form);
             model.addAttribute("isEdit", true);
             model.addAttribute("recipeId", id);
             populateFormCatalogs(model);
@@ -310,6 +289,61 @@ public class RecipeWebController {
 
     private static ResponseEntity<Map<String, Object>> aiError(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Map.of("message", message));
+    }
+
+    /**
+     * The ingredient list always ends with one empty row: the user types there and the next blank row
+     * follows, so there is no "add row" button and no way to end up with a list that cannot grow.
+     * A blank row names no ingredient, so it is not a line item — but a row with an amount and no
+     * ingredient is a mistake worth reporting rather than dropping.
+     */
+    private List<RecipeItemCommand> toCommandItems(RecipeWebForm form, BindingResult bindingResult) {
+        List<RecipeItemCommand> commandItems = new ArrayList<>();
+        List<RecipeWebForm.RecipeItemWebForm> rows = form.getItems();
+        for (int index = 0; index < rows.size(); index++) {
+            RecipeWebForm.RecipeItemWebForm item = rows.get(index);
+            if (item == null) {
+                continue;
+            }
+            boolean hasTarget = item.getTheoreticalIngredientId() != null || item.getSubRecipeId() != null;
+            if (!hasTarget) {
+                if (item.getDisplayAmount() != null) {
+                    bindingResult.rejectValue("items[" + index + "].theoreticalIngredientId",
+                            "validation.recipeForm.items.missingTarget");
+                }
+                continue;
+            }
+            if (item.getDisplayAmount() == null) {
+                bindingResult.rejectValue("items[" + index + "].displayAmount",
+                        "validation.recipeForm.item.amount.required");
+                continue;
+            }
+            commandItems.add(item.getTheoreticalIngredientId() != null
+                    ? RecipeItemCommand.ofCanonical(item.getTheoreticalIngredientId(), item.getDisplayAmount(), item.getDisplayUnit())
+                    : RecipeItemCommand.ofSubRecipe(item.getSubRecipeId(), item.getDisplayAmount(), item.getDisplayUnit()));
+        }
+        if (commandItems.isEmpty()) {
+            bindingResult.reject("validation.recipeForm.items.empty");
+        }
+        return commandItems;
+    }
+
+    /** Drops the trailing blank row the browser submitted and appends exactly one back for the re-render. */
+    private void prepareFormForRendering(RecipeWebForm form) {
+        List<RecipeWebForm.RecipeItemWebForm> rows = new ArrayList<>();
+        for (RecipeWebForm.RecipeItemWebForm item : form.getItems()) {
+            if (item == null) {
+                continue;
+            }
+            boolean blank = item.getTheoreticalIngredientId() == null
+                    && item.getSubRecipeId() == null
+                    && item.getDisplayAmount() == null;
+            if (!blank) {
+                rows.add(item);
+            }
+        }
+        rows.add(new RecipeWebForm.RecipeItemWebForm());
+        form.setItems(rows);
     }
 
     private List<String> ingredientLines(RecipeWebForm form) {

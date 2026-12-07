@@ -130,11 +130,10 @@
                         <i data-lucide="layers" class="w-4 h-4 text-culinary-sage"></i>
                         <span th:text="#{recipes.form.lineItems}">Ingredients &amp; Line Items</span>
                     </div>
-                    <button type="button" onclick="addIngredientRow()"
-                            class="inline-flex items-center space-x-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-4 py-2 rounded-md transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span th:text="#{recipes.form.addIngredient}">Add Ingredient</span>
-                    </button>
+                </div>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="p-3 bg-rose-50/90 border border-rose-200/90 rounded-md text-rose-900 text-xs space-y-1">
+                    <p th:each="message : ${#fields.globalErrors()}" th:text="${message}">At least one ingredient is required</p>
                 </div>
 
                 <div id="ingredient-rows-container" class="space-y-4">
@@ -145,11 +144,15 @@
                                 <option value="" th:text="#{recipes.form.chooseIngredient}">-- Choose Ingredient --</option>
                                 <option th:each="ing : ${availableIngredients}" th:value="${ing.id}" th:text="${ing.displayName}" th:selected="${ing.id == item.theoreticalIngredientId}">Olive oil</option>
                             </select>
+                            <p th:each="message : ${#fields.errors('items[' + stat.index + '].theoreticalIngredientId')}"
+                               th:text="${message}" class="field-error"></p>
                         </div>
 
                         <div class="w-32">
                             <label class="field-label field-label--meta" th:text="#{recipes.form.amount}">Amount</label>
-                            <input type="number" step="0.01" th:name="'items[' + ${stat.index} + '].displayAmount'" th:value="${item.displayAmount != null ? item.displayAmount : 100.00}" class="input input--sm font-mono">
+                            <input type="number" step="0.01" th:name="'items[' + ${stat.index} + '].displayAmount'" th:value="${item.displayAmount}" class="input input--sm font-mono">
+                            <p th:each="message : ${#fields.errors('items[' + stat.index + '].displayAmount')}"
+                               th:text="${message}" class="field-error"></p>
                         </div>
 
                         <div class="w-36">
@@ -160,12 +163,17 @@
                         </div>
 
                         <div class="pt-4 md:pt-4">
-                            <button type="button" onclick="this.closest('.ingredient-row').remove()" class="p-2 text-stone-400 hover:text-rose-600 transition" th:title="#{recipes.form.removeRow}">
+                            <button type="button" onclick="removeIngredientRow(this)"
+                                    th:hidden="${item.theoreticalIngredientId == null and item.subRecipeId == null}"
+                                    class="remove-row p-2 text-stone-400 hover:text-rose-600 transition" th:title="#{recipes.form.removeRow}">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
                 </div>
+                <p class="text-[11px] text-stone-500" th:text="#{recipes.form.draftHint}">
+                    The last row is always empty: pick an ingredient there and the next row appears. Leave it blank and it is ignored.
+                </p>
             </div>
 
             <!-- Form Submission Bar -->
@@ -193,35 +201,65 @@
                 stepCount: /*[[#{js.recipes.form.stepCount}]]*/ ''
             };
 
-            let rowIndex = document.querySelectorAll('.ingredient-row').length;
             let aiVersions = null;
-            function addIngredientRow() {
-                const container = document.getElementById('ingredient-rows-container');
-                const rows = container.querySelectorAll('.ingredient-row');
-                const firstRow = rows.length > 0 ? rows[0] : null;
-                if (!firstRow) return;
 
-                const clone = firstRow.cloneNode(true);
-                const select = clone.querySelector('select[name$=".theoreticalIngredientId"]');
-                const amount = clone.querySelector('input[name$=".displayAmount"]');
-                const unit = clone.querySelector('select[name$=".displayUnit"]');
+            // The ingredient list ends with one empty row. Typing in it appends the next empty row,
+            // so the list grows without a button and can never be left with nothing to type into.
+            const ingredientRowsContainer = document.getElementById('ingredient-rows-container');
 
-                if (select) {
-                    select.name = `items[${rowIndex}].theoreticalIngredientId`;
-                    select.selectedIndex = 0;
-                }
-                if (amount) {
-                    amount.name = `items[${rowIndex}].displayAmount`;
-                    amount.value = "100.00";
-                }
-                if (unit) {
-                    unit.name = `items[${rowIndex}].displayUnit`;
-                    unit.selectedIndex = 0;
-                }
+            function rowFields(row) {
+                return {
+                    select: row.querySelector('select[name$=".theoreticalIngredientId"]'),
+                    amount: row.querySelector('input[name$=".displayAmount"]'),
+                    unit: row.querySelector('select[name$=".displayUnit"]'),
+                    remove: row.querySelector('.remove-row')
+                };
+            }
 
-                rowIndex++;
-                container.appendChild(clone);
+            function isBlankRow(row) {
+                const fields = rowFields(row);
+                const noIngredient = !fields.select || fields.select.value === '';
+                const noAmount = !fields.amount || fields.amount.value.trim() === '';
+                return noIngredient && noAmount;
+            }
+
+            function reindexIngredientRows() {
+                const rows = Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'));
+                rows.forEach((row, index) => {
+                    const fields = rowFields(row);
+                    if (fields.select) fields.select.name = `items[${index}].theoreticalIngredientId`;
+                    if (fields.amount) fields.amount.name = `items[${index}].displayAmount`;
+                    if (fields.unit) fields.unit.name = `items[${index}].displayUnit`;
+                    if (fields.remove) fields.remove.hidden = isBlankRow(row);
+                });
+            }
+
+            function ensureTrailingDraftRow() {
+                const rows = Array.from(ingredientRowsContainer.querySelectorAll('.ingredient-row'));
+                const last = rows[rows.length - 1];
+                if (!last || isBlankRow(last)) return;
+                const clone = last.cloneNode(true);
+                const fields = rowFields(clone);
+                if (fields.select) fields.select.value = '';
+                if (fields.amount) fields.amount.value = '';
+                ingredientRowsContainer.appendChild(clone);
                 if (window.lucide) window.lucide.createIcons();
+            }
+
+            function refreshIngredientRows() {
+                ensureTrailingDraftRow();
+                reindexIngredientRows();
+            }
+
+            function removeIngredientRow(button) {
+                button.closest('.ingredient-row').remove();
+                refreshIngredientRows();
+            }
+
+            if (ingredientRowsContainer) {
+                ingredientRowsContainer.addEventListener('input', refreshIngredientRows);
+                ingredientRowsContainer.addEventListener('change', refreshIngredientRows);
+                refreshIngredientRows();
             }
 
             function toggleAiVersion() {

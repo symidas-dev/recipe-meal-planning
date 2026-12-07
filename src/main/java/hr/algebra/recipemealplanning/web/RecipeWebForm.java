@@ -8,7 +8,6 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -44,13 +43,10 @@ public class RecipeWebForm {
     @Min(value = 0, message = "{validation.recipeForm.cookTime.min}")
     private Integer cookTimeMinutes = 20;
 
-    @NotEmpty(message = "{validation.recipeForm.items.empty}")
     @Valid
     private List<RecipeItemWebForm> items = new ArrayList<>();
 
     public RecipeWebForm() {
-        // default row for UI initialization
-        items.add(new RecipeItemWebForm());
     }
     public void setItems(List<RecipeItemWebForm> items) {
         this.items = items != null ? items : new ArrayList<>();
@@ -66,7 +62,8 @@ public class RecipeWebForm {
         private Long theoreticalIngredientId;
         private Long subRecipeId;
 
-        @NotNull(message = "{validation.recipeForm.item.amount.required}")
+        // Required only for rows that name an ingredient or a sub-recipe: the form always carries one
+        // trailing blank row so the next line starts typing itself, and that row has no amount.
         @DecimalMin(value = "0.01", message = "{validation.recipeForm.item.amount.positive}")
         private BigDecimal displayAmount;
 

@@ -23,20 +23,26 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.mockito.ArgumentCaptor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -205,7 +211,9 @@ class RecipeWebControllerTest {
                                         .andExpect(view().name("recipes/form"))
                                         .andExpect(model().attributeExists("recipeForm"))
                                         .andExpect(model().attributeExists("availableIngredients"))
-                                        .andExpect(model().attributeExists("availableSubRecipes"));
+                                        .andExpect(model().attributeExists("availableSubRecipes"))
+                                        .andExpect(content().string(containsString("items[0].theoreticalIngredientId")))
+                                        .andExpect(content().string(not(containsString("items[1].theoreticalIngredientId"))));
                 }
 
                 @Test
@@ -241,6 +249,80 @@ class RecipeWebControllerTest {
                                         .andExpect(status().isOk())
                                         .andExpect(view().name("recipes/form"))
                                         .andExpect(model().hasErrors());
+                }
+
+                @Test
+                @DisplayName("POST /recipes ignora la última fila en blanco que envía el navegador")
+                void shouldIgnoreTrailingBlankIngredientRow() throws Exception {
+                        when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class)))
+                                        .thenReturn(sampleRecipeResponse());
+
+                        mockMvc.perform(post("/recipes").with(csrf())
+                                        .param("title", "Tortilla de patatas tradicional")
+                                        .param("instructions", "Cortar patatas y pochar")
+                                        .param("referenceServings", "4")
+                                        .param("prepTimeMinutes", "20")
+                                        .param("cookTimeMinutes", "15")
+                                        .param("items[0].theoreticalIngredientId", "1")
+                                        .param("items[0].displayAmount", "500.00")
+                                        .param("items[0].displayUnit", "GRAM")
+                                        .param("items[1].theoreticalIngredientId", "")
+                                        .param("items[1].displayAmount", "")
+                                        .param("items[1].displayUnit", "GRAM"))
+                                        .andExpect(status().is3xxRedirection())
+                                        .andExpect(redirectedUrl("/recipes/1"));
+
+                        ArgumentCaptor<RecipeCreateCommand> command = ArgumentCaptor.forClass(RecipeCreateCommand.class);
+                        verify(recipeService).registerNewRecipe(command.capture());
+                        assertThat(command.getValue().items()).hasSize(1);
+                }
+
+                @Test
+                @DisplayName("POST /recipes sin ningún ingrediente vuelve al formulario con el aviso visible")
+                void shouldRejectRecipeWithoutIngredients() throws Exception {
+                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+                        when(recipeService.listActiveCookbook(any(Pageable.class)))
+                                        .thenReturn(new PageImpl<>(List.of()));
+
+                        mockMvc.perform(post("/recipes").with(csrf())
+                                        .param("title", "Tortilla de patatas tradicional")
+                                        .param("instructions", "Cortar patatas y pochar")
+                                        .param("referenceServings", "4")
+                                        .param("prepTimeMinutes", "20")
+                                        .param("cookTimeMinutes", "15")
+                                        .param("items[0].theoreticalIngredientId", "")
+                                        .param("items[0].displayAmount", "")
+                                        .param("items[0].displayUnit", "GRAM"))
+                                        .andExpect(status().isOk())
+                                        .andExpect(view().name("recipes/form"))
+                                        .andExpect(model().attributeHasFieldErrors("recipeForm"))
+                                        .andExpect(content().string(containsString("At least one ingredient is required")));
+
+                        verify(recipeService, never()).registerNewRecipe(any());
+                }
+
+                @Test
+                @DisplayName("POST /recipes reporta una fila con cantidad pero sin ingrediente en vez de descartarla")
+                void shouldReportAmountWithoutIngredient() throws Exception {
+                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
+                        when(recipeService.listActiveCookbook(any(Pageable.class)))
+                                        .thenReturn(new PageImpl<>(List.of()));
+
+                        mockMvc.perform(post("/recipes").with(csrf())
+                                        .param("title", "Tortilla de patatas tradicional")
+                                        .param("instructions", "Cortar patatas y pochar")
+                                        .param("referenceServings", "4")
+                                        .param("prepTimeMinutes", "20")
+                                        .param("cookTimeMinutes", "15")
+                                        .param("items[0].theoreticalIngredientId", "")
+                                        .param("items[0].displayAmount", "100.00")
+                                        .param("items[0].displayUnit", "GRAM"))
+                                        .andExpect(status().isOk())
+                                        .andExpect(view().name("recipes/form"))
+                                        .andExpect(model().attributeHasFieldErrors("recipeForm",
+                                                        "items[0].theoreticalIngredientId"));
+
+                        verify(recipeService, never()).registerNewRecipe(any());
                 }
 
                 @Test
