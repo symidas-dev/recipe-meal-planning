@@ -20,7 +20,7 @@ Plan seven days of meals from a recipe catalog, compare planned intake against a
 
 ## Positioning
 
-Nutrition is carried by the same slots that generate the shopping list, so what is cooked, what is eaten, and what must be bought never disagree. Imported recipes (TheMealDB) and imported per-100 g nutrition (Open Food Facts) are provenance-stamped, not hand-entered.
+Nutrition is carried by the same slots that generate the shopping list, so what is cooked, what is eaten, and what must be bought never disagree. The baseline catalog recipes and per-100 g ingredient nutrition are seeded via versioned Flyway migrations alongside user-authored recipes.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Nutrition is carried by the same slots that generate the shopping list, so what 
 ## Capabilities and Constraints
 
 - Nutrition figures must name their period: slot, day, or week. A week total is never labelled "Daily Values".
-- Domain data is never hardcoded: recipes and nutrition come from public APIs behind ports/adapters.
+- Baseline catalog recipes and per-100 g ingredient nutrition are seeded through versioned Flyway migrations (`V2`, `V6`).
 - No migration is added for a display-only concern; a new column requires a new Flyway migration.
 - Element visibility by role uses `thymeleaf-extras-springsecurity6` `sec:authorize`, guarded both in layout chrome and page-local CTAs.
 - CSRF tokens are sent by rendered forms; the AI-method fetch path posts `FormData` and relies on Tomcat `max-part-count` / `max-http-form-post-size`.

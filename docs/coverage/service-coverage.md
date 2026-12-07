@@ -9,10 +9,10 @@ Generated on 2026-12-07.
 | :--- | ---: | ---: | ---: |
 | DailyNutritionCalculator | 12 | 1 | 92.3% |
 | IngredientCatalogService | 6 | 0 | 100.0% |
-| RecipeService | 104 | 8 | 92.9% |
+| RecipeService | 99 | 8 | 92.5% |
 | UserAccountService | 7 | 2 | 77.8% |
 | WeeklyMenuService | 64 | 22 | 74.4% |
-| **Package total** | **193** | **33** | **85.40%** |
+| **Package total** | **188** | **33** | **85.07%** |
 
 Regenerate with:
 
