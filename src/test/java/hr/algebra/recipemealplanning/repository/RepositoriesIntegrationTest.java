@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -161,7 +162,7 @@ class RepositoriesIntegrationTest {
             recipeRepository.saveAndFlush(heavyLasagna);
 
             Page<Recipe> healthyRecipes = recipeRepository.findAvailableUnderCalorieLimit(
-                    new BigDecimal("500.00"), PageRequest.of(0, 10)
+                    new BigDecimal("500.00"), PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "id"))
             );
 
             assertThat(healthyRecipes.getContent()).extracting(Recipe::getTitle)

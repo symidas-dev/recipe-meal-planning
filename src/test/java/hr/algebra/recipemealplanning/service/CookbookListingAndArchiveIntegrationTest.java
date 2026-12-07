@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,7 +67,8 @@ class CookbookListingAndArchiveIntegrationTest {
     void shouldListActiveCookbookWithResolvedIngredients() {
         register("Puré de Test", onePotatoLine());
 
-        Page<RecipeResponseDTO> page = recipeService.listActiveCookbook(PageRequest.of(0, 12));
+        Page<RecipeResponseDTO> page = recipeService.listActiveCookbook(
+                PageRequest.of(0, 12, Sort.by(Sort.Direction.DESC, "id")));
 
         RecipeResponseDTO listed = page.getContent().stream()
                 .filter(dto -> dto.title().equals("Puré de Test"))
@@ -83,7 +85,8 @@ class CookbookListingAndArchiveIntegrationTest {
 
         recipeService.archiveRecipeFromCookbook(recipeId);
 
-        assertThat(recipeService.listActiveCookbook(PageRequest.of(0, 12)).getContent())
+        assertThat(recipeService.listActiveCookbook(
+                PageRequest.of(0, 12, Sort.by(Sort.Direction.DESC, "id"))).getContent())
                 .extracting(RecipeResponseDTO::id)
                 .doesNotContain(recipeId);
 
@@ -106,9 +109,9 @@ class CookbookListingAndArchiveIntegrationTest {
         register("Receta Ligera", onePotatoLine());
 
         Page<RecipeResponseDTO> under = recipeService.listActiveCookbookUnderCalories(
-                new BigDecimal("100.00"), PageRequest.of(0, 12));
+                new BigDecimal("100.00"), PageRequest.of(0, 12, Sort.by(Sort.Direction.DESC, "id")));
         Page<RecipeResponseDTO> over = recipeService.listActiveCookbookUnderCalories(
-                new BigDecimal("10.00"), PageRequest.of(0, 12));
+                new BigDecimal("10.00"), PageRequest.of(0, 12, Sort.by(Sort.Direction.DESC, "id")));
 
         assertThat(under.getContent()).extracting(RecipeResponseDTO::title).contains("Receta Ligera");
         assertThat(over.getContent()).extracting(RecipeResponseDTO::title).doesNotContain("Receta Ligera");
