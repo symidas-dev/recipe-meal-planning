@@ -38,8 +38,8 @@ class I18nBundleCompletenessTest {
     void translationsAreActuallyTranslated() {
         assertThat(bundle("hr").getString("layout.nav.menu")).isEqualTo("Tjedni jelovnik");
         assertThat(bundle("es").getString("layout.nav.menu")).isEqualTo("Menú semanal");
-        assertThat(bundle("hr").getString("pantry.form.heading")).isEqualTo("Dodajte fizičku seriju");
-        assertThat(bundle("es").getString("pantry.form.heading")).isEqualTo("Añadir un lote físico");
+        assertThat(bundle("hr").getString("menu.board.neededForWeek")).isEqualTo("Potrebno za tjedan");
+        assertThat(bundle("es").getString("menu.board.neededForWeek")).isEqualTo("Necesario para la semana");
     }
 
     @Test
@@ -48,7 +48,7 @@ class I18nBundleCompletenessTest {
         ResourceBundle base = ResourceBundle.getBundle("messages", Locale.ROOT);
 
         assertThat(base.getString("layout.nav.cookbook")).isEqualTo("Cookbook");
-        assertThat(base.getString("pantry.list.action.addBatch")).isEqualTo("Add batch");
+        assertThat(base.getString("layout.tagline")).isEqualTo("Recipes, menus, shopping");
         assertThat(base.getString("admin.ingredients.heading")).isEqualTo("Canonical catalog");
         assertThat(base.getString("menu.board.dayTotal")).isEqualTo("Day total");
         assertThat(base.getString("macro.badge.weekTotals")).isEqualTo("Week totals");

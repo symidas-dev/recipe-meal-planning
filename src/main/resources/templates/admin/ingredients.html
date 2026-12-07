@@ -31,7 +31,7 @@
                 <tr th:each="ingredient : ${ingredients}"
                     class="border-t border-[#EDF0EA] hover:bg-stone-50 transition-colors">
                     <td class="px-5 py-3 font-medium text-stone-900" th:text="${ingredient.canonicalName}">Flour</td>
-                    <td class="px-5 py-3 text-stone-500" th:text="${ingredient.taxonomyTag}">PANTRY</td>
+                    <td class="px-5 py-3 text-stone-500" th:text="${ingredient.taxonomyTag}">CATEGORY</td>
                     <td class="px-5 py-3 text-right font-mono tabular-nums text-stone-700"
                         th:text="${#numbers.formatInteger(ingredient.nominalNutritionPer100g.calories, 1)}">364</td>
                     <td class="px-5 py-3">

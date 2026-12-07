@@ -12,29 +12,6 @@ CREATE TABLE theoretical_ingredients (
     CONSTRAINT uk_theoretical_ingredient_canonical_name UNIQUE (canonical_name)
 );
 
-CREATE TABLE raw_ingredients (
-    id BIGSERIAL PRIMARY KEY,
-    theoretical_ingredient_id BIGINT NOT NULL,
-    brand_name VARCHAR(120) NOT NULL,
-    barcode_ean13 VARCHAR(13),
-    purchase_date DATE NOT NULL,
-    initial_grams NUMERIC(8,2) NOT NULL CHECK (initial_grams > 0),
-    remaining_grams NUMERIC(8,2) NOT NULL CHECK (remaining_grams >= 0 AND remaining_grams <= initial_grams),
-    calories_per_100g NUMERIC(6,2) NOT NULL CHECK (calories_per_100g >= 0),
-    protein_per_100g NUMERIC(5,2) NOT NULL CHECK (protein_per_100g >= 0),
-    carbs_per_100g NUMERIC(5,2) NOT NULL CHECK (carbs_per_100g >= 0),
-    fat_per_100g NUMERIC(5,2) NOT NULL CHECK (fat_per_100g >= 0),
-    density NUMERIC(5,2) CHECK (density IS NULL OR density > 0),
-    average_unit_weight_grams NUMERIC(8,2) CHECK (average_unit_weight_grams IS NULL OR average_unit_weight_grams > 0),
-    status VARCHAR(20) NOT NULL CHECK (status IN ('QUEUED', 'ACTIVE', 'SPENT')),
-    version BIGINT DEFAULT 0,
-    CONSTRAINT fk_raw_ingredients_theoretical FOREIGN KEY (theoretical_ingredient_id)
-        REFERENCES theoretical_ingredients(id)
-);
-
-CREATE INDEX idx_raw_ingredients_theoretical_status
-    ON raw_ingredients(theoretical_ingredient_id, status);
-
 CREATE TABLE recipes (
     id BIGSERIAL PRIMARY KEY,
     title VARCHAR(150) NOT NULL,

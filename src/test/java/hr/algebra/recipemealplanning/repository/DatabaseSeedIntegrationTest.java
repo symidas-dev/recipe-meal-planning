@@ -2,10 +2,8 @@ package hr.algebra.recipemealplanning.repository;
 
 import hr.algebra.recipemealplanning.TestcontainersConfiguration;
 import hr.algebra.recipemealplanning.config.QuartzJobsConfiguration;
-import hr.algebra.recipemealplanning.domain.entity.RawIngredient;
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
-import hr.algebra.recipemealplanning.domain.model.Barcode;
 import hr.algebra.recipemealplanning.domain.service.RecipeScalingEngine;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import org.junit.jupiter.api.DisplayName;
@@ -32,9 +30,6 @@ class DatabaseSeedIntegrationTest {
 
         @Autowired
         private TheoreticalIngredientRepository theoreticalIngredientRepository;
-
-        @Autowired
-        private RawIngredientRepository rawIngredientRepository;
 
         @Autowired
         private RecipeRepository recipeRepository;
@@ -76,7 +71,7 @@ class DatabaseSeedIntegrationTest {
                         List<TheoreticalIngredient> ingredients = theoreticalIngredientRepository.findAll();
 
                         assertThat(ingredients)
-                                        .as("El catálogo semilla debe contar con una despensa inicial para demostración")
+                                        .as("El catálogo semilla debe contar con los ingredientes canónicos base")
                                         .hasSizeGreaterThanOrEqualTo(14);
 
                         Optional<TheoreticalIngredient> oliveOil = theoreticalIngredientRepository
@@ -99,34 +94,6 @@ class DatabaseSeedIntegrationTest {
                                         .findByCanonicalName("Potato");
                         assertThat(potato).isPresent();
                         assertThat(potato.get().getTaxonomyTag()).isEqualTo("Tubers & Roots");
-                }
-        }
-
-        @Nested
-        @DisplayName("Lotes de Despensa Físicos y FIFO (Caso de Uso 2.6)")
-        class PantryFifoSeedBaselineTests {
-
-                @Test
-                @DisplayName("Debe precargar lotes de despensa con códigos EAN-13 válidos y orden FIFO por fecha")
-                void shouldContainPantryBatchesWithValidEan13AndFifoOrder() {
-                        TheoreticalIngredient basmati = theoreticalIngredientRepository
-                                        .findByCanonicalName("Basmati Rice").orElseThrow();
-
-                        List<RawIngredient> queuedBatches = rawIngredientRepository.findFifoQueue(basmati);
-                        assertThat(queuedBatches)
-                                        .as("Debe haber al menos 1 lote de arroz basmati en cola QUEUED")
-                                        .hasSize(1);
-                        assertThat(queuedBatches.get(0).getBrandName()).isEqualTo("SOS Basmati Rice");
-
-                        Optional<RawIngredient> activeBatch = rawIngredientRepository.findActiveBatch(basmati);
-                        assertThat(activeBatch).isPresent();
-                        assertThat(activeBatch.get().getBrandName()).isEqualTo("Sundari Basmati Rice");
-
-                        // Búsqueda por código de barras GS1 EAN-13
-                        Barcode sundariBarcode = Barcode.of("8445678901235");
-                        List<RawIngredient> foundByBarcode = rawIngredientRepository.findByBarcode(sundariBarcode);
-                        assertThat(foundByBarcode).hasSize(1);
-                        assertThat(foundByBarcode.get(0).getBrandName()).isEqualTo("Sundari Basmati Rice");
                 }
         }
 

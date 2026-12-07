@@ -1,7 +1,6 @@
 package hr.algebra.recipemealplanning.scheduling;
 
 import hr.algebra.recipemealplanning.domain.entity.WeeklyMenu;
-import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
 import hr.algebra.recipemealplanning.domain.service.GroceryListConsolidator;
@@ -46,9 +45,6 @@ class SchedulingJobsTest {
 
     @Mock
     private RecipeRepository recipeRepository;
-
-    @Mock
-    private RawIngredientRepository rawIngredientRepository;
 
     @Mock
     private GroceryListConsolidator groceryListConsolidator;
@@ -186,7 +182,7 @@ class SchedulingJobsTest {
 
             assertThat(realService.purgeClosedBoardsOlderThan(MONDAY)).isZero();
             verify(weeklyMenuRepository, never()).deleteAll(anyList());
-            verifyNoInteractions(rawIngredientRepository, groceryListConsolidator, recipeRepository);
+            verifyNoInteractions(groceryListConsolidator, recipeRepository);
         }
     }
 }

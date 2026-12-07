@@ -1,8 +1,6 @@
 package hr.algebra.recipemealplanning.domain;
 
-import hr.algebra.recipemealplanning.domain.enums.InventoryStatus;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
-import hr.algebra.recipemealplanning.domain.model.Barcode;
 import hr.algebra.recipemealplanning.domain.model.Density;
 import hr.algebra.recipemealplanning.domain.model.MeasuredQuantity;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
@@ -109,24 +107,7 @@ class ImmutableDomainCoreTest {
         assertThrows(IllegalArgumentException.class, () -> MeasuredQuantity.grams(new BigDecimal("-5")));
         assertThrows(IllegalArgumentException.class, () -> new Density(BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class, () -> new ScalingFactor(BigDecimal.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> new Barcode("12345"));
         assertThrows(IllegalArgumentException.class, () -> new TaxonomyTag("INVALID TAG FORMAT"));
-    }
-
-    @Test
-    @DisplayName("Barcode rejects invalid GS1 Modulo 10 check digit")
-    void barcodeRejectsInvalidCheckDigit() {
-        assertThrows(IllegalArgumentException.class, () -> new Barcode("8410916914859"));
-    }
-
-    @Test
-    @DisplayName("Barcode validates verified GS1 EAN-13 barcodes from Open Food Facts")
-    void barcodeEan13Validation() {
-        Barcode maretti = Barcode.of("3800205872962");
-        assertEquals("3800205872962", maretti.value());
-
-        Barcode orlando = Barcode.of("8410916914858");
-        assertEquals("8410916914858", orlando.value());
     }
 
     @Test
@@ -137,13 +118,5 @@ class ImmutableDomainCoreTest {
 
         TaxonomyTag upperCaseInput = TaxonomyTag.of("ES:TOMATES-FRITOS");
         assertEquals("es:tomates-fritos", upperCaseInput.value());
-    }
-
-    @Test
-    @DisplayName("InventoryStatus enum supports full pantry lifecycle")
-    void inventoryStatusEnumValues() {
-        assertEquals(InventoryStatus.ACTIVE, InventoryStatus.valueOf("ACTIVE"));
-        assertEquals(InventoryStatus.QUEUED, InventoryStatus.valueOf("QUEUED"));
-        assertEquals(InventoryStatus.SPENT, InventoryStatus.valueOf("SPENT"));
     }
 }

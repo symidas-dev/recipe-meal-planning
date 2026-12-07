@@ -13,7 +13,7 @@
 
                 <a th:href="${#authorization.expression('hasAnyRole(''PLANNER'',''ADMIN'')')} ? @{/recipes} : @{/menu}" class="flex items-baseline gap-2.5 min-w-0">
                     <span class="font-display display-tight text-[19px] font-semibold text-stone-900 whitespace-nowrap">Atelier Culinaire</span>
-                    <span class="hidden lg:inline text-[11px] text-stone-500 whitespace-nowrap" th:text="#{layout.tagline}">Recipes, menus, pantry</span>
+                    <span class="hidden lg:inline text-[11px] text-stone-500 whitespace-nowrap" th:text="#{layout.tagline}">Recipes, menus, shopping</span>
                 </a>
 
                 <nav th:aria-label="#{layout.nav.label}" class="hidden md:flex items-center gap-7 text-[13px]">
@@ -25,11 +25,6 @@
                     <a th:href="@{/menu}"
                        th:classappend="${activeNav == 'menu'} ? 'text-stone-900 font-semibold border-stone-900' : 'text-stone-500 hover:text-stone-900 border-transparent'"
                        class="border-b-2 pb-0.5 transition-colors" th:text="#{layout.nav.menu}">Weekly menu</a>
-                    <th:block sec:authorize="hasAnyRole('PLANNER','ADMIN')">
-                        <a th:href="@{/pantry}"
-                           th:classappend="${activeNav == 'pantry'} ? 'text-stone-900 font-semibold border-stone-900' : 'text-stone-500 hover:text-stone-900 border-transparent'"
-                           class="border-b-2 pb-0.5 transition-colors" th:text="#{layout.nav.pantry}">Pantry</a>
-                    </th:block>
                 </nav>
 
                 <div class="flex items-center gap-3">
@@ -71,11 +66,6 @@
                         <a th:href="@{/menu}"
                            th:classappend="${activeNav == 'menu'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50'"
                            class="block px-3 py-2.5 rounded-md transition-colors" th:text="#{layout.nav.menu}">Weekly menu</a>
-                        <th:block sec:authorize="hasAnyRole('PLANNER','ADMIN')">
-                            <a th:href="@{/pantry}"
-                               th:classappend="${activeNav == 'pantry'} ? 'bg-stone-100 text-stone-900 font-semibold' : 'text-stone-600 hover:bg-stone-50'"
-                               class="block px-3 py-2.5 rounded-md transition-colors" th:text="#{layout.nav.pantry}">Pantry</a>
-                        </th:block>
                     </nav>
                 </div>
 

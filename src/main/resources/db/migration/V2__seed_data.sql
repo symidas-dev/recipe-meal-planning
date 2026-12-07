@@ -1,5 +1,5 @@
--- V2__seed_data.sql: Baseline Canonical Ingredient Catalog, Pantry Batches, Recipes and Weekly Menu
--- 1. Canonical Theoretical Ingredients (14 baseline pantry foods)
+-- V2__seed_data.sql: Baseline Canonical Ingredient Catalog, Recipes and Weekly Menu
+-- 1. Canonical Theoretical Ingredients (14 baseline foods)
 INSERT INTO theoretical_ingredients (
     id, canonical_name, taxonomy_tag, standard_density,
     nominal_calories_per_100g, nominal_protein_per_100g, nominal_carbs_per_100g, nominal_fat_per_100g,
@@ -22,25 +22,7 @@ INSERT INTO theoretical_ingredients (
 
 SELECT setval('theoretical_ingredients_id_seq', (SELECT MAX(id) FROM theoretical_ingredients));
 
--- 2. Physical Pantry Batches (Raw Ingredients for FIFO rotation & barcode scanning)
-INSERT INTO raw_ingredients (
-    id, theoretical_ingredient_id, brand_name, barcode_ean13, purchase_date,
-    initial_grams, remaining_grams, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g,
-    density, average_unit_weight_grams, status, version
-) VALUES
-(1, 1, 'Hacendado Gran Seleccion', '8480000123459', '2026-10-01', 920.00, 750.00, 884.00, 0.00, 0.00, 100.00, 0.92, NULL, 'ACTIVE', 0),
-(2, 2, 'Matines Free Range Eggs', '8412345678905', '2026-10-25', 600.00, 600.00, 143.00, 12.60, 0.80, 9.50, 1.00, 60.00, 'ACTIVE', 0),
-(3, 3, 'Monalisa Select Potatoes', '8423456789015', '2026-10-20', 3000.00, 2400.00, 77.00, 2.00, 17.00, 0.10, 1.00, NULL, 'ACTIVE', 0),
-(4, 5, 'Coren Clean Chicken Breast', '8434567890125', '2026-10-28', 1000.00, 1000.00, 165.00, 31.00, 0.00, 3.60, 1.00, NULL, 'ACTIVE', 0),
-(5, 6, 'Sundari Basmati Rice', '8445678901235', '2026-09-15', 1000.00, 850.00, 365.00, 7.10, 80.00, 0.90, 0.85, NULL, 'ACTIVE', 0),
-(6, 6, 'SOS Basmati Rice', '8456789012345', '2026-10-20', 1000.00, 1000.00, 365.00, 7.10, 80.00, 0.90, 0.85, NULL, 'QUEUED', 0),
-(7, 8, 'Asturiana Whole Milk', '8410200123454', '2026-10-26', 1000.00, 1000.00, 62.00, 3.20, 4.80, 3.30, 1.03, NULL, 'ACTIVE', 0),
-(8, 12, 'Luengo Pardina Lentils', '8410100123455', '2026-09-10', 1000.00, 1000.00, 353.00, 24.60, 63.40, 1.10, 0.85, NULL, 'ACTIVE', 0),
-(9, 14, 'Kolln Whole Grain Rolled Oats', '8410300123453', '2026-10-12', 500.00, 500.00, 389.00, 16.90, 66.30, 6.90, 0.40, NULL, 'ACTIVE', 0);
-
-SELECT setval('raw_ingredients_id_seq', (SELECT MAX(id) FROM raw_ingredients));
-
--- 3. Master Recipes (Breakfast, morning snack, lunch, afternoon snack, dinner)
+-- 2. Master Recipes (Breakfast, morning snack, lunch, afternoon snack, dinner)
 INSERT INTO recipes (
     id, title, instructions, reference_servings, prep_time_minutes, cook_time_minutes,
     nominal_calories, nominal_protein, nominal_carbs, nominal_fat, is_archived, version
@@ -72,7 +54,7 @@ INSERT INTO recipes (
 
 SELECT setval('recipes_id_seq', (SELECT MAX(id) FROM recipes));
 
--- 4. Inserción de Líneas de Ingredientes de Receta (Recipe Ingredients)
+-- 3. Inserción de Líneas de Ingredientes de Receta (Recipe Ingredients)
 INSERT INTO recipe_ingredients (
     id, recipe_id, theoretical_ingredient_id, sub_recipe_id,
     display_amount, display_unit, canonical_grams
@@ -114,7 +96,7 @@ INSERT INTO recipe_ingredients (
 
 SELECT setval('recipe_ingredients_id_seq', (SELECT MAX(id) FROM recipe_ingredients));
 
--- 5. Inserción de Menú Semanal (Lunes a Domingo con almuerzos, cenas y meriendas seleccionadas)
+-- 4. Inserción de Menú Semanal (Lunes a Domingo con almuerzos, cenas y meriendas seleccionadas)
 INSERT INTO weekly_menus (
     id, week_start_date,
     total_week_calories_nominal, total_week_protein_nominal, total_week_carbs_nominal, total_week_fat_nominal,
@@ -129,7 +111,7 @@ INSERT INTO weekly_menus (
 
 SELECT setval('weekly_menus_id_seq', (SELECT MAX(id) FROM weekly_menus));
 
--- 6. Inserción de Casillas del Calendario Semanal (Meal Slots)
+-- 5. Inserción de Casillas del Calendario Semanal (Meal Slots)
 -- Lunes
 INSERT INTO meal_slots (weekly_menu_id, recipe_id, day_of_week, meal_time, servings, actual_calories, actual_protein, actual_carbs, actual_fat) VALUES
 (1, 3, 'MONDAY', 'BREAKFAST', 2, 575.00, 26.50, 80.70, 16.80),

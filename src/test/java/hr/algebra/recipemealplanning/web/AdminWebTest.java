@@ -58,7 +58,7 @@ class AdminWebTest {
     void adminOpensCatalog() throws Exception {
         when(ingredientRepository.findAll(any(Sort.class))).thenReturn(List.of(new TheoreticalIngredient(
                 "Harina de trigo",
-                "PANTRY",
+                "CATEGORY",
                 new BigDecimal("0.53"),
                 new NutritionalInformation(
                         new BigDecimal("364.00"),
