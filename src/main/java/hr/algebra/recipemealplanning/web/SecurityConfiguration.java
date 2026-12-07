@@ -35,7 +35,7 @@ public class SecurityConfiguration {
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/register", "/lang/**", "/css/**", "/error",
+                        .requestMatchers("/login", "/register", "/css/**", "/error",
                                 "/favicon.ico", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(entryPoint -> entryPoint

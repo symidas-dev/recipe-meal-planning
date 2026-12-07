@@ -12,10 +12,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Bundles: every supported language covers the base keys")
 class I18nBundleCompletenessTest {
 
-    private static final List<Locale> TRANSLATED = List.of(Locale.forLanguageTag("hr"), Locale.forLanguageTag("es"));
+    private static final List<Locale> TRANSLATED = List.of(Locale.forLanguageTag("hr"));
 
     @Test
-    @DisplayName("Croatian and Spanish mirror the base key set and no value is blank")
+    @DisplayName("Croatian mirrors the base key set and no value is blank")
     void translatedBundlesMirrorTheBase() {
         ResourceBundle base = ResourceBundle.getBundle("messages", Locale.ROOT);
 
@@ -37,9 +37,7 @@ class I18nBundleCompletenessTest {
     @DisplayName("Translations differ from the English literals they replaced")
     void translationsAreActuallyTranslated() {
         assertThat(bundle("hr").getString("layout.nav.menu")).isEqualTo("Tjedni jelovnik");
-        assertThat(bundle("es").getString("layout.nav.menu")).isEqualTo("Menú semanal");
         assertThat(bundle("hr").getString("menu.board.neededForWeek")).isEqualTo("Potrebno za tjedan");
-        assertThat(bundle("es").getString("menu.board.neededForWeek")).isEqualTo("Necesario para la semana");
     }
 
     @Test

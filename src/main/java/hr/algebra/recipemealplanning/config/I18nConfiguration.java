@@ -1,14 +1,16 @@
 package hr.algebra.recipemealplanning.config;
 
 import jakarta.validation.Validator;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.core.Ordered;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
 import java.time.Duration;
 import java.util.List;
@@ -21,7 +23,7 @@ import java.util.Locale;
  * generated from that bean, so no template hardcodes a language name or code.
  */
 @Configuration
-public class I18nConfiguration {
+public class I18nConfiguration implements WebMvcConfigurer {
 
     @Bean
     public MessageSource messageSource() {
@@ -35,24 +37,29 @@ public class I18nConfiguration {
     }
 
     @Bean
-    public LocaleResolver localeResolver(List<Locale> supportedLocales) {
-        return new SupportedLocaleResolver("lang", Duration.ofDays(365), supportedLocales);
+    public LocaleResolver localeResolver() {
+        CookieLocaleResolver resolver = new CookieLocaleResolver("lang");
+        resolver.setDefaultLocale(Locale.ENGLISH);
+        resolver.setCookieMaxAge(Duration.ofDays(365));
+        resolver.setCookiePath("/");
+        return resolver;
     }
 
-    /**
-     * Runs before Spring Security so every downstream component sees the same locale.
-     */
     @Bean
-    public FilterRegistrationBean<LocaleContextFilter> localeContextFilter(LocaleResolver localeResolver) {
-        FilterRegistrationBean<LocaleContextFilter> registration =
-                new FilterRegistrationBean<>(new LocaleContextFilter(localeResolver));
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
-        return registration;
+    public LocaleChangeInterceptor localeChangeInterceptor() {
+        LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
+        interceptor.setParamName("lang");
+        return interceptor;
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(localeChangeInterceptor());
     }
 
     @Bean
     public List<Locale> supportedLocales() {
-        return List.of(Locale.ENGLISH, Locale.forLanguageTag("hr"), Locale.forLanguageTag("es"));
+        return List.of(Locale.ENGLISH, Locale.forLanguageTag("hr"));
     }
 
     /**

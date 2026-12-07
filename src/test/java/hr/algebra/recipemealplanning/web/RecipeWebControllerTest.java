@@ -227,12 +227,7 @@ class RecipeWebControllerTest {
                         when(custom.getDisplayName()).thenReturn("Custom Secret Spice");
                         when(theoreticalIngredientRepository.findAll()).thenReturn(List.of(oliveOil, custom));
 
-                        mockMvc.perform(get("/recipes/new").locale(java.util.Locale.forLanguageTag("es")))
-                                        .andExpect(status().isOk())
-                                        .andExpect(content().string(containsString("Aceite de oliva virgen extra")))
-                                        .andExpect(content().string(containsString("Custom Secret Spice")));
-
-                        mockMvc.perform(get("/recipes/new").locale(java.util.Locale.forLanguageTag("hr")))
+                        mockMvc.perform(get("/recipes/new").cookie(new jakarta.servlet.http.Cookie("lang", "hr")))
                                         .andExpect(status().isOk())
                                         .andExpect(model().attribute("ingredientNamesById",
                                                         org.hamcrest.Matchers.hasEntry(1L, "Ekstra djevičansko maslinovo ulje")))

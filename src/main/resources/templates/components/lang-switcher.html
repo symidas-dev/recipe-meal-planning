@@ -6,7 +6,7 @@
     <!-- Languages come from the supportedLocales bean; names are rendered in their own language -->
     <nav th:fragment="lang-switcher" th:aria-label="#{layout.lang.switcher}" class="flex items-center gap-2 font-mono text-[11px] tracking-wide">
         <a th:each="loc : ${supportedLocales}"
-           th:href="@{/lang/{code}(code=${loc.language})}"
+           th:href="@{''(lang=${loc.language})}"
            th:text="${loc.getDisplayLanguage(loc)}"
            th:lang="${loc.language}"
            th:classappend="${#locale.language == loc.language} ? 'text-stone-900 font-semibold' : 'text-stone-500 hover:text-stone-900'"
