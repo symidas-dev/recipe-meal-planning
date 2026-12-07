@@ -249,7 +249,7 @@
                             </div>
                             <div>
                                 <h2 class="font-serif text-lg font-medium text-stone-900 tracking-tight" th:text="#{menu.board.shoppingList}">Shopping List</h2>
-                                <p class="text-xs text-stone-500 font-sans" th:text="#{menu.board.drawerSubtitle}">Net Demand after FIFO Pantry Deduction</p>
+                                <p class="text-xs text-stone-500 font-sans" th:text="#{menu.board.drawerSubtitle}">Weekly gross demand</p>
                             </div>
                         </div>
                         <button @click="closeDrawer()" type="button" class="text-stone-400 hover:text-stone-900 p-1">
@@ -264,96 +264,43 @@
                         </div>
 
                         <div th:if="${groceryList != null and not #lists.isEmpty(groceryList)}">
-                            <!-- Single Unified Pantry & Grocery Inventory List -->
+                            <!-- Weekly grocery list: gross weekly demand -->
                             <div class="flex items-center justify-between mb-4">
                                 <div>
                                     <span class="text-xs font-serif italic text-stone-800 font-semibold block" th:text="#{menu.board.weeklyIngredients}">
-                                        Weekly Ingredients & Pantry Stock
+                                        Weekly Ingredients
                                     </span>
-                                    <span class="text-[11px] text-stone-500 font-sans" th:text="#{menu.board.drawerHint}">Availability status and net purchase amount</span>
+                                    <span class="text-[11px] text-stone-500 font-sans" th:text="#{menu.board.drawerHint}">Recommended purchase amount for the week</span>
                                 </div>
                                 <span class="text-xs font-mono font-semibold text-stone-600 bg-stone-100 px-3 py-1 rounded-md border border-stone-200"
                                       th:text="#{menu.board.itemCount(${#lists.size(groceryList)})}">9 items</span>
                             </div>
 
-                            <!-- Unified Items Stack -->
+                            <!-- Grocery items, one row per theoretical ingredient -->
                             <div class="space-y-3">
                                 <div th:each="item : ${groceryList}"
-                                     class="p-4 rounded-md border transition shadow-sm space-y-3"
-                                     th:classappend="${item.stockTrafficLight == 'GREEN'} ? 'bg-stone-50/70 border-stone-200/70' : 'bg-white border-stone-200/90 hover:border-stone-300'">
+                                     class="p-4 rounded-md border transition shadow-sm space-y-3 bg-white border-stone-200/90 hover:border-stone-300">
 
-                                    <!-- Row Top: Checkbox, Name, Taxonomy & Net to Buy -->
+                                    <!-- Row: Checkbox, Name, Taxonomy & Recommended Purchase -->
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="flex items-start space-x-3 min-w-0">
-                                            <!-- Checkbox (pre-checked if fully stocked in green) -->
                                             <input type="checkbox"
-                                                   th:checked="${item.fullyCoveredByPantry}"
                                                    class="mt-1 rounded border-stone-300 text-culinary-sage focus:ring-emerald-700 cursor-pointer">
                                             <div class="min-w-0">
-                                                <div class="font-sans font-medium text-sm text-stone-900 truncate"
-                                                     th:classappend="${item.fullyCoveredByPantry} ? 'text-stone-700' : 'text-stone-900 font-semibold'"
+                                                <div class="font-sans font-medium text-sm text-stone-900 font-semibold truncate"
                                                      th:text="${item.canonicalName}">Arroz basmati</div>
                                                 <div class="text-[11px] text-stone-400 mt-0.5" th:text="${item.taxonomyTag}">Cereales y granos</div>
                                             </div>
                                         </div>
 
-                                        <!-- What to Buy / In-Stock Display -->
+                                        <!-- Recommended purchase for the gross weekly demand -->
                                         <div class="text-right font-mono flex-shrink-0">
-                                            <div th:if="${!item.fullyCoveredByPantry}">
-                                                <span class="text-xs font-bold text-stone-900 block"
-                                                      th:if="${item.recommendedUnit.name() != 'UNIT'}"
-                                                      th:with="amount=${item.recommendedPurchaseAmount.stripTrailingZeros().toPlainString()}, unitLabel=#{__${'unit.' + item.recommendedUnit.name()}__}"
-                                                      th:text="#{menu.board.buy(${amount}, ${unitLabel})}">
-                                                    Buy 500 g
-                                                </span>
-                                                <span class="text-xs font-bold text-stone-900 block"
-                                                      th:if="${item.recommendedUnit.name() == 'UNIT'}"
-                                                      th:with="amount=${item.recommendedPurchaseAmount.stripTrailingZeros().toPlainString()}"
-                                                      th:text="#{menu.board.buyCount(${amount})}">
-                                                    Buy 3
-                                                </span>
-                                                <span class="text-[11px] text-amber-700 font-sans block mt-0.5 font-medium" th:text="#{menu.board.neededForWeek}">Needed for week</span>
-                                            </div>
-                                            <div th:if="${item.fullyCoveredByPantry}">
-                                                <span class="text-xs font-bold text-emerald-700 block" th:text="#{menu.board.covered}">Covered</span>
-                                                <span class="text-[11px] text-stone-400 font-sans block mt-0.5" th:text="#{menu.board.inPantry}">In pantry</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Row Bottom: Traffic light badge + pantry coverage bar -->
-                                    <div class="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-3 text-xs">
-                                        <!-- Traffic light status badges -->
-                                        <div class="flex items-center space-x-1.5 font-medium flex-shrink-0">
-                                            <!-- Red: < 20% in pantry -->
-                                            <span th:if="${item.stockTrafficLight == 'RED'}"
-                                                  class="inline-flex items-center space-x-1.5 text-rose-700 bg-rose-50 border border-rose-200/90 px-2.5 py-1 rounded-md text-[11px]">
-                                                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span>
-                                                <span th:text="#{menu.board.stock.low}">Low stock (&lt;20%)</span>
+                                            <span class="text-xs font-bold text-stone-900 block"
+                                                  th:with="amount=${item.recommendedPurchaseAmount.stripTrailingZeros().toPlainString()}, unitLabel=#{__${'unit.' + item.recommendedUnit.name()}__}"
+                                                  th:text="#{menu.board.buy(${amount}, ${unitLabel})}">
+                                                Buy 500 g
                                             </span>
-                                            <!-- Yellow: 20% - 69% in pantry -->
-                                            <span th:if="${item.stockTrafficLight == 'YELLOW'}"
-                                                  class="inline-flex items-center space-x-1.5 text-amber-700 bg-amber-50 border border-amber-200/90 px-2.5 py-1 rounded-md text-[11px]">
-                                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                                <span th:text="#{menu.board.stock.partial}">Partial stock (20-69%)</span>
-                                            </span>
-                                            <!-- Green: >= 70% in pantry -->
-                                            <span th:if="${item.stockTrafficLight == 'GREEN'}"
-                                                  class="inline-flex items-center space-x-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200/90 px-2.5 py-1 rounded-md text-[11px]">
-                                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                                                <span th:text="${item.fullyCoveredByPantry} ? #{menu.board.stock.full} : #{menu.board.stock.well}">Stocked</span>
-                                            </span>
-                                        </div>
-                                        <!-- Pantry stock vs recipe requirement and progress bar -->
-                                        <div class="flex items-center space-x-2.5 font-mono flex-grow max-w-[190px] justify-end">
-                                            <span class="text-stone-500 text-xs tabular-nums"
-                                                  th:text="#{menu.board.stockRatio(${item.pantryAvailableGrams.stripTrailingZeros().toPlainString()}, ${item.grossGrams.stripTrailingZeros().toPlainString()})}">
-                                                0g / 500g
-                                            </span>
-                                            <div class="w-16 h-2 rounded-full bg-stone-200/80 overflow-hidden flex-shrink-0">
-                                                <div class="h-full rounded-full transition-all duration-300"
-                                                     th:style="'width: ' + ${item.stockCoveragePercentage} + '%'"
-                                                     th:classappend="${item.stockTrafficLight == 'RED' ? 'bg-rose-500' : (item.stockTrafficLight == 'YELLOW' ? 'bg-amber-500' : 'bg-emerald-600')}"></div>
-                                            </div>
+                                            <span class="text-[11px] text-amber-700 font-sans block mt-0.5 font-medium" th:text="#{menu.board.neededForWeek}">Needed for week</span>
                                         </div>
                                     </div>
 

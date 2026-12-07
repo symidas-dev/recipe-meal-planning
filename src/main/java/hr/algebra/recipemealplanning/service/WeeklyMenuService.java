@@ -1,6 +1,5 @@
 package hr.algebra.recipemealplanning.service;
 
-import hr.algebra.recipemealplanning.domain.entity.RawIngredient;
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.WeeklyMenu;
 import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
@@ -9,7 +8,6 @@ import hr.algebra.recipemealplanning.domain.service.GroceryListConsolidator;
 import hr.algebra.recipemealplanning.dto.ConsolidatedGroceryItemDTO;
 import hr.algebra.recipemealplanning.dto.MealSlotResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
-import hr.algebra.recipemealplanning.repository.RawIngredientRepository;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +29,6 @@ public class WeeklyMenuService {
 
     private final WeeklyMenuRepository weeklyMenuRepository;
     private final RecipeRepository recipeRepository;
-    private final RawIngredientRepository rawIngredientRepository;
     private final GroceryListConsolidator groceryListConsolidator;
 
     public WeeklyMenuResponseDTO createWeeklyBoardForWeek(LocalDate targetDateInWeek) {
@@ -179,8 +176,7 @@ public class WeeklyMenuService {
             }
         });
 
-        List<RawIngredient> pantryBatches = rawIngredientRepository.findAllWithTheoretical();
-        return groceryListConsolidator.consolidate(menu, pantryBatches);
+        return groceryListConsolidator.consolidate(menu);
     }
 
     private WeeklyMenuResponseDTO mapToResponseDTO(WeeklyMenu menu) {
