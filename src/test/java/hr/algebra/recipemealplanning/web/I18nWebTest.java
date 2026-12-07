@@ -104,7 +104,6 @@ class I18nWebTest {
                 .andExpect(redirectedUrl("/menu?date=2026-10-26"))
                 .andReturn();
 
-        // the response also carries the readable XSRF-TOKEN cookie, so look at every Set-Cookie header
         assertThat(result.getResponse().getHeaders(HttpHeaders.SET_COOKIE))
                 .anyMatch(cookie -> cookie.startsWith("lang=es;"));
     }

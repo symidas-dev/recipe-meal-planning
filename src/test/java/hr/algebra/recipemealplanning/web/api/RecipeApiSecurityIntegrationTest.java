@@ -67,4 +67,22 @@ class RecipeApiSecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("\"/api/v1/recipes\"")));
     }
+
+    @Test
+    @DisplayName("Thymeleaf form POST without CSRF token is rejected with 403")
+    @WithMockUser(username = "planner", roles = "PLANNER")
+    void thymeleafFormPostWithoutCsrfIsRejected() throws Exception {
+        mockMvc.perform(post("/recipes"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("REST API POST without CSRF token reaches the controller")
+    @WithMockUser(username = "planner", roles = "PLANNER")
+    void apiPostWithoutCsrfReachesController() throws Exception {
+        mockMvc.perform(post("/api/v1/recipes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
 }
