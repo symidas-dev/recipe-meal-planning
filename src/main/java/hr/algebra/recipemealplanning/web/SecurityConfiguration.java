@@ -1,8 +1,6 @@
 package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.web.security.ApiAuthenticationEntryPoint;
-import hr.algebra.recipemealplanning.web.security.CsrfCookieFilter;
-import hr.algebra.recipemealplanning.web.security.SpaCsrfTokenRequestHandler;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,8 +10,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
-import org.springframework.security.web.csrf.CsrfFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -28,12 +24,10 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MessageSource messageSource) throws Exception {
         http
-                // CSRF stays on. The token lives in a readable cookie so the JSON API and Swagger UI can echo
-                // it back in X-XSRF-TOKEN; every HTML form still carries the injected _csrf field.
+                // CSRF stays on with Spring Security defaults for Thymeleaf forms;
+                // REST endpoints under /api/** are exempt.
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
-                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
+                        .ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register", "/css/**", "/error",
                                 "/favicon.ico", "/actuator/health").permitAll()
