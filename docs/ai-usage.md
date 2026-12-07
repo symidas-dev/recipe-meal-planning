@@ -18,7 +18,7 @@ The development paradigm strictly rejects autonomous, unconstrained code generat
    - **Level 1 (Foundations):** Immutable Domain Primitives, Value Objects (`records`), physical units, and constructors enforcing business invariants.
    - **Level 2 (Persistence & Schema):** Explicit DDL migrations via Flyway (`V1`, `V2`) and JPA aggregate root entities adhering to the *Tell, Don't Ask* principle.
    - **Level 3 (Persistence Interfaces):** Domain-driven repository interfaces with zero static code smell warnings.
-   - **Level 4 (Domain Engines):** Pure calculation algorithms (`RecipeScalingEngine`, `NominalNutritionCalculator`, `SubRecipeCycleDetector`).
+   - **Level 4 (Domain Engines):** Pure calculation algorithms (`RecipeScalingEngine`, `NominalNutritionCalculator`, `GroceryListConsolidator`).
    - **Level 5 (Application Services):** Transactional orchestrators and bounded DTO records.
    - **Level 6 (Presentation & Interfaces):** Server-driven UI controllers, REST endpoints, and Thymeleaf templates.
 3. **Stacked Atomic Commits & Visual Inspection in Ephemeral Branches (`review/*`)**: AI was never permitted to perform bulk commits directly to `main`. Work was isolated in ephemeral feature branches (`review/<feature>`) decomposed into cohesive, atomic commits with multiline contextual rationales (what, why, invariants, side effects), visually audited commit-by-commit in VSCodium (Git Graph) before fast-forward merges.
@@ -38,7 +38,7 @@ The development paradigm strictly rejects autonomous, unconstrained code generat
 
 ### 3.1. Architectural & Domain Design
 - **Assistance provided:** Brainstorming and drafting trade-offs between a direct `@ManyToMany` relationship vs. an explicit association entity `RecipeIngredient` with physical measurement attributes.
-- **Human decision:** Adoption of **ADR 001** (composite sub-recipes, acyclic DFS validation, write-time precomputation) and **ADR 003** (`NutritionalComponent` LSP polymorphism).
+- **Human decision:** Adoption of **ADR 001** (explicit `RecipeIngredient` association entity, write-time precomputation) and **ADR 003** (`NutritionalInformation` embedded value objects); composite sub-recipes were later archived to `archive/subrecipes`.
 
 ### 3.2. Test-Driven Development (TDD)
 - **Assistance provided:** Scaffolding parameterized test cases for culinary metrology conversions (aqueous density $\rho = 1.00\text{ g/ml}$, lipid density $\rho = 0.92\text{ g/ml}$, continuous vs. discrete ceiling scaling).

@@ -1,11 +1,11 @@
-# ADR 001: Persistence Modeling for Ingredients, Composite Sub-Recipes, Menus, and Temporal Planning
+# ADR 001: Persistence Modeling for Ingredients, Recipes, Menus, and Temporal Planning
 
-- **Status:** Accepted
+- **Status:** Accepted (updated 2026-12-07: pantry and sub-recipes retired to `archive/pantry` and `archive/subrecipes`)
 - **Date:** 2026-10-13
 - **Author:** Javier Liaño Rioz
 - **Project Context:** P20 - Recipe and Meal Planning (Algebra Bernays University)
 
-Note (2026-12-07): the `RawIngredient` branch of the model was removed with the pantry; `RecipeIngredient` references a canonical `TheoreticalIngredient` or a sub-recipe.
+Note (2026-12-07): the `RawIngredient` (pantry) and `sub_recipe_id` (composite sub-recipes) branches of the model were removed and frozen in `archive/pantry` and `archive/subrecipes`; `RecipeIngredient` references a canonical `TheoreticalIngredient` directly.
 
 ---
 
@@ -16,9 +16,8 @@ The system requires managing culinary recipes, market raw ingredients, multi-cou
 From a relational persistence perspective using Spring Data JPA / Hibernate 7, four key architectural challenges arise:
 
 1. **Attributes in the Recipe-Ingredient association:** A recipe does not merely reference an ingredient; it defines a specific numeric quantity and a physical measurement unit.
-2. **Recursive composition (Sub-Recipes / Composite Pattern):** In authentic gastronomy, a recipe can incorporate either primary market items or intermediate preparations (sub-recipes) that are complete recipes in their own right.
-3. **Decoupling between Menus and Calendar Schedules:** A complete multi-course menu (starter, main, dessert) must exist as an autonomous, reusable entity in a user's library, independent of whether it is scheduled in a specific week.
-4. **Precomputed nutritional facts for $O(1)$ reads:** Repeatedly traversing recursive ingredient trees on every HTTP read introduces severe query latency and database load.
+2. **Decoupling between Menus and Calendar Schedules:** A complete weekly plan (`WeeklyMenu`) and its scheduled slots (`MealSlot`) reference `Recipe` without owning it.
+3. **Precomputed nutritional facts for $O(1)$ reads:** Recomputing nutrition across all ingredient lines on every HTTP read introduces unnecessary query latency and database load.
 
 ---
 
@@ -34,7 +33,7 @@ From a relational persistence perspective using Spring Data JPA / Hibernate 7, f
 
 ### Option C: Decoupled Architecture with Association Entities and Write-Time Precomputation (Selected)
 - **Approach:**
-  - `RecipeIngredient` as an intermediate association entity with attributes (`amount`, `unit`, `canonicalGrams`) and a mutually exclusive reference to either `RawIngredient` or `Recipe` (sub-recipe).
+  - `RecipeIngredient` as an intermediate association entity with attributes (`amount`, `unit`, `canonicalGrams`) and a non-null reference to `TheoreticalIngredient`.
   - `Menu` and `MenuCourse` as an autonomous aggregate grouping dishes with course-specific servings.
   - `CalendarEntry` as a temporal connector between `WeeklyPlan` and `Menu`.
   - Persistent precomputed nutritional summary columns on `Recipe` and `Menu` for $O(1)$ reads.
@@ -57,17 +56,15 @@ class WeeklyMenu
 class MealSlot
 
 Recipe "1" *-- "0..*" RecipeIngredient : composes >
-RecipeIngredient "0..*" --> "0..1" TheoreticalIngredient : canonical reference >
-RecipeIngredient "0..*" --> "0..1" Recipe : sub-recipe reference >
+RecipeIngredient "0..*" --> "1" TheoreticalIngredient : canonical reference >
 WeeklyMenu "1" *-- "0..*" MealSlot : composes >
 MealSlot "0..*" --> "1" Recipe : schedules >
 @enduml
 ```
 
 ### 3.1. Invariant Rules
-1. **Mutual Exclusivity:** Every `RecipeIngredient` instance must reference either a `TheoreticalIngredient` or a `Recipe` (sub-recipe), enforced by database check constraints and domain validation.
-2. **Acyclic Sub-Recipes:** A sub-recipe tree cannot contain circular dependencies. Cycle detection via Depth-First Search (DFS) is enforced in the service layer prior to persistence.
-3. **Serving Differentiation:** `MenuCourse.servings` defaults to the menu baseline but allows per-course overrides.
+1. **Mandatory Canonical Ingredient:** Every `RecipeIngredient` instance must reference a `TheoreticalIngredient`, enforced by `NOT NULL` and foreign-key constraints in PostgreSQL.
+2. **Write-Time Normalization:** `canonicalGrams` and `Recipe.nominalNutrition` are computed on write from each `TheoreticalIngredient`.
 
 ---
 
@@ -75,7 +72,7 @@ MealSlot "0..*" --> "1" Recipe : schedules >
 
 - **Positive:** Full compliance with course requirements and architectural evaluation criteria. Clean separation of concerns between gastronomic design and calendar scheduling.
 - **Positive:** Constant-time read performance ($O(1)$) on recipe browsing and nutrition queries via persistent precomputed columns.
-- **Negative:** Slightly higher insertion complexity due to cycle detection and precomputed summary updates.
+- **Negative:** Write-time precomputed summary updates add minor work on recipe saves.
 - **Risk Mitigation:** JPA $N+1$ traversal on the paginated cookbook is bounded by
   `hibernate.default_batch_fetch_size` rather than by fetch joins; a fetch join over a collection
   with `Pageable` forces in-memory pagination. See ADR 005 for the measured statement counts.

@@ -1,9 +1,11 @@
-# ADR 003: Tactical DDD Domain Model, Embedded Value Objects, and LSP Nutritional Polymorphism
+# ADR 003: Tactical DDD Domain Model and Embedded Value Objects
 
-- **Status:** Accepted
+- **Status:** Accepted (updated 2026-12-07: `NutritionalComponent` polymorphism retired with sub-recipes to `archive/subrecipes`)
 - **Date:** 2026-10-18
 - **Author:** Javier Liaño Rioz
 - **Project Context:** P20 - Recipe and Meal Planning (Algebra Bernays University)
+
+Note (2026-12-07): `NutritionalComponent` was introduced solely to treat `TheoreticalIngredient` and composite sub-recipes (`Recipe`) polymorphically. After archiving sub-recipes on `archive/subrecipes`, `RecipeIngredient` references `TheoreticalIngredient` directly and `NutritionalComponent` was removed from the codebase.
 
 ---
 
@@ -11,11 +13,7 @@
 
 Nutritional computation in culinary applications frequently degenerates into an anemic domain model where nutritional macros (`calories`, `protein`, `carbohydrates`, `fat`) are scattered across database tables as redundant, primitive columns, duplicated in `TheoreticalIngredient`, `Recipe`, `WeeklyMenu`, and `MealSlot`. 
 
-Furthermore, culinary components that contribute to nutrition are heterogeneous:
-1. Canonical atomic ingredients (`TheoreticalIngredient`).
-2. Composite sub-recipes (`Recipe`).
-
-Without an intentional design pattern, services require conditional type-checking (`instanceof`, discriminator flags) to compute nutrition, violating the Liskov Substitution Principle (LSP) and the Open-Closed Principle (OCP).
+Without an intentional Value Object pattern, arithmetic (addition, scaling, rounding, non-negativity) leaks into application services. (Historically, `NutritionalComponent` also provided LSP polymorphism between `TheoreticalIngredient` and composite sub-recipes before sub-recipes were archived.)
 
 ---
 
@@ -29,11 +27,10 @@ Without an intentional design pattern, services require conditional type-checkin
 - **Approach:** Create a single abstract entity `NutritionalSource` from which both `TheoreticalIngredient` and `Recipe` inherit.
 - **Drawbacks:** Relational mapping overhead, complex joins for simple catalog reads, and artificial coupling of unrelated lifecycle aggregates into a single database hierarchy.
 
-### Option C: Embedded Value Objects and Interface-Based Polymorphism (Selected)
+### Option C: Embedded Value Objects (Selected)
 - **Approach:**
-  - Encapsulate nutritional values in an immutable `@Embeddable` Value Object `NutritionalInformation` with domain methods (`add`, `scale`, `zero`).
-  - Define a domain interface `NutritionalComponent` with method `NutritionalInformation computeNutritionForGrams(BigDecimal grams)`.
-  - Implement `NutritionalComponent` in both `TheoreticalIngredient` and `Recipe`.
+  - Encapsulate nutritional values in an immutable `@Embeddable` Value Object `NutritionalInformation` with domain methods (`plus`, `multiply`, `ZERO`).
+  - Keep `computeNutritionForGrams(BigDecimal grams)` directly on `TheoreticalIngredient`.
 
 ---
 
@@ -48,13 +45,10 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam defaultFontName "Helvetica", Arial, sans-serif
 
-interface NutritionalComponent <<Interface LSP>> {
-    + computeNutritionForGrams(grams: BigDecimal): NutritionalInformation
-    + getDisplayName(): String
-}
-
 class TheoreticalIngredient <<Aggregate Root>> {
     - nominalNutritionPer100g: NutritionalInformation
+    + computeNutritionForGrams(grams: BigDecimal): NutritionalInformation
+    + getDisplayName(): String
 }
 
 class Recipe <<Aggregate Root>> {
@@ -70,9 +64,6 @@ class NutritionalInformation <<(V, #EEEEEE) Value Object>> {
     + multiply(factor: BigDecimal): NutritionalInformation
 }
 
-TheoreticalIngredient ..|> NutritionalComponent
-Recipe ..|> NutritionalComponent
-
 TheoreticalIngredient *-- NutritionalInformation : @Embedded
 Recipe *-- NutritionalInformation : @Embedded
 @enduml
@@ -80,12 +71,11 @@ Recipe *-- NutritionalInformation : @Embedded
 
 ### Invariants & Guarantees
 1. **Encapsulation:** Macronutrient calculations and additions are strictly encapsulated within `NutritionalInformation`.
-2. **Liskov Substitution:** Any algorithm requiring nutritional calculation consumes `NutritionalComponent` agnostically, enabling seamless composite sub-recipes.
+2. **Single Nutritional Source:** Each `RecipeIngredient` delegates directly to `TheoreticalIngredient.computeNutritionForGrams(canonicalGrams)`.
 
 ---
 
 ## 4. Consequences and Trade-offs
 
 - **Positive:** Eradicates anemic data models; centralizes rounding, null safety, and arithmetic invariants in one testable Value Object.
-- **Positive:** Clean compliance with SOLID (LSP and OCP).
 - **Negative:** Requires JPA `@AttributeOverrides` when multiple nutritional blocks exist in the same entity (e.g., `totalWeekNutritionNominal` vs `totalWeekNutritionActual` in `WeeklyMenu`).

@@ -11,8 +11,8 @@
 
 `RecipeService.listActiveCookbook` renders the paginated cookbook (`GET /recipes`). It fetches one
 page of `Recipe` rows and then maps every row to its response DTO, and that mapping walks
-`recipe.getIngredients()`, and per ingredient line `nutritionalComponent`,
-`theoreticalIngredient` and `subRecipe`.
+`recipe.getIngredients()`, and per ingredient line `theoreticalIngredient`
+(note: `sub_recipe_id` and `NutritionalComponent` were subsequently archived to `archive/subrecipes`).
 
 Nothing in the page query loads those associations, so each traversal is an extra round trip.
 ADR 001 (§4) claimed the problem was mitigated with "explicit Entity Graphs and Fetch Joins"; that

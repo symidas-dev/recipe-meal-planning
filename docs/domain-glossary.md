@@ -12,19 +12,14 @@ This document establishes the **Ubiquitous Language** of the project, using real
 ## 1. Culinary & Recipe Entities (The Kitchen Domain)
 
 ### `Recipe`
-* **Definition:** A complete culinary specification for preparing a single dish or intermediate component.
+* **Definition:** A complete culinary specification for preparing a single dish.
 * **Real-World Analogy:** A recipe sheet or cookbook entry.
-* **System Responsibility:** Fundamental unit of culinary knowledge. Encapsulates title, active preparation time, passive cooking time, step-by-step instructions, reference servings ($P_{ref}$), and its list of `RecipeIngredient` items. Can be served as a final dish or reused recursively as a sub-recipe.
-
-### `SubRecipe`
-* **Definition:** An intermediate culinary preparation that, while being a standalone recipe, is incorporated as an ingredient into a higher-level recipe.
-* **Real-World Analogy:** Homemade béchamel sauce, chicken broth, or shortcrust pastry.
-* **System Responsibility:** Realizes the *Composite Pattern*. The shopping list and nutrition engines traverse sub-recipes recursively until resolving terminal raw ingredients.
+* **System Responsibility:** Fundamental unit of culinary knowledge. Encapsulates title, active preparation time, passive cooking time, step-by-step instructions, reference servings ($P_{ref}$), and its list of `RecipeIngredient` items.
 
 ### `RecipeIngredient`
 * **Definition:** A quantified line item within a recipe specification. Couples a numeric scalar (`amount`) with a physical dimension (`unit`).
-* **Real-World Analogy:** An entry such as *"2 tablespoons of olive oil"* or *"250 grams of béchamel"*.
-* **System Responsibility:** Solves the mandatory association entity requirement (*The hard part*). Mutually exclusively references either a canonical `TheoreticalIngredient` or a `Recipe` (sub-recipe). Stores both user input (`displayAmount`, `displayUnit`) and write-time normalized mass (`canonicalGrams`).
+* **Real-World Analogy:** An entry such as *"2 tablespoons of olive oil"* or *"500 grams of potato"*.
+* **System Responsibility:** Solves the mandatory association entity requirement (*The hard part*). References a canonical `TheoreticalIngredient`. Stores both user input (`displayAmount`, `displayUnit`) and write-time normalized mass (`canonicalGrams`).
 
 ### `ReferenceServings` ($P_{ref}$)
 * **Definition:** The baseline number of portions for which raw recipe quantities were originally formulated.

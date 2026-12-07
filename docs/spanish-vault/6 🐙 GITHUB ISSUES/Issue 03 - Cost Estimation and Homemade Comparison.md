@@ -15,6 +15,6 @@ Users often face culinary trade-offs between time and cost. For example:
 1. Add an optional `averagePricePerKgOrUnit` field to `RawIngredient`.
 2. Compute the total estimated recipe cost:
    $$\text{estimatedCost} = \sum (\text{ingredientAmount} \times \text{unitPrice})$$
-3. When viewing a sub-recipe choice (e.g., Homemade Tomato Sauce vs. Store-bought Jar), display a comparison card:
+3. When comparing a homemade preparation (e.g., Homemade Tomato Sauce vs. Store-bought Jar), display a comparison card:
    - **Homemade:** Preparation Time: 45 min | Estimated Cost: 1.20 €
    - **Store-bought:** Preparation Time: 2 min | Estimated Cost: 2.10 €
