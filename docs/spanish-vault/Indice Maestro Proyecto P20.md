@@ -22,9 +22,8 @@ Requisitos funcionales, jerarquía de roles e interacciones de usuario:
 - [[2.2 Caso de Uso Gestion del Recetario]]: Ciclo de vida de recetas, precomputación nominal y validación DFS.
 - [[2.3 Caso de Uso Escalado Dinamico de Raciones]]: Algoritmo en memoria de escalado continuo, sub-linealidad de especias y termodinámica.
 - [[2.4 Caso de Uso Gestion del Menu Semanal]]: Pizarra semanal, balance acumulado y consolidación histórica inmutable.
-- [[2.5 Caso de Uso Asignacion de Casillas del Menu]]: Ocupación temporal, comensales reales y resolución de despensa (auto/manual).
-- [[2.6 Caso de Uso Ingesta y Aprovisionamiento en Despensa]]: Escaneo EAN-13, OCR de tickets, cola FIFO y recálculo acotado.
-- [[2.7 Caso de Uso Consolidacion de Lista de la Compra]]: Pipeline de demanda neta, deducción de stock y redondeo discreto CEILING.
+- [[2.5 Caso de Uso Asignacion de Casillas del Menu]]: Ocupación temporal y comensales reales.
+- [[2.7 Caso de Uso Consolidacion de Lista de la Compra]]: Pipeline de demanda bruta semanal y conversión a unidad de compra.
 - [[2.8 Caso de Uso Catalogo Canonico de Ingredientes]]: Vocabulario universal semilla (BEDCA/USDA), autocompletado y bajas lógicas.
 
 ---
@@ -39,15 +38,11 @@ Diseño estructural del software y cumplimiento de principios SOLID en Spring Bo
 
 ## 📁 4 📦 DOMINIO Y DATOS/ (Obligatorio)
 Ontología culinaria, entidades de persistencia y metrología física:
-- [[4.1 Modelo de Dominio P20]]: Agregados (`Recipe`, `RecipeIngredient`, `Menu`, `WeeklyPlan`, `RawIngredient`) y sus cardinalidades.
+- [[4.1 Modelo de Dominio P20]]: Agregados (`Recipe`, `RecipeIngredient`, `TheoreticalIngredient`, `WeeklyMenu`, `MealSlot`) y sus cardinalidades.
 - [[4.2 Nucleo Inmutable de Tipos]]: Value Objects inmutables implementados en Java (`MeasuredQuantity`, `ScalingFactor`, `NutritionalInformation`, `Servings`).
 - [[4.3 Normalizacion en Insercion]]: Algoritmo de cálculo de masa canónica (`canonicalGrams`) en tiempo de escritura.
-- [[4.4 Escalado de Unidades Discretas]]: Comportamiento de escalado continuo en recetas frente al redondeo al entero superior (`CEILING`) para aprovisionamiento.
+- [[4.4 Escalado de Unidades Discretas]]: Comportamiento de escalado continuo en recetas frente al redondeo al entero superior (`CEILING`) en líneas expresadas en unidades.
 - [[4.5 Ciclo de Vida y Transaccionalidad de Calorias]]: Ciclo de vida completo, frontera transaccional (@Transactional) y eventos de recálculo en cascada para calorías y macros.
-- [[4.6 Resolucion Ambiguedad de Ingredientes y Escaneo EAN]]: Resolución de marcas comerciales vs. genéricos, inmutabilidad por ID y catálogo automático vía Open Food Facts API (EAN-13 / OCR).
-- [[4.7 Lista Dinamica de Requisitos Semanales y Cola FIFO de Lotes]]: Cola FIFO de aprovisionamiento en despensa, reemplazo automático al agotarse y recálculo nutricional acotado O(1) con discriminación de subrecetas cocinadas frente a gastadas.
-- [[4.8 Desacoplamiento Ontologico de Ingrediente Teorico y Proveedor Fisico]]: Inversión de dependencias culinaria, desacoplamiento entre el contrato conceptual de receta y su instanciación física (marcas comerciales, genéricos o subreceta casera).
-- [[4.9 Vinculacion Semantica de Productos y Codigos de Barras]]: Clasificación determinista mediante taxonomías estandarizadas (categories_tags), caché relacional de EAN-13 y confirmación asistida en un click (Human-in-the-Loop).
 
 ---
 
@@ -55,7 +50,7 @@ Ontología culinaria, entidades de persistencia y metrología física:
 Resolución de retos algorítmicos, rendimiento e interfaces del núcleo del proyecto:
 - [[5.1 Analisis Recetas Ciclicas]]: Solución al problema de masa madre y fermentos mediante grafos acíclicos dirigidos (DAG) y doble vía en el catálogo.
 - [[5.2 Escalado Algoritmico y Reglas de Negocio en Cocina]]: Límites del escalado lineal ingenuo, función cóncava sub-lineal para especias/sal y termodinámica de cocción.
-- [[5.3 Motor de Consolidacion de Lista de la Compra]]: Pipeline determinista en 4 fases para la agregación semanal, demanda neta deducida de despensa y redondeo CEILING.
+- [[5.3 Motor de Consolidacion de Lista de la Compra]]: Pipeline determinista en 3 fases: agregación semanal bruta y conversión a unidad de compra.
 - [[5.4 Requisitos No Funcionales Rendimiento]]: Precomputación en escritura para lecturas instantáneas $O(1)$ e indexación B-Tree en SQL.
 - [[5.5 Especificacion API REST]]: Contratos de endpoints, códigos HTTP y formato de errores RFC 7807 (`ProblemDetail`).
 

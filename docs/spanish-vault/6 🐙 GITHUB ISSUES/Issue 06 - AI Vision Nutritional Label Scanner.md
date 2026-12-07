@@ -24,4 +24,4 @@ Implement a multi-modal AI Vision assistant:
 
 ### Relationship with EAN Barcode Ingestion:
 - If an EAN-13 barcode is visible, the primary resolution channel is the **Open Food Facts API** (`world.openfoodfacts.org`), which returns verified nutritional tables in milliseconds without LLM inference costs.
-- The AI Vision OCR model acts as the specialized fallback for items without readable barcodes (e.g., custom deli cuts, local bakery packaging, or torn labels). See details in [[4.6 Resolucion Ambiguedad de Ingredientes y Escaneo EAN]].
+- The AI Vision OCR model acts as the specialized fallback for items without readable barcodes (e.g., custom deli cuts, local bakery packaging, or torn labels). See details in the `archive/pantry` branch (4.6 Resolucion Ambiguedad de Ingredientes y Escaneo EAN).

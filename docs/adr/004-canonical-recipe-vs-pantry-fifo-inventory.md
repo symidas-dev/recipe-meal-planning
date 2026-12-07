@@ -1,6 +1,6 @@
 # ADR 004: Decoupling Canonical Recipe Contracts from Physical Pantry Inventory (FIFO Resolution)
 
-- **Status:** Accepted
+- **Status:** Superseded (2026-12-07) — pantry removed from the product; kept as the record of the discarded design.
 - **Date:** 2026-10-22
 - **Author:** Javier Liaño Rioz
 - **Project Context:** P20 - Recipe and Meal Planning (Algebra Bernays University)

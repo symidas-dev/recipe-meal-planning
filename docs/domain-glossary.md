@@ -11,11 +11,6 @@ This document establishes the **Ubiquitous Language** of the project, using real
 
 ## 1. Culinary & Recipe Entities (The Kitchen Domain)
 
-### `RawIngredient`
-* **Definition:** An indivisible, primary grocery item available in retail markets. Represents the terminal leaf in the recipe ingredient tree.
-* **Real-World Analogy:** A bottle of olive oil, a carton of eggs, or a bag of flour.
-* **System Responsibility:** Provides standard reference nutritional facts per 100g (calories, protein, carbohydrates, fat), physical density ($\rho$), and average piece weight in grams. Only `RawIngredient` items appear on the final consolidated shopping list.
-
 ### `Recipe`
 * **Definition:** A complete culinary specification for preparing a single dish or intermediate component.
 * **Real-World Analogy:** A recipe sheet or cookbook entry.
@@ -29,7 +24,7 @@ This document establishes the **Ubiquitous Language** of the project, using real
 ### `RecipeIngredient`
 * **Definition:** A quantified line item within a recipe specification. Couples a numeric scalar (`amount`) with a physical dimension (`unit`).
 * **Real-World Analogy:** An entry such as *"2 tablespoons of olive oil"* or *"250 grams of béchamel"*.
-* **System Responsibility:** Solves the mandatory association entity requirement (*The hard part*). Mutually exclusively references either a `RawIngredient` or a `Recipe` (sub-recipe). Stores both user input (`displayAmount`, `displayUnit`) and write-time normalized mass (`canonicalGrams`).
+* **System Responsibility:** Solves the mandatory association entity requirement (*The hard part*). Mutually exclusively references either a canonical `TheoreticalIngredient` or a `Recipe` (sub-recipe). Stores both user input (`displayAmount`, `displayUnit`) and write-time normalized mass (`canonicalGrams`).
 
 ### `ReferenceServings` ($P_{ref}$)
 * **Definition:** The baseline number of portions for which raw recipe quantities were originally formulated.

@@ -46,10 +46,6 @@ package "Aggregate: Canonical Catalog" {
     class TheoreticalIngredient
 }
 
-package "Aggregate: Pantry" {
-    class RawIngredient
-}
-
 package "Aggregate: Weekly Planner" {
     class WeeklyMenu
     class MealSlot
@@ -58,7 +54,6 @@ package "Aggregate: Weekly Planner" {
 Recipe *-- RecipeIngredient
 RecipeIngredient --> TheoreticalIngredient : canonical line
 RecipeIngredient --> Recipe : sub-recipe
-RawIngredient --> TheoreticalIngredient : inventory
 WeeklyMenu *-- MealSlot
 MealSlot --> Recipe : assigned meal
 @enduml
@@ -70,14 +65,13 @@ MealSlot --> Recipe : assigned meal
 | :--- | :--- | :--- |
 | Recipe aggregate | `Recipe` + `RecipeIngredient` (association entity carrying amount, unit and canonical grams; exclusive reference to a canonical ingredient or to a sub-recipe) | An ingredient line has its own attributes; a bare many-to-many cannot carry them (ADR 001) |
 | Canonical catalog | `TheoreticalIngredient` | Stable nutrition per 100 g that recipes reference, independent of any physical purchase |
-| Pantry scope | `RawIngredient` batch (FIFO, remaining grams) | The grocery list must deduct what is already on the shelf; a separate aggregate stops stock from mutating recipe nutrition (ADR 004) |
 | Weekly planner | `WeeklyMenu` + `MealSlot` | Scheduling references `Recipe` by id with per-slot servings, so a recipe is never owned by a week |
-| Recipe removal | `Recipe.archive()` / `isArchived`; `DELETE /api/v1/recipes/{id}` answers `204` | Archived, not deleted: historical menus and pantry lines must keep resolving the recipe, and physical deletion would break those references |
+| Recipe removal | `Recipe.archive()` / `isArchived`; `DELETE /api/v1/recipes/{id}` answers `204` | Archived, not deleted: historical menus and weekly boards must keep resolving the recipe, and physical deletion would break those references |
 
 ### Advanced Specialized Capabilities
 1. **Dimension-Aware Recipe Scaling:** Dynamic scaling of ingredient quantities across arbitrary headcount targets with physical volume-to-mass conversions ($\rho$).
 2. **Nutritional Aggregation:** Real-time consolidated nutritional balance (calories, macronutrients) computed across complex multi-course meals and weekly schedules.
-3. **Consolidated Grocery List Generation:** Automated deduplication and unit normalization of ingredients across distinct recipes, applying discrete packaging ceilings.
+3. **Consolidated Grocery List Generation:** Automated deduplication of ingredients across distinct recipes over the gross weekly demand, converted to a purchase unit (kilos from 1 kg up, grams below).
 4. **AI-Powered Ingredient Normalizer:** Natural language extraction and mapping of unformatted grocery lines into canonical database ingredients.
 
 ---
@@ -118,7 +112,7 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 - [`docs/adr/001-persistence-association-and-subrecipes.md`](docs/adr/001-persistence-association-and-subrecipes.md): Modeling association entities with attributes and recursive sub-recipe trees.
 - [`docs/adr/002-write-time-normalization-and-discrete-units.md`](docs/adr/002-write-time-normalization-and-discrete-units.md): Write-time normalization to canonical grams and discrete unit scaling.
 - [`docs/adr/003-domain-value-objects-and-polymorphism.md`](docs/adr/003-domain-value-objects-and-polymorphism.md): Value objects and polymorphic ingredient resolution in the domain layer.
-- [`docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md`](docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md): Decoupling canonical recipe contracts from physical pantry inventory.
+- [`docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md`](docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md): *Superseded* — decoupling canonical recipes from physical pantry inventory (pantry removed from the product, see §8.1).
 - [`docs/adr/005-query-strategy-and-connection-budget.md`](docs/adr/005-query-strategy-and-connection-budget.md): Batch-fetch read strategy (N+1 measured 105 → 5 statements) and explicit connection budget.
 
 ---
@@ -189,10 +183,10 @@ To prevent scope creep and maintain strict alignment with the course evaluation 
 ### 8.1 Out-of-Scope Problems and Comprehensive Enhancements (GitHub Issues)
 
 1. **Domestic Pantry Tracking & Net Grocery Demand (Issue #1):**
-   - *Problem:* A standard shopping list assumes zero items exist at home. If 400g of tomato sauce or 6 eggs are already in the pantry, the user still buys the full weekly amount.
-   - *Enhancement:* A `PantryItem` aggregate that subtracts on-hand household inventory:
+   - *Status:* Prototyped and removed. The shopping list works over the **gross weekly demand**; deducting what is already at home stays backlog, and ADR 004 remains the record of the discarded design.
+   - *Enhancement (backlog):* an inventory aggregate that subtracts on-hand household stock:
      $$\text{netShoppingDemand} = \max\Big(0, \; \text{weeklyGrossDemand} - \text{pantryStock}\Big)$$
-   - *Status:* Logged as secondary backlog enhancement (`Issue 01 - Domestic Pantry Inventory`).
+   - *Tracking:* Logged as secondary backlog enhancement (`Issue 01 - Domestic Pantry Inventory`).
 
 2. **Retail Commercial Packaging Optimization & Surplus (Issue #2):**
    - *Problem:* Supermarkets sell goods in discrete commercial bundles (e.g., cartons of 6 or 12 eggs, 1 kg flour bags). Needing 7 eggs requires buying 2 cartons of 6 (12 eggs), leaving a surplus.

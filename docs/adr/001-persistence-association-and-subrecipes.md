@@ -5,6 +5,8 @@
 - **Author:** Javier Liaño Rioz
 - **Project Context:** P20 - Recipe and Meal Planning (Algebra Bernays University)
 
+Note (2026-12-07): the `RawIngredient` branch of the model was removed with the pantry; `RecipeIngredient` references a canonical `TheoreticalIngredient` or a sub-recipe.
+
 ---
 
 ## 1. Context and Problem Statement
@@ -51,21 +53,19 @@ skinparam shadowing false
 class Recipe
 class RecipeIngredient
 class TheoreticalIngredient
-class RawIngredient
 class WeeklyMenu
 class MealSlot
 
 Recipe "1" *-- "0..*" RecipeIngredient : composes >
 RecipeIngredient "0..*" --> "0..1" TheoreticalIngredient : canonical reference >
 RecipeIngredient "0..*" --> "0..1" Recipe : sub-recipe reference >
-RawIngredient "0..*" --> "1" TheoreticalIngredient : classified under >
 WeeklyMenu "1" *-- "0..*" MealSlot : composes >
 MealSlot "0..*" --> "1" Recipe : schedules >
 @enduml
 ```
 
 ### 3.1. Invariant Rules
-1. **Mutual Exclusivity:** Every `RecipeIngredient` instance must reference either a `RawIngredient` or a `Recipe` (sub-recipe), enforced by database check constraints and domain validation.
+1. **Mutual Exclusivity:** Every `RecipeIngredient` instance must reference either a `TheoreticalIngredient` or a `Recipe` (sub-recipe), enforced by database check constraints and domain validation.
 2. **Acyclic Sub-Recipes:** A sub-recipe tree cannot contain circular dependencies. Cycle detection via Depth-First Search (DFS) is enforced in the service layer prior to persistence.
 3. **Serving Differentiation:** `MenuCourse.servings` defaults to the menu baseline but allows per-course overrides.
 

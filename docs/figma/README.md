@@ -27,14 +27,12 @@ This directory contains standalone HTML renders and high-resolution viewport scr
    - `http://localhost:8080/recipes/1`
    - `http://localhost:8080/recipes/new`
    - `http://localhost:8080/menu`
-   - `http://localhost:8080/pantry`
 3. **If importing offline**:
    - Drag & drop the pre-rendered HTML files located in this directory:
      - `recipes-list.html`
      - `recipe-detail.html`
      - `recipe-form.html`
      - `weekly-board.html`
-     - `pantry-inventory.html`
 4. Set Viewport targets:
    - **Desktop**: `1440px` width
    - **Mobile**: `390px` width (iPhone 14/15)

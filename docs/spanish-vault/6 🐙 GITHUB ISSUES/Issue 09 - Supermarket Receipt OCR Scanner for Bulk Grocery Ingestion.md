@@ -18,8 +18,8 @@ Implement a batch receipt scanner using AI Vision / Multimodal OCR:
    - List of line items with quantity, unit price, and total price.
 3. A fuzzy-matching / semantic similarity service maps receipt abbreviations to existing `RawIngredient` items in the system catalog.
 4. Unmatched items are presented in a quick-review interface allowing the user to either associate them with a generic catalog item or query Open Food Facts.
-5. Persists the recognized items in bulk into the user's `PantryItem` FIFO inventory (as defined in [[4.7 Lista Dinamica de Requisitos Semanales y Cola FIFO de Lotes]]).
+5. Persists the recognized items in bulk into the user's `PantryItem` FIFO inventory (as defined in the `archive/pantry` branch, 4.7 Lista Dinamica de Requisitos Semanales y Cola FIFO de Lotes).
 
 ## 3. Interaction with Domain
-- Feeds directly into the FIFO queue modeled in [[4.7 Lista Dinamica de Requisitos Semanales y Cola FIFO de Lotes]].
-- Complements unit barcode scanning [[4.6 Resolucion Ambiguedad de Ingredientes y Escaneo EAN]] and label OCR [[Issue 06 - AI Vision Nutritional Label Scanner]].
+- Feeds directly into the FIFO queue modeled in the `archive/pantry` branch (4.7).
+- Complements unit barcode scanning (4.6, `archive/pantry`) and label OCR [[Issue 06 - AI Vision Nutritional Label Scanner]].

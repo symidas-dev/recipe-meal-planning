@@ -16,7 +16,7 @@ One cook planning a week of meals for a household, at a desk or on a phone. Role
 
 ## Product Purpose
 
-Plan seven days of meals from a recipe catalog, compare planned intake against a calorie goal, and derive a shopping list net of pantry stock. Success: the week can be planned and shopped from one board without leaving the page.
+Plan seven days of meals from a recipe catalog, compare planned intake against a calorie goal, and derive a shopping list from the planned week. Success: the week can be planned and shopped from one board without leaving the page.
 
 ## Positioning
 
@@ -26,7 +26,6 @@ Nutrition is carried by the same slots that generate the shopping list, so what 
 
 - Single household scale; one active weekly board per week start date, closable once the week is done.
 - The weekly board is a 7 days × 5 meal slots grid (`BREAKFAST`, `MID_MORNING_SNACK`, `LUNCH`, `AFTERNOON_SNACK`, `DINNER`).
-- Pantry batches are FIFO and deduct from planned demand before a purchase amount is recommended.
 - The daily calorie goal is a client-side planning input (Alpine, default 2000 kcal), not persisted state.
 - Recipes carry nutrition per batch yield; servings scale a slot, not the recipe.
 

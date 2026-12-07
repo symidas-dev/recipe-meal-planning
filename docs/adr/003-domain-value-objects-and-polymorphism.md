@@ -9,7 +9,7 @@
 
 ## 1. Context and Problem Statement
 
-Nutritional computation in culinary applications frequently degenerates into an anemic domain model where nutritional macros (`calories`, `protein`, `carbohydrates`, `fat`) are scattered across database tables as redundant, primitive columns, duplicated in `TheoreticalIngredient`, `Recipe`, `RawIngredient`, `WeeklyMenu`, and `MealSlot`. 
+Nutritional computation in culinary applications frequently degenerates into an anemic domain model where nutritional macros (`calories`, `protein`, `carbohydrates`, `fat`) are scattered across database tables as redundant, primitive columns, duplicated in `TheoreticalIngredient`, `Recipe`, `WeeklyMenu`, and `MealSlot`. 
 
 Furthermore, culinary components that contribute to nutrition are heterogeneous:
 1. Canonical atomic ingredients (`TheoreticalIngredient`).
