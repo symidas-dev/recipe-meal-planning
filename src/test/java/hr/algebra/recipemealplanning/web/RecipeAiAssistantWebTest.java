@@ -201,7 +201,6 @@ class RecipeAiAssistantWebTest {
                         new BigDecimal("500.00"),
                         MeasurementUnit.GRAM,
                         new BigDecimal("500.00"),
-                        1L,
-                        null)));
+                        1L)));
     }
 }

@@ -5,7 +5,6 @@ import hr.algebra.recipemealplanning.ai.MethodSuggestion;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
-import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
@@ -140,7 +139,6 @@ public class RecipeWebController {
         for (var ingredient : recipe.ingredients()) {
             RecipeWebForm.RecipeItemWebForm item = new RecipeWebForm.RecipeItemWebForm();
             item.setTheoreticalIngredientId(ingredient.theoreticalIngredientId());
-            item.setSubRecipeId(ingredient.subRecipeId());
             item.setDisplayAmount(ingredient.displayAmount());
             item.setDisplayUnit(ingredient.displayUnit());
             formItems.add(item);
@@ -186,11 +184,6 @@ public class RecipeWebController {
                     "flash.recipe.registered", new Object[]{created.title()}, locale));
             return "redirect:/recipes/" + created.id();
 
-        } catch (CircularDependencyException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
-            prepareFormForRendering(form);
-            populateFormCatalogs(model);
-            return "recipes/form";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             prepareFormForRendering(form);
@@ -233,7 +226,7 @@ public class RecipeWebController {
                     "flash.recipe.updated", new Object[]{updated.title()}, locale));
             return "redirect:/recipes/" + updated.id();
 
-        } catch (CircularDependencyException | IllegalArgumentException ex) {
+        } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             prepareFormForRendering(form);
             model.addAttribute("isEdit", true);
@@ -305,7 +298,7 @@ public class RecipeWebController {
             if (item == null) {
                 continue;
             }
-            boolean hasTarget = item.getTheoreticalIngredientId() != null || item.getSubRecipeId() != null;
+            boolean hasTarget = item.getTheoreticalIngredientId() != null;
             if (!hasTarget) {
                 if (item.getDisplayAmount() != null) {
                     bindingResult.rejectValue("items[" + index + "].theoreticalIngredientId",
@@ -318,9 +311,7 @@ public class RecipeWebController {
                         "validation.recipeForm.item.amount.required");
                 continue;
             }
-            commandItems.add(item.getTheoreticalIngredientId() != null
-                    ? RecipeItemCommand.ofCanonical(item.getTheoreticalIngredientId(), item.getDisplayAmount(), item.getDisplayUnit())
-                    : RecipeItemCommand.ofSubRecipe(item.getSubRecipeId(), item.getDisplayAmount(), item.getDisplayUnit()));
+            commandItems.add(RecipeItemCommand.ofCanonical(item.getTheoreticalIngredientId(), item.getDisplayAmount(), item.getDisplayUnit()));
         }
         if (commandItems.isEmpty()) {
             bindingResult.reject("validation.recipeForm.items.empty");
@@ -336,7 +327,6 @@ public class RecipeWebController {
                 continue;
             }
             boolean blank = item.getTheoreticalIngredientId() == null
-                    && item.getSubRecipeId() == null
                     && item.getDisplayAmount() == null;
             if (!blank) {
                 rows.add(item);
@@ -376,9 +366,7 @@ public class RecipeWebController {
 
     private void populateFormCatalogs(Model model) {
         List<TheoreticalIngredient> ingredients = theoreticalIngredientRepository.findAll();
-        List<RecipeResponseDTO> subRecipes = recipeService.listActiveCookbook(PageRequest.of(0, 100)).getContent();
         model.addAttribute("availableIngredients", ingredients);
         model.addAttribute("canonicalIngredients", ingredients);
-        model.addAttribute("availableSubRecipes", subRecipes);
     }
 }

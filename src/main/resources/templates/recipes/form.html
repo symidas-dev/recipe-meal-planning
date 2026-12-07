@@ -164,7 +164,7 @@
 
                         <div class="pt-4 md:pt-4">
                             <button type="button" onclick="removeIngredientRow(this)"
-                                    th:hidden="${item.theoreticalIngredientId == null and item.subRecipeId == null}"
+                                    th:hidden="${item.theoreticalIngredientId == null}"
                                     class="remove-row p-2 text-stone-400 hover:text-rose-600 transition" th:title="#{recipes.form.removeRow}">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>

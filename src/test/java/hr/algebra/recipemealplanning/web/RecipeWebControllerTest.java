@@ -3,7 +3,6 @@ package hr.algebra.recipemealplanning.web;
 import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.ai.RecipeMethodPort;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
-import hr.algebra.recipemealplanning.domain.exception.CircularDependencyException;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
@@ -92,8 +91,7 @@ class RecipeWebControllerTest {
                                                                 new BigDecimal("500.00"),
                                                                 MeasurementUnit.GRAM,
                                                                 new BigDecimal("500.00"),
-                                                                1L,
-                                                                null)));
+                                                                1L)));
         }
 
         @Nested
@@ -211,7 +209,6 @@ class RecipeWebControllerTest {
                                         .andExpect(view().name("recipes/form"))
                                         .andExpect(model().attributeExists("recipeForm"))
                                         .andExpect(model().attributeExists("availableIngredients"))
-                                        .andExpect(model().attributeExists("availableSubRecipes"))
                                         .andExpect(content().string(containsString("items[0].theoreticalIngredientId")))
                                         .andExpect(content().string(not(containsString("items[1].theoreticalIngredientId"))));
                 }
@@ -323,30 +320,6 @@ class RecipeWebControllerTest {
                                                         "items[0].theoreticalIngredientId"));
 
                         verify(recipeService, never()).registerNewRecipe(any());
-                }
-
-                @Test
-                @DisplayName("POST /recipes con dependencia circular captura CircularDependencyException y muestra error")
-                void shouldCatchCircularDependencyException() throws Exception {
-                        when(theoreticalIngredientRepository.findAll()).thenReturn(List.of());
-                        when(recipeService.listActiveCookbook(any(Pageable.class)))
-                                        .thenReturn(new PageImpl<>(List.of()));
-
-                        when(recipeService.registerNewRecipe(any(RecipeCreateCommand.class)))
-                                        .thenThrow(new CircularDependencyException("Ciclo detectado en subreceta"));
-
-                        mockMvc.perform(post("/recipes").with(csrf())
-                                        .param("title", "Receta con Ciclo")
-                                        .param("instructions", "Instrucciones")
-                                        .param("referenceServings", "2")
-                                        .param("prepTimeMinutes", "10")
-                                        .param("cookTimeMinutes", "10")
-                                        .param("items[0].subRecipeId", "5")
-                                        .param("items[0].displayAmount", "100.00")
-                                        .param("items[0].displayUnit", "GRAM"))
-                                        .andExpect(status().isOk())
-                                        .andExpect(view().name("recipes/form"))
-                                        .andExpect(model().attributeExists("errorMessage"));
                 }
         }
 

@@ -1,7 +1,6 @@
 package hr.algebra.recipemealplanning.domain.service;
 
 import hr.algebra.recipemealplanning.domain.entity.RecipeIngredient;
-import hr.algebra.recipemealplanning.domain.model.NutritionalComponent;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +22,8 @@ public class NominalNutritionCalculator {
         BigDecimal accumulatedFat = BigDecimal.ZERO;
 
         for (RecipeIngredient lineItem : ingredientLines) {
-            NutritionalComponent component = lineItem.getNutritionalComponent();
-            NutritionalInformation lineNutrition = component.computeNutritionForGrams(lineItem.getCanonicalGrams());
+            NutritionalInformation lineNutrition = lineItem.getTheoreticalIngredient()
+                    .computeNutritionForGrams(lineItem.getCanonicalGrams());
 
             accumulatedCalories = accumulatedCalories.add(lineNutrition.calories());
             accumulatedProtein = accumulatedProtein.add(lineNutrition.protein());

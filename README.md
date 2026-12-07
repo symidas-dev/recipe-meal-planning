@@ -29,7 +29,7 @@
 
 ## 1. General Description
 
-The **Recipe and Meal Planning** platform is a full-stack, enterprise-grade Java web application designed to solve culinary formulation, recursive recipe composition, household meal planning, and automated grocery procurement.
+The **Recipe and Meal Planning** platform is a full-stack, enterprise-grade Java web application designed to solve culinary formulation, household meal planning, and automated grocery procurement.
 
 ### Core Aggregate Structure
 ```plantuml
@@ -53,7 +53,6 @@ package "Aggregate: Weekly Planner" {
 
 Recipe *-- RecipeIngredient
 RecipeIngredient --> TheoreticalIngredient : canonical line
-RecipeIngredient --> Recipe : sub-recipe
 WeeklyMenu *-- MealSlot
 MealSlot --> Recipe : assigned meal
 @enduml
@@ -63,7 +62,7 @@ MealSlot --> Recipe : assigned meal
 
 | P20 vocabulary | Implementation | Why |
 | :--- | :--- | :--- |
-| Recipe aggregate | `Recipe` + `RecipeIngredient` (association entity carrying amount, unit and canonical grams; exclusive reference to a canonical ingredient or to a sub-recipe) | An ingredient line has its own attributes; a bare many-to-many cannot carry them (ADR 001) |
+| Recipe aggregate | `Recipe` + `RecipeIngredient` (association entity carrying amount, unit and canonical grams, referencing a canonical `TheoreticalIngredient`) | An ingredient line has its own attributes; a bare many-to-many cannot carry them (ADR 001) |
 | Canonical catalog | `TheoreticalIngredient` | Stable nutrition per 100 g that recipes reference, independent of any physical purchase |
 | Weekly planner | `WeeklyMenu` + `MealSlot` | Scheduling references `Recipe` by id with per-slot servings, so a recipe is never owned by a week |
 | Recipe removal | `Recipe.archive()` / `isArchived`; `DELETE /api/v1/recipes/{id}` answers `204` | Archived, not deleted: historical menus and weekly boards must keep resolving the recipe, and physical deletion would break those references |
@@ -93,7 +92,7 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 | Role | Username | Password | Operational Capabilities |
 | :--- | :--- | :--- | :--- |
 | `ROLE_ADMIN` | `admin` | `Admin123!` | Global ingredient catalog administration, database auditing, and Quartz scheduled jobs management. |
-| `ROLE_PLANNER` | `planner` | `Planner123!` | Recipe authoring, sub-recipe nesting, weekly meal planning, and AI normalization tools. |
+| `ROLE_PLANNER` | `planner` | `Planner123!` | Recipe authoring, weekly meal planning, and AI normalization tools. |
 | `ROLE_VIEWER` | `viewer` | `Viewer123!` | Read-only browsing of public recipes, nutrition facts, and generated grocery lists. |
 
 ---
@@ -109,9 +108,9 @@ The database is seeded on startup via Flyway migrations with demonstration accou
 - **Scheduled Tasks:** Quartz JDBC JobStore (single node, `@DisallowConcurrentExecution`): no cluster, so no distributed locking
 
 ### Architectural Decision Records (ADRs)
-- [`docs/adr/001-persistence-association-and-subrecipes.md`](docs/adr/001-persistence-association-and-subrecipes.md): Modeling association entities with attributes and recursive sub-recipe trees.
+- [`docs/adr/001-persistence-association-and-subrecipes.md`](docs/adr/001-persistence-association-and-subrecipes.md): Modeling association entities with attributes (`RecipeIngredient`, `MealSlot`) — composite sub-recipes archived on `archive/subrecipes`.
 - [`docs/adr/002-write-time-normalization-and-discrete-units.md`](docs/adr/002-write-time-normalization-and-discrete-units.md): Write-time normalization to canonical grams and discrete unit scaling.
-- [`docs/adr/003-domain-value-objects-and-polymorphism.md`](docs/adr/003-domain-value-objects-and-polymorphism.md): Value objects and polymorphic ingredient resolution in the domain layer.
+- [`docs/adr/003-domain-value-objects-and-polymorphism.md`](docs/adr/003-domain-value-objects-and-polymorphism.md): Embedded domain value objects (`NutritionalInformation`) — `NutritionalComponent` polymorphism archived on `archive/subrecipes`.
 - [`docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md`](docs/adr/004-canonical-recipe-vs-pantry-fifo-inventory.md): *Superseded* — decoupling canonical recipes from physical pantry inventory (pantry removed from the product, see §8.1).
 - [`docs/adr/005-query-strategy-and-connection-budget.md`](docs/adr/005-query-strategy-and-connection-budget.md): Batch-fetch read strategy (N+1 measured 105 → 5 statements) and explicit connection budget.
 
@@ -200,9 +199,9 @@ To prevent scope creep and maintain strict alignment with the course evaluation 
    - *Enhancement:* Estimated cost calculator based on raw ingredient retail prices, displaying a comparison card (*Homemade vs Store-bought*).
    - *Status:* Logged as secondary backlog enhancement (`Issue 03 - Cost Estimation and Homemade Comparison`).
 
-4. **Recursive Allergen and Dietary Restriction Traversal (Issue #4):**
-   - *Problem:* Tracking inherited trace allergens (gluten, lactose, nuts) across deeply nested composite sub-recipes.
-   - *Enhancement:* Recursive propagation engine marking parent recipes based on leaf ingredients.
+4. **Allergen and Dietary Restriction Traversal (Issue #4):**
+   - *Problem:* Tracking trace allergens (gluten, lactose, nuts) across recipe ingredients.
+   - *Enhancement:* Aggregation engine marking recipes based on leaf ingredients.
    - *Status:* Logged as secondary backlog enhancement (`Issue 04 - Allergen Inheritance Engine`).
 
 
@@ -213,4 +212,3 @@ To prevent scope creep and maintain strict alignment with the course evaluation 
 ### 8.2 Assumed Domain Approximations (v1.0 Core)
 
 1. **Aqueous Approximation for Standard Culinary Liquids:** Ordinary culinary liquids without an explicit density record in the database default to $\rho = 1.00\text{ g/ml}$. Calibrated densities are maintained specifically for lipids and culinary oils ($\rho = 0.92\text{ g/ml}$).
-2. **Sub-Recipe Cycle Protection:** Directed Acyclic Graph (DAG) cycle validation via Depth-First Search (DFS) runs during recipe persistence, rejecting recursive self-references with HTTP 422.

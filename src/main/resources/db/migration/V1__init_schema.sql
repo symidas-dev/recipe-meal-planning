@@ -33,21 +33,14 @@ CREATE INDEX idx_recipes_nominal_calories
 CREATE TABLE recipe_ingredients (
     id BIGSERIAL PRIMARY KEY,
     recipe_id BIGINT NOT NULL,
-    theoretical_ingredient_id BIGINT,
-    sub_recipe_id BIGINT,
+    theoretical_ingredient_id BIGINT NOT NULL,
     display_amount NUMERIC(8,2) NOT NULL CHECK (display_amount > 0),
     display_unit VARCHAR(20) NOT NULL CHECK (display_unit IN ('GRAM', 'KILOGRAM', 'MILLILITER', 'LITER', 'UNIT', 'TABLESPOON', 'TEASPOON', 'PINCH')),
     canonical_grams NUMERIC(8,2) NOT NULL CHECK (canonical_grams > 0),
     CONSTRAINT fk_recipe_ingredients_recipe FOREIGN KEY (recipe_id)
         REFERENCES recipes(id) ON DELETE CASCADE,
     CONSTRAINT fk_recipe_ingredients_theoretical FOREIGN KEY (theoretical_ingredient_id)
-        REFERENCES theoretical_ingredients(id),
-    CONSTRAINT fk_recipe_ingredients_sub_recipe FOREIGN KEY (sub_recipe_id)
-        REFERENCES recipes(id),
-    CONSTRAINT chk_recipe_ingredient_ref CHECK (
-        (theoretical_ingredient_id IS NOT NULL AND sub_recipe_id IS NULL) OR
-        (theoretical_ingredient_id IS NULL AND sub_recipe_id IS NOT NULL)
-    )
+        REFERENCES theoretical_ingredients(id)
 );
 
 CREATE TABLE weekly_menus (

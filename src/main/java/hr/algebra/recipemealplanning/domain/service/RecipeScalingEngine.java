@@ -2,7 +2,6 @@ package hr.algebra.recipemealplanning.domain.service;
 
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.RecipeIngredient;
-import hr.algebra.recipemealplanning.domain.model.NutritionalComponent;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.domain.model.ScalingFactor;
 import hr.algebra.recipemealplanning.domain.model.Servings;
@@ -39,10 +38,9 @@ public class RecipeScalingEngine {
                     .multiply(multiplier)
                     .setScale(2, RoundingMode.HALF_UP);
 
-            NutritionalComponent component = lineItem.getNutritionalComponent();
             scaledLines.add(new ScaledIngredientLineDTO(
                     lineItem.getId(),
-                    component.getDisplayName(),
+                    lineItem.getTheoreticalIngredient().getDisplayName(),
                     scaledAmount,
                     lineItem.getDisplayUnit(),
                     scaledCanonicalGrams

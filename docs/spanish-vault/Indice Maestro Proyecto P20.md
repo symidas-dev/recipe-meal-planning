@@ -19,7 +19,7 @@ Marco académico, especificación técnica oficial y metodología conceptual:
 ## 📁 2 👤 CASOS DE USO/ (Obligatorio)
 Requisitos funcionales, jerarquía de roles e interacciones de usuario:
 - [[2.1 Casos de Uso del Sistema]]: Especificación de actores (`Viewer`, `Planner`, `Admin`), diagramas UML modulares y matriz de trazabilidad con la rúbrica oficial.
-- [[2.2 Caso de Uso Gestion del Recetario]]: Ciclo de vida de recetas, precomputación nominal y validación DFS.
+- [[2.2 Caso de Uso Gestion del Recetario]]: Ciclo de vida de recetas y precomputación nominal.
 - [[2.3 Caso de Uso Escalado Dinamico de Raciones]]: Algoritmo en memoria de escalado continuo, sub-linealidad de especias y termodinámica.
 - [[2.4 Caso de Uso Gestion del Menu Semanal]]: Pizarra semanal, balance acumulado y consolidación histórica inmutable.
 - [[2.5 Caso de Uso Asignacion de Casillas del Menu]]: Ocupación temporal y comensales reales.
@@ -48,7 +48,6 @@ Ontología culinaria, entidades de persistencia y metrología física:
 
 ## 📁 5 💡 ANALISIS AVANZADOS/ (Obligatorio / Núcleo Técnico)
 Resolución de retos algorítmicos, rendimiento e interfaces del núcleo del proyecto:
-- [[5.1 Analisis Recetas Ciclicas]]: Solución al problema de masa madre y fermentos mediante grafos acíclicos dirigidos (DAG) y doble vía en el catálogo.
 - [[5.2 Escalado Algoritmico y Reglas de Negocio en Cocina]]: Límites del escalado lineal ingenuo, función cóncava sub-lineal para especias/sal y termodinámica de cocción.
 - [[5.3 Motor de Consolidacion de Lista de la Compra]]: Pipeline determinista en 3 fases: agregación semanal bruta y conversión a unidad de compra.
 - [[5.4 Requisitos No Funcionales Rendimiento]]: Precomputación en escritura para lecturas instantáneas $O(1)$ e indexación B-Tree en SQL.
@@ -61,7 +60,7 @@ Mejoras de producto e ideas avanzadas derivadas de nuestras conversaciones:
 - [[Issue 01 - Domestic Pantry Inventory]]: Deducción de stock en casa (`PantryItem`) para obtener la lista de la compra neta real.
 - [[Issue 02 - Retail Package Optimization]]: Sugerencia de paquetes de venta de supermercado (`standardPackageSize`) y gestión de excedente.
 - [[Issue 03 - Cost Estimation and Homemade Comparison]]: Comparador de coste y tiempo entre elaborar salsa casera o comprar un bote en tienda.
-- [[Issue 04 - Allergen Inheritance Engine]]: Detección recursiva de trazas de alérgenos heredadas por subrecetas.
+- [[Issue 04 - Allergen Inheritance Engine]]: Detección de trazas de alérgenos a partir de los ingredientes de la receta.
 - [[Issue 05 - Consolidated Grocery Item Value Object]]: Value Object de salida (`GroceryItem`) para consolidar líneas de la compra.
 - [[Issue 06 - AI Vision Nutritional Label Scanner]]: Escaneo OCR con IA multimodal para extraer automáticamente calorías y macros desde una foto de la etiqueta.
 - [[Issue 07 - Crowdsourced Community Food Catalog]]: Catálogo colaborativo comunitario (estilo Open Food Facts) para compartir ingredientes registrados y descubrir recetas públicas.

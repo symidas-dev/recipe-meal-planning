@@ -16,7 +16,6 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
             SELECT culinaryRecipe FROM Recipe culinaryRecipe
             LEFT JOIN FETCH culinaryRecipe.ingredients ingredientAssociation
             LEFT JOIN FETCH ingredientAssociation.theoreticalIngredient canonicalIngredient
-            LEFT JOIN FETCH ingredientAssociation.subRecipe childSubRecipe
             WHERE culinaryRecipe.id = :recipeId
             """)
     Optional<Recipe> findRecipeWithIngredients(@Param("recipeId") Long recipeId);

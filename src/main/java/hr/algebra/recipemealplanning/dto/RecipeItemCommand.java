@@ -5,10 +5,11 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public record RecipeItemCommand(
+        @NotNull(message = "{validation.recipeForm.items.missingTarget}")
         Long theoreticalIngredientId,
-        Long subRecipeId,
         @NotNull(message = "{validation.recipeItem.amount.required}")
         @DecimalMin(value = "0.01", message = "{validation.recipeItem.amount.positive}")
         BigDecimal displayAmount,
@@ -16,19 +17,10 @@ public record RecipeItemCommand(
         MeasurementUnit displayUnit
 ) {
     public RecipeItemCommand {
-        if ((theoreticalIngredientId == null && subRecipeId == null) ||
-                (theoreticalIngredientId != null && subRecipeId != null)) {
-            throw new IllegalArgumentException(
-                    "RecipeItemCommand must reference either a theoreticalIngredientId or a subRecipeId, but not both or neither"
-            );
-        }
+        Objects.requireNonNull(theoreticalIngredientId, "theoreticalIngredientId must not be null");
     }
 
     public static RecipeItemCommand ofCanonical(Long theoreticalIngredientId, BigDecimal displayAmount, MeasurementUnit displayUnit) {
-        return new RecipeItemCommand(theoreticalIngredientId, null, displayAmount, displayUnit);
-    }
-
-    public static RecipeItemCommand ofSubRecipe(Long subRecipeId, BigDecimal displayAmount, MeasurementUnit displayUnit) {
-        return new RecipeItemCommand(null, subRecipeId, displayAmount, displayUnit);
+        return new RecipeItemCommand(theoreticalIngredientId, displayAmount, displayUnit);
     }
 }
