@@ -226,7 +226,8 @@
                 extracting: /*[[#{js.recipes.form.extracting}]]*/ '',
                 extractFailed: /*[[#{js.recipes.form.extractFailed}]]*/ '',
                 missingRawIngredients: /*[[#{api.error.missingRawIngredients}]]*/ '',
-                noIngredientsFound: /*[[#{js.recipes.form.noIngredientsFound}]]*/ ''
+                noIngredientsFound: /*[[#{js.recipes.form.noIngredientsFound}]]*/ '',
+                quickAdd: /*[[#{js.recipes.form.quickAdd}]]*/ ''
             };
 
             const ingredientCatalog = /*[[${ingredientOptions}]]*/ [];
@@ -434,6 +435,22 @@
                     });
                 }
 
+                const trimmedQuery = (query || '').trim();
+                const hasExact = trimmedQuery.length >= 2 && ingredientCatalog.some(
+                    i => normalizeText(i.name) === normalizeText(trimmedQuery)
+                );
+                if (trimmedQuery.length >= 2 && !hasExact) {
+                    const addLi = document.createElement('li');
+                    addLi.className = 'ingredient-fuzzy-option font-medium text-culinary-sage border-t border-stone-100';
+                    addLi.setAttribute('role', 'option');
+                    addLi.textContent = i18n.quickAdd.replace('{0}', trimmedQuery);
+                    addLi.addEventListener('mousedown', (event) => {
+                        event.preventDefault();
+                        quickCreateIngredient(row, trimmedQuery);
+                    });
+                    fields.dropdown.appendChild(addLi);
+                }
+
                 fields.dropdown.classList.remove('hidden');
                 fields.searchInput.setAttribute('aria-expanded', 'true');
             }
@@ -444,6 +461,35 @@
                 if (fields.searchInput) fields.searchInput.value = name;
                 closeIngredientDropdown(row);
                 refreshIngredientRows();
+            }
+
+            async function quickCreateIngredient(row, name) {
+                const form = document.getElementById('recipe-form');
+                if (!form) return;
+                const formData = new FormData();
+                const csrfInput = form.querySelector('input[name="_csrf"]');
+                if (csrfInput) {
+                    formData.append('_csrf', csrfInput.value);
+                }
+                formData.append('name', name);
+
+                try {
+                    const response = await fetch('/recipes/ingredients/quick', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (data && data.id != null && data.name) {
+                        if (!ingredientCatalog.some(i => String(i.id) === String(data.id))) {
+                            ingredientCatalog.push({ id: data.id, name: data.name });
+                        }
+                        selectIngredientOption(row, String(data.id), data.name);
+                    }
+                } catch (ignored) {
+                    // keep dropdown closed if network fails
+                }
             }
 
             function removeIngredientRow(button) {

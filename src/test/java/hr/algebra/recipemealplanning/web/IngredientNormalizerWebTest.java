@@ -2,9 +2,12 @@ package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.config.I18nConfiguration;
+import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
+import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.dto.NormalizedIngredient;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -47,6 +51,9 @@ class IngredientNormalizerWebTest {
 
     @MockitoBean
     private TheoreticalIngredientRepository theoreticalIngredientRepository;
+
+    @MockitoBean
+    private IngredientCatalogService ingredientCatalogService;
 
     @MockitoBean
     private IngredientNormalizationService ingredientNormalizationService;
@@ -111,5 +118,39 @@ class IngredientNormalizerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"ai-ingredients-input\"")))
                 .andExpect(content().string(containsString("id=\"ai-extract-btn\"")));
+    }
+
+    @Test
+    @DisplayName("PLANNER can quick-create a missing ingredient from the recipe form")
+    void plannerQuickCreatesIngredient() throws Exception {
+        TheoreticalIngredient created = new TheoreticalIngredient(
+                "Alcachofa", "Custom", new BigDecimal("1.00"),
+                new NutritionalInformation(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO));
+        ReflectionTestUtils.setField(created, "id", 99L);
+        when(ingredientCatalogService.quickCreate("Alcachofa")).thenReturn(created);
+
+        mockMvc.perform(post("/recipes/ingredients/quick").with(csrf())
+                        .param("name", "Alcachofa"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(99))
+                .andExpect(jsonPath("$.name").value("Alcachofa"));
+    }
+
+    @Test
+    @DisplayName("Quick-create rejects blank name with 400")
+    void quickCreateRejectsBlank() throws Exception {
+        mockMvc.perform(post("/recipes/ingredients/quick").with(csrf())
+                        .param("name", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    @WithMockUser(username = "viewer", roles = "VIEWER")
+    @DisplayName("VIEWER cannot quick-create an ingredient")
+    void viewerCannotQuickCreate() throws Exception {
+        mockMvc.perform(post("/recipes/ingredients/quick").with(csrf())
+                        .param("name", "Alcachofa"))
+                .andExpect(status().isForbidden());
     }
 }

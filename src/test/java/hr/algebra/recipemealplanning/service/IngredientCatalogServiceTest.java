@@ -15,6 +15,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -65,5 +66,38 @@ class IngredientCatalogServiceTest {
         assertThatThrownBy(() -> ingredientCatalogService.toggleActive(404L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("404");
+    }
+
+    @Test
+    @DisplayName("quickCreate creates a new active Custom ingredient when missing")
+    void quickCreateCreatesNewIngredient() {
+        when(ingredientRepository.findByCanonicalName("Alcachofa")).thenReturn(Optional.empty());
+        when(ingredientRepository.save(any(TheoreticalIngredient.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        TheoreticalIngredient created = ingredientCatalogService.quickCreate("  Alcachofa  ");
+
+        assertThat(created.getCanonicalName()).isEqualTo("Alcachofa");
+        assertThat(created.getTaxonomyTag()).isEqualTo("Custom");
+        assertThat(created.isActive()).isTrue();
+    }
+
+    @Test
+    @DisplayName("quickCreate reactivates and returns existing ingredient")
+    void quickCreateReturnsExisting() {
+        TheoreticalIngredient existing = ingredient();
+        existing.deactivate();
+        when(ingredientRepository.findByCanonicalName("Sal Marina")).thenReturn(Optional.of(existing));
+
+        TheoreticalIngredient result = ingredientCatalogService.quickCreate("Sal Marina");
+
+        assertThat(result).isSameAs(existing);
+        assertThat(result.isActive()).isTrue();
+    }
+
+    @Test
+    @DisplayName("quickCreate rejects blank or too-short names")
+    void quickCreateRejectsBlank() {
+        assertThatThrownBy(() -> ingredientCatalogService.quickCreate(" "))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

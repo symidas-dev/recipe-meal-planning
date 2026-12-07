@@ -8,6 +8,7 @@ import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
@@ -49,6 +50,7 @@ public class RecipeWebController {
 
     private final RecipeService recipeService;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
+    private final IngredientCatalogService ingredientCatalogService;
     private final IngredientNormalizationService ingredientNormalizationService;
     private final AiProperties aiProperties;
     private final MessageSource messageSource;
@@ -249,6 +251,20 @@ public class RecipeWebController {
         redirectAttributes.addFlashAttribute("successMessage",
                 messageSource.getMessage("flash.recipe.archived", null, locale));
         return "redirect:/recipes";
+    }
+
+    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
+    @PostMapping("/recipes/ingredients/quick")
+    public ResponseEntity<?> quickCreateIngredient(@RequestParam(name = "name", required = false) String name) {
+        if (name == null || name.isBlank()) {
+            return aiError(HttpStatus.BAD_REQUEST, "Ingredient name is required.");
+        }
+        try {
+            TheoreticalIngredient saved = ingredientCatalogService.quickCreate(name);
+            return ResponseEntity.ok(Map.of("id", saved.getId(), "name", saved.getDisplayName()));
+        } catch (IllegalArgumentException ex) {
+            return aiError(HttpStatus.BAD_REQUEST, ex.getMessage());
+        }
     }
 
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")

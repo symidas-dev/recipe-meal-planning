@@ -8,6 +8,7 @@ import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.config.I18nConfiguration;
@@ -62,6 +63,9 @@ class RecipeWebControllerTest {
 
         @MockitoBean
         private TheoreticalIngredientRepository theoreticalIngredientRepository;
+
+        @MockitoBean
+        private IngredientCatalogService ingredientCatalogService;
 
         @MockitoBean
         private IngredientNormalizationService ingredientNormalizationService;

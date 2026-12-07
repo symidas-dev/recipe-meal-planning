@@ -2,6 +2,7 @@ package hr.algebra.recipemealplanning.web;
 
 import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
+import hr.algebra.recipemealplanning.service.IngredientCatalogService;
 import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import hr.algebra.recipemealplanning.config.I18nConfiguration;
@@ -46,6 +47,9 @@ class RecipeAiDisabledWebTest {
 
     @MockitoBean
     private TheoreticalIngredientRepository theoreticalIngredientRepository;
+
+    @MockitoBean
+    private IngredientCatalogService ingredientCatalogService;
 
     @MockitoBean
     private IngredientNormalizationService ingredientNormalizationService;
