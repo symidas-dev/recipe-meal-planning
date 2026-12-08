@@ -4,7 +4,7 @@ import hr.algebra.recipemealplanning.TestcontainersConfiguration;
 import hr.algebra.recipemealplanning.config.QuartzJobsConfiguration;
 import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
-import hr.algebra.recipemealplanning.domain.service.RecipeScalingEngine;
+import hr.algebra.recipemealplanning.service.RecipeScalingEngine;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

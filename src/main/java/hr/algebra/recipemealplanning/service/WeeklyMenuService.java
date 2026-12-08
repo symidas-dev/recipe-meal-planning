@@ -4,7 +4,6 @@ import hr.algebra.recipemealplanning.domain.entity.Recipe;
 import hr.algebra.recipemealplanning.domain.entity.WeeklyMenu;
 import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
 import hr.algebra.recipemealplanning.domain.enums.MealTime;
-import hr.algebra.recipemealplanning.domain.service.GroceryListConsolidator;
 import hr.algebra.recipemealplanning.dto.ConsolidatedGroceryItemDTO;
 import hr.algebra.recipemealplanning.dto.MealSlotResponseDTO;
 import hr.algebra.recipemealplanning.dto.WeeklyMenuResponseDTO;
