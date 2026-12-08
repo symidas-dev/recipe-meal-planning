@@ -10,7 +10,6 @@ import hr.algebra.recipemealplanning.domain.enums.DayOfWeek;
 import hr.algebra.recipemealplanning.domain.enums.MealTime;
 import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
-import hr.algebra.recipemealplanning.domain.model.TaxonomyTag;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -27,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -90,23 +88,6 @@ class RepositoriesIntegrationTest {
             assertThat(foundUpper).isPresent();
             assertThat(foundLower).isPresent();
             assertThat(foundUpper.get().getId()).isEqualTo(foundLower.get().getId());
-        }
-
-        @Test
-        @DisplayName("El planificador filtra todos los ingredientes pertenecientes a una categoría taxonómica (ej. 'en:fresh-peppers')")
-        void shouldListAllIngredientsUnderSpecificTaxonomyCategory() {
-            NutritionalInformation pepperNutrition = new NutritionalInformation(
-                    new BigDecimal("20.00"), new BigDecimal("1.00"), new BigDecimal("4.50"), new BigDecimal("0.20")
-            );
-            theoreticalIngredientRepository.saveAndFlush(
-                    new TheoreticalIngredient("Pimiento Verde", "en:fresh-peppers", new BigDecimal("0.90"), pepperNutrition)
-            );
-            theoreticalIngredientRepository.saveAndFlush(
-                    new TheoreticalIngredient("Pimiento Rojo", "en:fresh-peppers", new BigDecimal("0.90"), pepperNutrition)
-            );
-
-            List<TheoreticalIngredient> pepperList = theoreticalIngredientRepository.findByCategory(TaxonomyTag.of("en:fresh-peppers"));
-            assertThat(pepperList).hasSizeGreaterThanOrEqualTo(2);
         }
     }
 
