@@ -14,7 +14,7 @@
 
             <!-- Breadcrumb Navigation -->
             <div class="flex items-center space-x-2 text-xs font-sans text-stone-500">
-                <a th:href="${backUrl} ?: @{/recipes}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
+                <a th:href="@{/recipes}" sec:authorize="hasAnyRole('PLANNER','ADMIN')" class="hover:text-stone-900 transition flex items-center gap-1 font-medium">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span th:text="#{common.back}">Back</span>
                 </a>

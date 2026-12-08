@@ -21,7 +21,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpHeaders;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -149,7 +148,9 @@ class RecipeWebControllerTest {
                                         .andExpect(status().isOk())
                                         .andExpect(view().name("recipes/detail"))
                                         .andExpect(model().attribute("recipe", recipe))
-                                        .andExpect(model().attribute("servings", 4));
+                                        .andExpect(model().attribute("servings", 4))
+                                        .andExpect(model().attributeDoesNotExist("backUrl"))
+                                        .andExpect(content().string(containsString("href=\"/recipes\"")));
                 }
 
                 @Test
@@ -181,17 +182,6 @@ class RecipeWebControllerTest {
                                         .andExpect(model().attribute("scaledRecipe", scaled))
                                         .andExpect(model().attribute("servings", 8));
                 }
-
-                @Test
-                @DisplayName("GET /recipes/{id} expone backUrl resuelto desde el Referer")
-                void shouldExposeBackUrlFromReferer() throws Exception {
-                        when(recipeService.getRecipeTechnicalSheet(1L)).thenReturn(sampleRecipeResponse());
-
-                        mockMvc.perform(get("/recipes/1").header(HttpHeaders.REFERER,
-                                        "http://localhost/recipes?page=1"))
-                                        .andExpect(status().isOk())
-                                        .andExpect(model().attribute("backUrl", "/recipes?page=1"));
-                }
         }
 
         @Nested
@@ -212,6 +202,7 @@ class RecipeWebControllerTest {
                                         .andExpect(model().attributeExists("availableIngredients"))
                                         .andExpect(model().attributeExists("ingredientOptions"))
                                         .andExpect(content().string(containsString("ingredient-search-input")))
+                                        .andExpect(content().string(containsString("href=\"/recipes\"")))
                                         .andExpect(content().string(containsString("items[0].theoreticalIngredientId")))
                                         .andExpect(content().string(not(containsString("items[1].theoreticalIngredientId"))));
                 }
@@ -367,6 +358,7 @@ class RecipeWebControllerTest {
                                         .andExpect(model().attribute("isEdit", true))
                                         .andExpect(model().attribute("recipeId", 1L))
                                         .andExpect(content().string(containsString("ingredient-search-input")))
+                                        .andExpect(content().string(containsString("href=\"/recipes/1\"")))
                                         .andExpect(content().string(containsString("Patata agria")));
                 }
 
