@@ -3,7 +3,7 @@ package hr.algebra.recipemealplanning.scheduling;
 import hr.algebra.recipemealplanning.domain.entity.WeeklyMenu;
 import hr.algebra.recipemealplanning.repository.RecipeRepository;
 import hr.algebra.recipemealplanning.repository.WeeklyMenuRepository;
-import hr.algebra.recipemealplanning.domain.service.GroceryListConsolidator;
+import hr.algebra.recipemealplanning.service.GroceryListConsolidator;
 import hr.algebra.recipemealplanning.service.WeeklyMenuService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

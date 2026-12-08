@@ -1,4 +1,4 @@
-package hr.algebra.recipemealplanning.domain.service;
+package hr.algebra.recipemealplanning.service;
 
 import hr.algebra.recipemealplanning.domain.entity.RecipeIngredient;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;

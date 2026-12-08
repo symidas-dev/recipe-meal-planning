@@ -8,8 +8,6 @@ import hr.algebra.recipemealplanning.domain.enums.MeasurementUnit;
 import hr.algebra.recipemealplanning.domain.model.Density;
 import hr.algebra.recipemealplanning.domain.model.MeasuredQuantity;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
-import hr.algebra.recipemealplanning.domain.service.NominalNutritionCalculator;
-import hr.algebra.recipemealplanning.domain.service.RecipeScalingEngine;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeIngredientResponseDTO;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
