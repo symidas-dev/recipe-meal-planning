@@ -464,20 +464,14 @@
             }
 
             async function quickCreateIngredient(row, name) {
-                const form = document.getElementById('recipe-form');
-                if (!form) return;
-                const formData = new FormData();
-                const csrfInput = form.querySelector('input[name="_csrf"]');
-                if (csrfInput) {
-                    formData.append('_csrf', csrfInput.value);
-                }
-                formData.append('name', name);
-
                 try {
-                    const response = await fetch('/recipes/ingredients/quick', {
+                    const response = await fetch('/api/v1/ingredients', {
                         method: 'POST',
-                        body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ name })
                     });
                     if (!response.ok) return;
                     const data = await response.json();
@@ -672,17 +666,14 @@
                 label.textContent = i18n.extracting;
 
                 try {
-                    const formData = new FormData();
-                    const csrfInput = form.querySelector('input[name="_csrf"]');
-                    if (csrfInput) {
-                        formData.append('_csrf', csrfInput.value);
-                    }
-                    formData.append('rawText', rawText);
-
-                    const response = await fetch('/recipes/ai/ingredients', {
+                    const lines = rawText.split(/\r?\n/).filter((line) => line.trim() !== '');
+                    const response = await fetch('/api/v1/ingredients/normalize', {
                         method: 'POST',
-                        body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ lines })
                     });
                     let data = {};
                     try {
@@ -697,7 +688,7 @@
                         if (response.status === 413) {
                             throw new Error(i18n.tooLarge);
                         }
-                        throw new Error(data.message || i18n.extractFailed);
+                        throw new Error(data.detail || data.message || data.title || i18n.extractFailed);
                     }
 
                     const existingIds = new Set(
