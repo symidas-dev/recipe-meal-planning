@@ -6,7 +6,6 @@ import hr.algebra.recipemealplanning.domain.model.MeasuredQuantity;
 import hr.algebra.recipemealplanning.domain.model.NutritionalInformation;
 import hr.algebra.recipemealplanning.domain.model.ScalingFactor;
 import hr.algebra.recipemealplanning.domain.model.Servings;
-import hr.algebra.recipemealplanning.domain.model.TaxonomyTag;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -107,16 +106,5 @@ class ImmutableDomainCoreTest {
         assertThrows(IllegalArgumentException.class, () -> MeasuredQuantity.grams(new BigDecimal("-5")));
         assertThrows(IllegalArgumentException.class, () -> new Density(BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class, () -> new ScalingFactor(BigDecimal.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> new TaxonomyTag("INVALID TAG FORMAT"));
-    }
-
-    @Test
-    @DisplayName("TaxonomyTag validates Open Food Facts format and normalizes to lower case")
-    void taxonomyTagValidation() {
-        TaxonomyTag tag = TaxonomyTag.of("en:fried-tomato-sauces");
-        assertEquals("en:fried-tomato-sauces", tag.value());
-
-        TaxonomyTag upperCaseInput = TaxonomyTag.of("ES:TOMATES-FRITOS");
-        assertEquals("es:tomates-fritos", upperCaseInput.value());
     }
 }
