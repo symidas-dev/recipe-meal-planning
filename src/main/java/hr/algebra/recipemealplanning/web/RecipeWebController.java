@@ -1,28 +1,20 @@
 package hr.algebra.recipemealplanning.web;
 
-import hr.algebra.recipemealplanning.ai.AiProperties;
 import hr.algebra.recipemealplanning.domain.entity.TheoreticalIngredient;
-import hr.algebra.recipemealplanning.dto.IngredientNormalizeResponse;
 import hr.algebra.recipemealplanning.dto.RecipeCreateCommand;
 import hr.algebra.recipemealplanning.dto.RecipeItemCommand;
 import hr.algebra.recipemealplanning.dto.RecipeResponseDTO;
 import hr.algebra.recipemealplanning.dto.ScaledRecipeDTO;
 import hr.algebra.recipemealplanning.repository.TheoreticalIngredientRepository;
-import hr.algebra.recipemealplanning.service.IngredientCatalogService;
-import hr.algebra.recipemealplanning.service.IngredientNormalizationService;
 import hr.algebra.recipemealplanning.service.RecipeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,19 +38,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RecipeWebController {
 
-    private static final Logger log = LoggerFactory.getLogger(RecipeWebController.class);
-
     private final RecipeService recipeService;
     private final TheoreticalIngredientRepository theoreticalIngredientRepository;
-    private final IngredientCatalogService ingredientCatalogService;
-    private final IngredientNormalizationService ingredientNormalizationService;
-    private final AiProperties aiProperties;
     private final MessageSource messageSource;
-
-    @ModelAttribute("aiEnabled")
-    public boolean aiEnabled() {
-        return aiProperties.enabled();
-    }
 
     @ModelAttribute("activeNav")
     public String activeNav() {
@@ -251,49 +233,6 @@ public class RecipeWebController {
         redirectAttributes.addFlashAttribute("successMessage",
                 messageSource.getMessage("flash.recipe.archived", null, locale));
         return "redirect:/recipes";
-    }
-
-    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
-    @PostMapping("/recipes/ingredients/quick")
-    public ResponseEntity<?> quickCreateIngredient(@RequestParam(name = "name", required = false) String name) {
-        if (name == null || name.isBlank()) {
-            return aiError(HttpStatus.BAD_REQUEST, "Ingredient name is required.");
-        }
-        try {
-            TheoreticalIngredient saved = ingredientCatalogService.quickCreate(name);
-            return ResponseEntity.ok(Map.of("id", saved.getId(), "name", saved.getDisplayName()));
-        } catch (IllegalArgumentException ex) {
-            return aiError(HttpStatus.BAD_REQUEST, ex.getMessage());
-        }
-    }
-
-    @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
-    @PostMapping("/recipes/ai/ingredients")
-    public ResponseEntity<?> normalizeIngredients(
-            @RequestParam(name = "rawText", required = false) String rawText,
-            Locale locale) {
-        if (!aiProperties.enabled()) {
-            return aiError(HttpStatus.SERVICE_UNAVAILABLE,
-                    messageSource.getMessage("api.error.unavailable", null, locale));
-        }
-        if (rawText == null || rawText.isBlank()) {
-            return aiError(HttpStatus.BAD_REQUEST,
-                    messageSource.getMessage("api.error.missingRawIngredients", null, locale));
-        }
-        try {
-            return ResponseEntity.ok(new IngredientNormalizeResponse(
-                    ingredientNormalizationService.normalizeRawText(rawText)));
-        } catch (IllegalArgumentException ex) {
-            return aiError(HttpStatus.BAD_REQUEST, ex.getMessage());
-        } catch (RuntimeException ex) {
-            log.warn("AI ingredient normalization failed: {}", ex.toString());
-            return aiError(HttpStatus.BAD_GATEWAY,
-                    messageSource.getMessage("api.error.normalizeBridge", null, locale));
-        }
-    }
-
-    private static ResponseEntity<Map<String, Object>> aiError(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("message", message));
     }
 
     /**
